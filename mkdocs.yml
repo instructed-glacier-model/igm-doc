@@ -92,6 +92,7 @@ nav:
               - avalanche: modules/processes/avalanche.md
           - Lithosphere:
               - gflex: modules/processes/gflex.md
+              - isostasy: modules/processes/isostasy.md
               - glerosion: modules/processes/glerosion.md
               - rockflow: modules/processes/rockflow.md
           - Hydrosphere:
