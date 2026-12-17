@@ -2,60 +2,67 @@
 
 !!! info "Brief summary"
 
-    The `ocean` module maintains the **ocean properties in contact with the ice** — the potential temperature `state.ocean_temp` (°C), the salinity `state.ocean_salinity` (g kg⁻¹) and the thermal forcing `state.ocean_thermal_forcing` (K) — consumed by the sub-shelf melt laws of the `bmb` module. They are evaluated at the ice base under ice and at the sea floor in open water, from a depth profile (`method: profile`) or from 2-D fields provided by an input module (`method: fields`), plus a uniform temperature anomaly in time. The **parameters** of the module are described [here](#parameters).
+    The `ocean` module provides the ocean in contact with the ice: the potential temperature `ocean_temp` (°C), the salinity `ocean_salinity` (g kg⁻¹) and the thermal forcing `ocean_thermal_forcing` (K), at the ice base under ice and at the sea floor in open water. They come from a depth profile (`method: profile`, the default) or 2-D input fields (`method: fields`), plus a temperature anomaly in time. The melt laws `quadratic`, `pico`, `picop` and `plume` of [`bmb`](bmb.md) read them, so `ocean` goes before `bmb`, e.g. `[ocean, iceflow, calving_rate, bmb, time, thk]`.
+
+The module is part of IGM's extension to marine and lake-terminating glaciers [@Gregov2026b].
 
 {{ render_module_io("ocean") }}
 
-## Methods
+## Usage
 
-At every update the module evaluates the selected method at the depth $z$ relative to the water level (negative below it): $z = \min(\mathrm{lsurf} - \mathrm{water\_level},\, 0)$ under ice (the ice base) and $z = \min(\mathrm{topg} - \mathrm{water\_level},\, 0)$ in open water (the sea floor). It then adds the uniform anomaly $\delta T(t)$ of `anomaly_array` (rows `[time, delta_temp]`, interpolated linearly in time and held constant outside the listed times) and publishes
-
-$$
-T_o,\qquad S_o,\qquad \mathrm{TF} = T_o - T_f(S_o, z),
-$$
-
-with the linearised freezing point $T_f = \lambda_1 S + \lambda_2 + \lambda_3 z$ (`freezing_point`; the defaults are the ISOMIP+ values of Asay-Davis et al., 2016).
-
-- **`profile`** — horizontally uniform, piecewise-linear $T(z)$ and $S(z)$ given by `profile.array` (rows `[z, temp, salinity]`, interpolated linearly in depth and held constant outside the listed depths). The default is the ISOMIP+ WARM profile; the COLD profile is given as a comment in the configuration file.
-- **`fields`** — 2-D state variables provided by an input module (e.g. in the `load_ncdf` input file): the temperature named by `fields.temp` and the salinity named by `fields.salinity` (or the uniform `fields.salinity_ref`). When a thermal forcing is given instead (`fields.thermal_forcing`, e.g. from ISMIP6), the temperature is rebuilt as $\mathrm{TF} + T_f(S, z)$, so that the published thermal forcing equals the input plus the anomaly.
-
-Without an ocean (the "no ocean" water level of the `thk` masks) the depth is clipped at 0 and the fields stay finite; no melt law uses them then.
-
-## Module ordering
-
-`ocean` reads the geometry and the water level of the current step, so it runs after the input modules and before `bmb`:
-
-```yaml
-override /processes:
-  - time
-  - ocean
-  - iceflow
-  - bmb
-  - thk
-```
-
-## Example usage
-
-A warm-water profile with +1 K of ocean warming over 50 years:
+The ISOMIP+ WARM profile (the default), warmed by 1 K between 2000 and 2050, feeding the quadratic melt of `bmb` (see [`bmb`](bmb.md#usage) for the densities, and [Marine and lake termini](thk.md#marine-and-lake-termini) for the flotation and the calving front):
 
 ```yaml
 # @package _global_
 
+defaults:
+  - override /inputs: [local]
+  - override /processes: [ocean, iceflow, bmb, time, thk]
+
+inputs:
+  local:
+    water_level:
+      include: true
+      value: 0.0               # m
+
 processes:
+  iceflow:
+    physics:
+      energy_components: [viscosity, gravity, sliding, floating]
+      sliding:
+        use_mask_gr: true      # no basal friction under floating ice
+      water_density: 1028.0    # kg/m3, sea water
+    inputs: [thk, usurf, arrhenius, tau_ref, dX, water_level]
+  thk:
+    ratio_density: 0.8852      # 910 / 1028
+  time:
+    start: 2000.0
+    end: 2100.0
   ocean:
     method: profile
     profile:
       array:
         - ["z", "temp", "salinity"]
-        - [0.0, -1.9, 33.8]
+        - [0.0, -1.9, 33.8]    # m, °C, g/kg
         - [-720.0, 1.0, 34.7]
     anomaly_array:
       - ["time", "delta_temp"]
-      - [2000.0, 0.0]
+      - [2000.0, 0.0]          # yr, °C
       - [2050.0, 1.0]
+  bmb:
+    method: quadratic
 ```
 
-An ISMIP6 thermal-forcing field read from the input file:
+To check the forcing, save `ocean_thermal_forcing` with an output module: under the ice, it is the thermal forcing at the ice base, rising by 1 K over the first 50 years.
+
+## Forcing
+
+The module evaluates its method at the depth $z$ relative to the water level (negative below it): $z = \min(\mathrm{lsurf} - \mathrm{water\_level},\, 0)$ under ice and $z = \min(\mathrm{topg} - \mathrm{water\_level},\, 0)$ in open water. It adds the uniform anomaly $\delta T(t)$ of `anomaly_array` (rows `[time, delta_temp]`) to the temperature and computes the thermal forcing $\mathrm{TF} = T_o - T_f(S_o, z)$. Profiles and anomaly are interpolated linearly and held constant beyond their first and last rows. The anomaly is the only change in time: profiles or fields that vary in time, or a sea level that changes (the water level `water_level` is set once, by the input module), need a [user module](../user_modules.md) that updates these state variables, e.g. `water_level` before `iceflow`.
+
+- **`profile`**: horizontally uniform $T(z)$ and $S(z)$, from the rows `[z, temp, salinity]` of `profile.array`. The default is the ISOMIP+ WARM profile [@AsayDavis2016]; the COLD profile is given in the description of `profile.array` in the [parameters](#parameters).
+- **`fields`**: 2-D state variables from an input module, e.g. variables of the input file of [`local`](../inputs/local.md): the temperature named by `fields.temp` and the salinity named by `fields.salinity` (empty: the uniform `fields.salinity_ref`). Set exactly one of `fields.temp` and `fields.thermal_forcing` (a thermal forcing, e.g. from ISMIP6): from a thermal forcing, the temperature is rebuilt as $\mathrm{TF} + T_f(S, z)$, so that the thermal forcing of the module is the input plus the anomaly.
+
+For example, the ISMIP6 thermal forcing, read from the variable `thermal_forcing` of the input file, with a uniform salinity:
 
 ```yaml
 processes:
@@ -65,23 +72,16 @@ processes:
       temp: ""
       thermal_forcing: thermal_forcing
       salinity: ""
-      salinity_ref: 34.5
+      salinity_ref: 34.5       # g/kg
 ```
 
-<!-- REVIEW: cite? Asay-Davis et al. (2016, ISOMIP+ freezing point and profiles): add the entry to refs.bib and
-     replace the author-year mention above by a bracketed citation key. -->
+## Freezing point
+
+The freezing point of sea water is linear in salinity and depth, $T_f = \lambda_1 S + \lambda_2 + \lambda_3 z$ (`freezing_point.lambda1`, `lambda2`, `lambda3`; the defaults are the ISOMIP+ values). The melt laws `picop` and `plume` of `bmb` use it too, and so does [`enthalpy`](enthalpy.md) for the temperature at the base of floating ice. `pico` has its own freezing point (`bmb.pico.freezing_point`).
 
 ## Parameters
 
-The complete default configuration file can be found here: [ocean.yaml](https://github.com/instructed-glacier-model/igm/blob/main/igm/conf/processes/ocean.yaml).
-
-{% set config = load_yaml('../igm/conf/processes/ocean.yaml') %}
-{% set help = load_yaml('../igm/conf_help/processes/ocean.yaml') %}
-{% set header = load_yaml('../igm/conf_help/header.yaml') %}
-{% set module_key = config.keys() | list | first %}
-{% set module = config[module_key] %}
-{% set module_help = help %}
-
-{% include "includes/_config_table_tree.j2" %}
+{% set module_path = 'processes/ocean' %}
+{% include "includes/parameters.j2" %}
 
 {{ render_contributors("ocean") }}

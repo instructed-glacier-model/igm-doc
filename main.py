@@ -15,6 +15,7 @@ The citation system works in conjunction with:
 
 import yaml
 import re
+import html
 import os
 from pathlib import Path
 import markdown as _md
@@ -118,18 +119,91 @@ def define_env(env):
             print(f"Error: Could not load YAML file {file_path}: {e}")
             return {}
 
+    class _ParametersDumper(yaml.SafeDumper):
+        """YAML dumper for the default parameters: block mappings, inline lists, short floats."""
+
+    def _represent_list(dumper, data):
+        return dumper.represent_sequence("tag:yaml.org,2002:seq", data, flow_style=True)
+
+    def _represent_float(dumper, data):
+        if data != data or data in (float("inf"), float("-inf")):
+            return yaml.SafeDumper.represent_float(dumper, data)
+        text = f"{data:.6g}"
+        mantissa, _, exponent = text.partition("e")
+        if "." not in mantissa:
+            mantissa += ".0"
+        text = f"{mantissa}e{exponent}" if exponent else mantissa
+        return dumper.represent_scalar("tag:yaml.org,2002:float", text)
+
+    _ParametersDumper.add_representer(list, _represent_list)
+    _ParametersDumper.add_representer(float, _represent_float)
+
+    @env.filter
+    def yaml_value(value):
+        """Render one default value as YAML, as written in a configuration file."""
+        text = yaml.dump(
+            value,
+            Dumper=_ParametersDumper,
+            default_flow_style=True,
+            allow_unicode=True,
+            width=1000,
+        )
+        return html.escape(text.removesuffix("\n...\n").strip())
+
+    @env.macro
+    def parameters_yaml(module_key, config):
+        """Render a module's (partial) defaults as YAML."""
+        return yaml.dump(
+            {module_key: config},
+            Dumper=_ParametersDumper,
+            sort_keys=False,
+            default_flow_style=False,
+            allow_unicode=True,
+            width=100,
+        ).rstrip()
+
     @env.macro
     def render_alias_table(name):
         """Render an alias YAML file as a two-column markdown table."""
-        alias_path = (Path(__file__).parent / ".." / "igm" / "common" / "aliases" / f"{name}.yaml").resolve()
+        alias_path = (
+            Path(__file__).parent / ".." / "igm" / "common" / "aliases" / f"{name}.yaml"
+        ).resolve()
         try:
             with open(alias_path) as f:
                 data = yaml.safe_load(f) or {}
         except FileNotFoundError:
             return f"*Alias file `{name}.yaml` not found.*"
-        lines = ["| Alias | IGM Canonical Name |", "|---|---|"]
+        lines = ["| Alias | IGM canonical name |", "|---|---|"]
         for alias, canonical in data.items():
             lines.append(f"| `{alias}` | `{canonical}` |")
+        return "\n".join(lines)
+
+    @env.macro
+    def render_variable_tables():
+        """Render igm/common/variables/variables.yaml as one table per module."""
+        path = (
+            Path(__file__).parent
+            / ".."
+            / "igm"
+            / "common"
+            / "variables"
+            / "variables.yaml"
+        ).resolve()
+        with open(path, encoding="utf-8") as f:
+            variables = yaml.safe_load(f) or {}
+        modules = {}
+        for name, variable in variables.items():
+            modules.setdefault(variable["Module"], []).append((name, variable))
+        lines = []
+        for module, entries in modules.items():
+            lines += [f"## `{module}`", "", '<div class="var-table" markdown>', ""]
+            lines += ["| Variable | Shape | Description | Units |", "|---|---|---|---|"]
+            for name, variable in entries:
+                units = format_units(variable["Units"])
+                lines.append(
+                    f"| `{name}` | `{variable['Shape']}` | {variable['Description']} | {units} |"
+                )
+            lines += ["", "</div>", ""]
         return "\n".join(lines)
 
     @env.macro
@@ -178,14 +252,25 @@ def define_env(env):
             units: Unit string (e.g., "m", "m^{2}", "dimless")
 
         Returns:
-            str: Formatted unit string with proper HTML/LaTeX markup
+            str: Unit string with HTML superscripts, empty when dimensionless
         """
-        if not units:
+        if not units or units == "dimless":
             return ""
-        if units == "dimless":
-            return "—"
-        # Convert exponent notation to MathJax format
-        return re.sub(r"\^(\{[^}]+\})", r'<span class="math">\\( ^\1 \\)</span>', units)
+        units = str(units).replace("^{\\circ}", "°")
+        # years as "yr", whatever the file says
+        units = re.sub(r"(?<![\w^{])y(?![\w}])", "yr", units)
+
+        def superscript(match):
+            exponent = match.group(1) or match.group(2)
+            return "<sup>" + exponent.replace("-", "−") + "</sup>"
+
+        # m^{-1}, m^-1, m^2 and yr-1 as superscripts
+        units = re.sub(r"\^(?:\{([^}]+)\}|(-?[\w]+))", superscript, units)
+        return re.sub(
+            r"(?<=[a-zA-Z])(-\d+)",
+            lambda m: "<sup>" + m.group(1).replace("-", "−") + "</sup>",
+            units,
+        )
 
     @env.filter
     def markdown_inline(text):
@@ -257,6 +342,26 @@ def define_env(env):
             html = re.sub(r"<sup[^>]*>.*?</sup>", "", html, flags=re.DOTALL)
             html = re.sub(r"\[\^[^\]]+\]", "", html)
 
+            # Exponents written with a caret, outside code: a braced or one-letter one (|u|^{1/m}, A^b) as <sup>,
+            # an integer one (m yr^-1) as Unicode superscripts, which the page hook (hooks.py) writes as <sup>
+            parts = re.split(r"(<code\b.*?</code>|<[^>]+>)", html, flags=re.S)
+            for i in range(0, len(parts), 2):
+                parts[i] = re.sub(
+                    r"\^(?:\{([^{}]+)\}|([A-Za-z])(?!\w))",
+                    lambda m: "<sup>"
+                    + (m.group(1) or m.group(2)).replace("-", "−")
+                    + "</sup>",
+                    parts[i],
+                )
+                parts[i] = re.sub(
+                    r"\^(-?\d+)",
+                    lambda m: m.group(1).translate(
+                        str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+                    ),
+                    parts[i],
+                )
+            html = "".join(parts)
+
             return html
         except AttributeError as e:
             print(f"Error: Markdown conversion failed (missing env.markdown?): {e}")
@@ -265,6 +370,40 @@ def define_env(env):
             print(f"Error: Unexpected error in markdown_inline filter: {e}")
             # Fallback: just remove citation markers
             return re.sub(r"\[@([^\]]+)\]", r"(\1)", text)
+
+    @env.macro
+    def config_names(*configs):
+        """The keys and dotted paths of module configurations that contain '_' or '.', longest first."""
+        names = set()
+
+        def walk(config, prefix):
+            for key, value in config.items():
+                path = f"{prefix}.{key}" if prefix else str(key)
+                names.update(
+                    name for name in (str(key), path) if "_" in name or "." in name
+                )
+                if isinstance(value, dict):
+                    walk(value, path)
+
+        for config in configs:
+            if isinstance(config, dict):
+                walk(config, "")
+        return sorted(names, key=len, reverse=True)
+
+    @env.filter
+    def code_names(html, names):
+        """Set the parameter names of a description in code, outside tags and existing code."""
+        if not html or not names:
+            return html
+        pattern = re.compile(
+            r"(?<![\w./-])("
+            + "|".join(re.escape(name) for name in names)
+            + r")(?!\w)(?!\.\w)"
+        )
+        parts = re.split(r"(<code\b.*?</code>|<[^>]+>)", html, flags=re.S)
+        for i in range(0, len(parts), 2):
+            parts[i] = pattern.sub(r"<code>\1</code>", parts[i])
+        return "".join(parts)
 
     # Source sections scanned for per-module metadata (<section>/<name>/<name>.yaml).
     # Processes are listed first so that, in the rare event two sections share a
@@ -339,10 +478,10 @@ def define_env(env):
                 folder = "assimilations" if cat_key == "assimilations" else "processes"
                 cards.append(
                     f'  <a class="module-card module-card--{color}" href="../{folder}/{name}/">\n'
-                    f'    <span class="module-card-name">{name}</span>\n'
-                    f'    <p>{desc}</p>\n'
+                    f'    <span class="module-card-name">{name.replace("_", "_<wbr>")}</span>\n'
+                    f"    <p>{desc}</p>\n"
                     f'    <span class="module-card-category module-card-category--{color}">{label}</span>\n'
-                    f'  </a>'
+                    f"  </a>"
                 )
 
         return '<div class="module-cards">\n' + "\n".join(cards) + "\n</div>"
@@ -374,7 +513,7 @@ def define_env(env):
             desc = escape(str(mod.get("description", "")))
             cards.append(
                 f'  <a class="module-card" href="../assimilations/{name}/">\n'
-                f'    <span class="module-card-name">{name}</span>\n'
+                f'    <span class="module-card-name">{name.replace("_", "_<wbr>")}</span>\n'
                 f"    <p>{desc}</p>\n"
                 f"  </a>"
             )
@@ -389,8 +528,8 @@ def define_env(env):
         updates = ", ".join(f"`{v}`" for v in mod.get("updates", []))
         return (
             '!!! abstract "State variables"\n\n'
-            f'    **Reads:** {needs   or "—"}\n\n'
-            f'    **Writes:** {updates or "—"}\n'
+            f'    **Reads:** {needs   or "none"}\n\n'
+            f'    **Writes:** {updates or "none"}\n'
         )
 
     @env.macro

@@ -1,17 +1,17 @@
 # Publishing a study
 
-A study in the [map viewer](index.md) is a set of files archived on Zenodo, plus one entry in the viewer's catalogue.
-The website holds the page and the catalogue only; the viewer reads the data from the archive by HTTP range requests.
+A study in the [map viewer](index.md) is a set of files archived on Zenodo, plus one entry in the viewer's catalog.
+The website holds the page and the catalog only; the viewer reads the data from the archive by HTTP range requests.
 
-Each study is the data of a paper and is named `YEAR-FirstAuthor-JOURNAL`, e.g. `2026-Doe-TC` for a paper published in
-2026 in The Cryosphere whose first author is J. Doe. Use the usual journal abbreviation (`TC`, `GMD`, `JGlac`, `GRL`,
-`NatGeo`, …). The viewer lists the studies by this name, most recent first.
+Each study is the data of a paper, named `YEAR-FirstAuthor-JOURNAL` with the usual journal abbreviation (`TC`, `GMD`,
+`JGlac`, `GRL`, `NatGeo`, …): `2026-Doe-TC` for a 2026 paper in The Cryosphere by J. Doe (first author). The viewer
+lists the studies by this name, most recent first.
 
 ## Steps
 
 ### 1. Export the outputs
 
-`igm_export_for_viewer` converts the netCDF outputs of IGM (`output.nc`, dimensions `time, y, x`) into the files of a
+`igm_export_for_viewer` converts the NetCDF outputs of IGM (`output.nc`, dimensions `time, y, x`) into the files of a
 study. Describe the study in a file, here with two RGI regions:
 
 ```yaml
@@ -43,24 +43,24 @@ igm_export_for_viewer study.yaml --out viewer_export
 
 The study name is built from `year`, the family name of the first author and `journal`; give `id` to set it yourself.
 `doi` and `paper` are optional. `time_steps` is `all`, `every:N` or a list of times. `layer_options` overrides the
-default colour scale or labels of a layer (`vmin`, `vmax`, `colormap`, `log`, `label`, `unit`); `valid_min` and
-`valid_max` drop values outside a range, e.g. placeholder values in the netCDF. `mask: ice` keeps a layer only where there
+default color scale or labels of a layer (`vmin`, `vmax`, `colormap`, `log`, `label`, `unit`); `valid_min` and
+`valid_max` drop values outside a range, e.g. placeholder values in the NetCDF. `mask: ice` keeps a layer only where there
 is ice (for a layer that does not change in time, where there is ice at any time step), `mask: domain` everywhere. `crs` is needed when
-the netCDF has no `pyproj_srs` attribute. Region names are short lowercase words; they appear in the file names and in
+the NetCDF has no `pyproj_srs` attribute. Region names are short lowercase words; they appear in the file names and in
 the links to the viewer.
 
-`file` may also be a list of files or a pattern (`outputs/C*.nc`): runs made on tiles of one aligned grid, with the
-same times, are merged into one map. Merging keeps the number of files small, as a Zenodo record holds at most 100.
-`time_offset` is added to the times of the netCDF, e.g. `time_offset: 2020` for runs whose time starts at 0 in 2020.
+`file` may also be a list of files or a pattern (`outputs/C*.nc`): runs on tiles of one aligned grid, with the same
+times, are merged into one map; with `--no-container`, this also keeps the files below the 100 a Zenodo record can hold.
+`time_offset` is added to the times of the NetCDF, e.g. `time_offset: 2020` for runs whose time starts at 0 in 2020.
 `igm_version` records the version of IGM used for the runs when it is not the installed one.
 
 The 3D view of the viewer uses `usurf` for the ice surface and `topg` elsewhere: keep both layers to offer it.
 
 #### Scenarios
 
-When the study compares several runs of the same regions (climate scenarios, sensitivity experiments, …), list them
-under `scenarios:` instead of `regions:`. Each scenario has a label and its own regions, which must be the same in
-every scenario and on the same grid:
+To compare several runs of the same regions (climate scenarios, sensitivity experiments, …), list them under
+`scenarios:` instead of `regions:`. Each scenario has a label and its own regions, which must be the same in every
+scenario and on the same grid:
 
 ```yaml
 scenarios:
@@ -76,15 +76,15 @@ scenarios:
       iceland: {file: outputs/iceland_ssp585/output.nc}
 ```
 
-Keys given at the top of the study file (`crs`, `time_offset`, …) apply to every scenario, and can be set again in a
-scenario or a region. The viewer then shows one button per scenario, keeps the place, layer, year and colour scale
-when switching, and draws one curve per scenario in the time series of a cell. The colour scale of a layer is the same
-for all scenarios. Scenario names are short lowercase words.
+Keys at the top of the study file (`crs`, `time_offset`, …) apply to every scenario, and can be set again in a
+scenario or a region. Scenario names are short lowercase words. The viewer shows one button per scenario, keeps the
+place, layer, year and color scale (the same for all scenarios) when switching, and draws one curve per scenario in
+the time series of a cell.
 
 #### Studies made of GeoTIFF tiles
 
-Global studies are often delivered as one GeoTIFF per glacier and layer, each in its own projection. Give them under
-`tiles:` instead of `regions:`:
+Global studies often come as one GeoTIFF per glacier and layer, each in its own projection: give them under `tiles:`
+instead of `regions:`:
 
 ```yaml
 tiles:
@@ -99,7 +99,7 @@ tiles:
 
 Files of the same glacier share their name up to the last `_`. Tiles are grouped by the part of their path matched by
 `group`; within a group, nearby glaciers are gathered into regions (`gap_km`, default 150), each on its own equal-area
-grid at `resolution` metres and below `max_cells` cells (default 2e8). Regions are named after `name`, with `-1`,
+grid at `resolution` meters and below `max_cells` cells (default 2e8). Regions are named after `name`, with `-1`,
 `-2`, … when a group is split. Such studies have no time axis.
 
 A study with a single run can be exported without a study file:
@@ -109,9 +109,9 @@ igm_export_for_viewer outputs/alps/output.nc --id 2026-Doe-TC --region alps --cr
     --title "Glaciers of the Alps to 2100" --out viewer_export
 ```
 
-Layers missing from a netCDF are skipped; speeds are computed from their components when needed. The tool prints the
+Layers missing from a NetCDF are skipped; speeds are computed from their components when needed. The tool prints the
 size of each layer and writes, in the output folder, the two files to upload (`igm_viewer.json` and `data.bin`) and
-`studies_entry.json`, the entry for the catalogue.
+`studies_entry.json`, the entry for the catalog.
 
 ### 2. Check it locally
 
@@ -119,12 +119,11 @@ size of each layer and writes, in the output folder, the two files to upload (`i
 igm_export_for_viewer --serve viewer_export
 ```
 
-opens a local server and prints a link to the viewer showing the exported study, before anything is uploaded.
+opens a local server and prints a link to the viewer showing the exported study, before any upload.
 
 ### 3. Upload to Zenodo
 
-Create a new Zenodo record titled like the study, upload the two files `igm_viewer.json` and `data.bin` as they are,
-and publish it:
+Create a Zenodo record titled like the study, upload `igm_viewer.json` and `data.bin` as they are, and publish it:
 
 ```text
 Zenodo record 1234567   2026-Doe-TC   doi:10.5281/zenodo.1234567
@@ -135,11 +134,11 @@ Zenodo record 1234567   2026-Doe-TC   doi:10.5281/zenodo.1234567
 A study of any size fits in these two files (a very large study gets `data_1.bin`, `data_2.bin`, … of 20 GB each), so
 the record stays far below the Zenodo limits of 100 files and 50 GB. Note the record number.
 
-### 4. Add the study to the catalogue
+### 4. Add the study to the catalog
 
-The catalogue is the file `docs/viewer/app/studies.json` of the
-[documentation repository](https://github.com/instructed-glacier-model/igm-doc){:target="_blank"}. To add a study,
-open a pull request:
+The catalog is the file `docs/viewer/app/studies.json` of the
+[documentation repository](https://github.com/instructed-glacier-model/igm-doc){:target="_blank"}; add the study by a
+pull request:
 
 1. On GitHub, open
    [`docs/viewer/app/studies.json`](https://github.com/instructed-glacier-model/igm-doc/blob/main/docs/viewer/app/studies.json){:target="_blank"}
@@ -161,7 +160,7 @@ open a pull request:
    paper in the description.
 
 The maintainers check that the study opens in the viewer and merge the pull request. The study appears on the website
-at the next deployment of the documentation, and can then be linked directly, e.g.
+at the next deployment of the documentation, and can be linked directly, e.g.
 `https://igm-model.org/latest/viewer/#study=2026-Doe-TC&region=iceland&layer=thk&t=2050`.
 
 ## Format
@@ -175,7 +174,7 @@ to 40 steps, and 25 steps beyond (`time_chunk` in the study file or `--time-chun
 fields are masked where `thk` is below 1 m (`ice_threshold` in the study file).
 
 `data.bin` holds these files one after the other, and `igm_viewer.json` (schema `igm_viewer/2`) gives the scenarios,
-the regions with their grid, the layers with their scale, unit, label and default colour scale, the time axis, and for
+the regions with their grid, the layers with their scale, unit, label and default color scale, the time axis, and for
 each chunk its file name and position in `data.bin`. With more than one region, a 1 to a few km overview of the last time step
 makes a world overview region, clickable to open each region (`overview: true` or `false` in the study file to force it).
 
@@ -185,9 +184,8 @@ To get the GeoTIFFs as plain files, for QGIS, GDAL or `rasterio`:
 igm_export_for_viewer --unpack viewer_export
 ```
 
-writes them into `viewer_export/files`. Export with `--no-container` to get the plain files directly, e.g. to host a
-study elsewhere than on Zenodo; the server must then answer HTTP range requests and send
-`Access-Control-Allow-Origin: *`.
+writes them into `viewer_export/files`; `--no-container` exports the plain files directly, e.g. to host a study
+elsewhere than on Zenodo, on a server that answers HTTP range requests and sends `Access-Control-Allow-Origin: *`.
 
 ## Size
 

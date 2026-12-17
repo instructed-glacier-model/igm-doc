@@ -14,15 +14,15 @@ need only a handful of edits — this page lists them.
     - [ ] **Reinstall** in a TF 2.17 / Keras 3 environment (§1)
     - [ ] Move to the **`unified`** ice-flow stack (§2)
     - [ ] Rename friction scalar **`slidingco` → `tau_ref`** on unified (§3)
-    - [ ] Optionally adopt new **sliding laws** — `budd`, `mohr_coulomb`, `regu_coulomb` (§4)
+    - [ ] Rename **`law: coulomb` → `regu_coulomb`**; optionally adopt `mohr_coulomb` (§4)
     - [ ] Apply the **`sliding:` / `viscosity:`** physics-key renames (§5)
     - [ ] Update **assimilation** module paths & changed defaults (§6–8)
     - [ ] Switch to umbrella **`smb` / `climate`** via `method:` (§9)
-    - [ ] If you use **`enthalpy`**: add `subglacial_hydrology` + `arrhenius`, enable `vertical_velocity` (§10)
+    - [ ] If you use **`enthalpy`**: add `subglacial_hydrology` + `arrhenius`, enable `vertical_velocity` up to IGM 3.3.0 (§10)
 
 ---
 
-### 1. Reinstall IGM (now requires TensorFlow 2.17 / Keras 3)
+## 1. Reinstall IGM (now requires TensorFlow 2.17 / Keras 3)
 
 **Do:** reinstall into a fresh environment with **TF ≥ 2.16 / Keras ≥ 3.12**
 (`pip install -e .`). The old TF 2.15 / Keras 2 environment will now **fail at the
@@ -33,7 +33,7 @@ first ice-flow solve**.
     Keras-3-only APIs, so it cannot run on the previous environment. Reinstalling
     from `setup.py` pulls in the updated dependencies automatically.
 
-### 2. Switch to the `unified` ice-flow stack
+## 2. Switch to the `unified` ice-flow stack
 
 The former `emulated` mode has been reworked into a cleaner **`unified` stack**, now
 the **default and recommended** way to run ice flow. A bare run (no `iceflow`
@@ -61,17 +61,19 @@ where `common/iceflow_offline.yaml` (resp. `iceflow_online.yaml`) ships the
 recommended parameters for each flavour — the easiest way to compare them on a real
 glacier.
 
-**Do (recommended):** move to `unified` and update the emulator parameters per §3–5.
-**Do (temporary fallback):** to keep the old behaviour, pin
-`iceflow.method: emulated`, `iceflow.numerics.Nz: 10`, and `physics.sliding.u_ref: 1.0`.
+**Do:** move to `unified` and update the emulator parameters per §3–5.
 
-!!! warning "Legacy modes are deprecated"
-    `emulated` and `solved` are kept for backward compatibility only and **will be
-    removed in a future version**. Please migrate to `unified`.
+!!! warning "Legacy modes have been removed"
+    `emulated`, `solved` and `diagnostic` have since been removed: `unified` is the only
+    ice-flow method, so the former temporary fallback (`iceflow.method: emulated`) no longer
+    exists. The `emulator`, `solver` and `diagnostic` parameter groups and
+    `physics.sliding.slidingco` are refused at startup.
 
 ??? note "What changes by default (you shouldn't need to touch these)"
     The from-scratch defaults were tuned to maximize accuracy while minimizing
     compute time, so a standard run needs no manual tuning. In short:
+
+    <div class="equal-cols">
 
     | Parameter | Old (`emulated`) | New (`unified` / `dahunet`) |
     |---|---|---|
@@ -80,24 +82,27 @@ glacier.
     | network | (cnn) | `dahunet` (cnn backend, residual) |
     | `nb_out_filter` | 32 | 24 |
     | `nb_layers` | 8 | 6 |
-    | `conv_ker_size` | — | 3 |
+    | `conv_ker_size` | - | 3 |
     | `nbit_init` | 500 | 300 |
     | `nbit` | 1 | 5 |
     | `retrain_freq` | 1 | 5 |
     | `adam.lr_init` | 1.0e-03 | 2.0e-03 |
     | `adam.lr` | 5.0e-04 | 5.0e-04 (unchanged) |
 
-    Network knobs now live under `unified.network.params`; the friction control is
+    </div>
+
+    Network knobs now live under `unified.network.params` (`processes.iceflow.network.params`
+    since 3.3.1, see [3.3.0 → 3.3.1](transition-IGM-3.3.0-to-3.3.1.md)); the friction control is
     `tau_ref` instead of `slidingco` (see §3–5).
 
-### 3. Friction scalar `slidingco` → `tau_ref` (unified stack only)
+## 3. Friction scalar `slidingco` → `tau_ref` (unified stack only)
 
-**Do:** on the **unified** stack, rename `sliding.slidingco` → `sliding.tau_ref`. 
-Leave `slidingco` as-is on the legacy stack.
+**Do:** rename `sliding.slidingco` → `sliding.tau_ref`. (The legacy stack, which kept
+`slidingco`, has since been removed, and `sliding.slidingco` is now refused at startup.)
 
 `tau_ref` *is* the old `slidingco`, just renamed and given physical meaning: it is
 the basal shear stress (in MPa) needed to reach the reference sliding speed `u_ref`.
-The 3.2 unified default reads *"≈2 bar of basal shear stress drives 100 m/yr of
+The 3.2 unified default reads *"≈2 bar of basal shear stress drives 100 m yr⁻¹ of
 sliding"* (`u_ref = 100 m/yr`, `tau_ref ≈ 0.215 MPa`) — physically identical to the
 3.1 default (`u_ref = 1`, `slidingco = 0.0464`).
 
@@ -133,24 +138,25 @@ sliding"* (`u_ref = 100 m/yr`, `tau_ref ≈ 0.215 MPa`) — physically identical
     equivalent (same drag `C`) to the 3.1 default.
 
 
-!!! info "`u_ref` is unified-only"
-    The legacy emulated/solved stack uses `slidingco` directly as the drag
-    at an implicit `u_ref = 1`. Running those methods with any other `u_ref` is
-    **refused at startup** — keep `processes.iceflow.physics.sliding.u_ref: 1.0`.
+!!! info "`u_ref` and the removed legacy stack"
+    The legacy emulated/solved stack used `slidingco` directly as the drag
+    at an implicit `u_ref = 1`. That stack has since been removed; `u_ref: 1.0`
+    is still the setting to use with the old `pinnbp` emulators.
 
-### 4. New sliding laws: `budd`, `mohr_coulomb`, `regu_coulomb`
+## 4. Sliding laws: `coulomb` renamed, `mohr_coulomb` new
 
-**Opt-in — no action needed if you stay on `weertman`.** Three
-effective-pressure-dependent sliding laws were added, selectable via `sliding.law`.
-All consume `state.effective_pressure` (see §10, `subglacial_hydrology`).
+**Do:** if you used `sliding.law: coulomb`, set `sliding.law: regu_coulomb` (the same
+regularised Coulomb law; its `mu` moves to `sliding.mu`, §5). No action is needed if you
+stay on `weertman`. The effective-pressure laws consume `state.effective_pressure`
+(see §10, `subglacial_hydrology`).
 
-??? note "The three new laws"
-    - **`budd`** — adds a `q_exponent` for sublinear effective-pressure dependence.
-    - **`mohr_coulomb`** — `N·tan(phi)` reference shear stress, with an optional
+??? note "The effective-pressure laws"
+    - **`budd`**: already in 3.1; gains a `q_exponent` for sublinear effective-pressure dependence.
+    - **`mohr_coulomb`**: `N·tan(phi)` reference shear stress, with an optional
       bed-elevation-dependent friction angle.
-    - **`regu_coulomb`** — a regularised Coulomb law.
+    - **`regu_coulomb`**: the regularised Coulomb law, called `coulomb` in 3.1.
 
-### 5. Physics keys regrouped under `sliding:` / `viscosity:`
+## 5. Physics keys regrouped under `sliding:` / `viscosity:`
 
 Glen viscosity parameters and the per-law sliding parameters are regrouped under
 `viscosity:` and `sliding:`. The per-law sub-blocks (`weertman:`, `coulomb:`,
@@ -168,9 +174,9 @@ processes:
     physics:
       sliding:
         law: weertman
-        tau_ref: 0.215     # unified at u_ref=100 (legacy: slidingco: 0.0464 at u_ref=1)
+        tau_ref: 0.215     # at u_ref=100 (former slidingco: 0.0464 at u_ref=1)
         exponent: 3.0
-        u_ref: 100.0       # unified only; legacy requires u_ref: 1.0
+        u_ref: 100.0
       viscosity:
         arrhenius: 78.0
         enhancement_factor: 1.0
@@ -178,10 +184,11 @@ processes:
 ```
 
 ??? note "Full old → new key mapping"
+    <div class="equal-cols">
+
     | Old key | New key |
     |---|---|
-    | `iceflow.physics.init_slidingco` | `iceflow.physics.sliding.slidingco` *(legacy stack)* |
-    | `iceflow.physics.init_slidingco` | `iceflow.physics.sliding.tau_ref` *(unified stack)* |
+    | `iceflow.physics.init_slidingco` | `iceflow.physics.sliding.tau_ref` (= `slidingco` × `u_ref`^(1/m)) |
     | `iceflow.physics.init_arrhenius` | `iceflow.physics.viscosity.arrhenius` |
     | `iceflow.physics.enhancement_factor` | `iceflow.physics.viscosity.enhancement_factor` |
     | `iceflow.physics.exp_glen` | `iceflow.physics.viscosity.exponent` |
@@ -193,7 +200,9 @@ processes:
     | `iceflow.physics.sliding.budd.q_exponent` | `iceflow.physics.sliding.q_exponent` |
     | `iceflow.physics.sliding.coulomb.mu` | `iceflow.physics.sliding.mu` |
 
-### 6. Assimilation modules move to a new `assimilations` category
+    </div>
+
+## 6. Assimilation modules move to a new `assimilations` category
 
 The former `data_assimilation` module was misplaced in `processes`. Assimilation
 modules now live in their own **`assimilations`** category. `data_assimilation` was
@@ -205,6 +214,8 @@ The category also hosts the new modules `time_relaxation` (§8) and `pretraining
 `data_assimilation` defaults, note that five changed in 3.2 — set them explicitly.
 
 ??? note "Changed legacy `data_assimilation` defaults"
+    <div class="equal-cols">
+
     | Parameter | Section | Old default | New default |
     |-----------|---------|-------------|-------------|
     | `retrain_iceflow_model` | `optimization` | `true` | `false` |
@@ -213,14 +224,16 @@ The category also hosts the new modules `time_relaxation` (§8) and `pretraining
     | `smooth_anisotropy_factor` | `regularization` | `0.2` | `1.0` |
     | `convexity_weight` | `regularization` | `0.002` | `0.0` |
 
-### 7. New module `field_inversion` (overhauled `data_assimilation`)
+    </div>
+
+## 7. New module `field_inversion` (overhauled `data_assimilation`)
 
 Infers control fields (by default `thk`, with bounds and an `icemask`) by minimising
 a misfit-plus-regularisation objective — e.g. a Gaussian surface-velocity misfit
 (`uvelsurfobs` / `vvelsurfobs`) plus a squared-Laplacian smoothness penalty on the
 thickness. See its module doc for details.
 
-### 8. New module `time_relaxation`
+## 8. New module `time_relaxation`
 
 Data assimilation by **time relaxation** (e.g. Frank & van Pelt): the forward model
 is run forward in time and, each step, control fields (`smb`, `topg`, `thk`,
@@ -228,7 +241,7 @@ is run forward in time and, each step, control fields (`smb`, `topg`, `thk`,
 relaxes to the observed targets while staying dynamically consistent. See its module
 doc for details.
 
-### 9. `smb_simple` / `clim_*` → umbrella `smb` / `climate`
+## 9. `smb_simple` / `clim_*` → umbrella `smb` / `climate`
 
 The individual `smb_*` and `climate_*` modules were merged into single umbrella
 modules; you select the implementation via `method:`.
@@ -238,14 +251,16 @@ modules; you select the implementation via `method:`.
 - `smb` → `simple` / `oggm` / `accpdd`
 - `climate` → `simple` / `oggm` / `glacialindex` / `station`
 
-### 10. `enthalpy` users: several pieces split out
+## 10. `enthalpy` users: several pieces split out
 
 Several pieces formerly bundled in `enthalpy` were split out or changed. **If you run
 `enthalpy`, apply all four changes below.**
 
 **Do (summary):** add `subglacial_hydrology` and `arrhenius` to your process list,
 remove `vert_flow` and set `iceflow.vertical_velocity.enabled: true`, and re-add
-`T` / `omega` to your outputs if you need them.
+`T` / `omega` to your outputs if you need them. From IGM 3.3.1 on, the enthalpy computes
+its own vertical velocity and no longer needs `iceflow.vertical_velocity` (see the
+[3.3.0 → 3.3.1 page](transition-IGM-3.3.0-to-3.3.1.md)).
 
 ??? note "The four changes in detail"
     1. **Subglacial hydrology / effective pressure** — moved out of `enthalpy` into a
@@ -262,7 +277,24 @@ remove `vert_flow` and set `iceflow.vertical_velocity.enabled: true`, and re-add
        to your process list.
     4. **Output defaults** — `enthalpy` diagnostics were simplified: `T` (temperature)
        and `omega` (water content) are **no longer saved by default** (diagnostic
-       variables are now opt-in), and `enthalpy` now also publishes `temppasurf` /
-       `temppabase` on state. **Do:** if your post-processing needs `T` / `omega`, add
+       variables are now opt-in), and `enthalpy` now also publishes `T_pa` /
+       `T_pa_b` (pressure-adjusted temperature, and at the base) on state. **Do:** if your post-processing needs `T` / `omega`, add
        them explicitly to your output variable list.
+
+??? note "Coming from IGM 3.1.0: renamed enthalpy variables"
+    IGM 3.1.1 renamed these state variables; update your inputs, outputs and user modules:
+
+    <div class="equal-cols">
+
+    | IGM 3.1.0 | IGM 3.1.1 and later |
+    |---|---|
+    | `basalMeltRate` | `basal_melt_rate` |
+    | `bheatflx` | `basal_heat_flux` |
+    | `tillwat` | `h_water_till` |
+    | `Tpmp` | `T_pmp` |
+    | `Epmp` | `E_pmp` |
+    | `surftemp` | `T_s` |
+    | `surfenth` | `E_s` |
+
+    </div>
 

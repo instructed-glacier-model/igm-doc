@@ -17,15 +17,15 @@
   font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none !important;
-  background: var(--md-primary-fg-color--light, rgba(70,103,164,0.12));
-  color: var(--md-primary-fg-color, #4667a4);
-  border: 1px solid var(--md-primary-fg-color--light, rgba(70,103,164,0.25));
+  background: var(--md-accent-fg-color--transparent);
+  color: var(--md-typeset-a-color);
+  border: 1px solid var(--tbl-border);
   transition: background 0.15s, color 0.15s;
 }
 
-.year-pill:hover {
-  background: var(--md-primary-fg-color, #4667a4);
-  color: #fff;
+.md-typeset .year-pill:hover {
+  background: var(--md-typeset-a-color);
+  color: var(--md-code-bg-color);
 }
 
 .year-pill-count {
@@ -45,7 +45,7 @@
   align-items: baseline;
   gap: 0.75rem;
   margin-top: 2rem;
-  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  border-bottom: 1px solid var(--tbl-rule);
   padding-bottom: 0.3rem;
 }
 
@@ -74,7 +74,7 @@
 .gallery-card {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--md-default-fg-color--lightest);
+  border: 1px solid var(--tbl-border);
   border-radius: 6px;
   overflow: hidden;
   background: var(--md-default-bg-color);
@@ -126,12 +126,8 @@
   transition: color 0.2s;
 }
 
-[data-md-color-scheme="glacier_light"] a.gallery-title:hover {
-  color: #1a47b0;
-}
-
-[data-md-color-scheme="glacier_dark"] a.gallery-title:hover {
-  color: #b8d6f5;
+.md-typeset a.gallery-title:hover {
+  color: var(--md-typeset-a-color);
 }
 
 .gallery-meta {
@@ -158,7 +154,7 @@
   text-decoration: none !important;
   background: var(--md-code-bg-color);
   color: var(--md-default-fg-color);
-  border: 1px solid var(--md-default-fg-color--lightest);
+  border: 1px solid var(--tbl-border);
 }
 
 .gallery-chip:hover {
@@ -203,7 +199,7 @@
 .paper-hist-bar {
   display: block;
   height: 100%;
-  background: #2879b3;
+  background: var(--md-typeset-a-color);
   border-radius: 2px;
   min-width: 2px;
 }

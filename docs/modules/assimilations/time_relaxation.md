@@ -1,228 +1,161 @@
 # Module `time_relaxation`
 
 !!! info "Brief summary"
-    The `time_relaxation` module performs **data assimilation by forward time relaxation**.
-    It runs an inner forward simulation (typically `iceflow`) in which one or more
-    **control fields** — such as the surface mass balance, basal sliding coefficient,
-    bed topography, or ice thickness — are nudged at each time step so that the modelled
-    state converges toward observations. The entire inner loop runs inside `initialize()`;
-    once it returns, the outer IGM loop is signalled to exit, so `time_relaxation`
-    *replaces* the usual `time` module rather than running alongside it.
 
-    The driver is fully generic: a relaxation run is described as a list of independent
-    **steps**, each step being an orthogonal triple `(residual, update law, control)`
-    with optional modifiers. The same driver, with different parameters, reproduces
-    several classical relaxation methods used in glacier and ice-sheet modelling.
-
-    The **parameters** of the module are described [here](#parameters).
+    The `time_relaxation` module assimilates observations by forward time relaxation (nudging): it runs the ice flow forward in time and, at every step, nudges control fields, such as the thickness `thk`, the surface `usurf`, the bed `topg` (m), the friction `tau_ref` (MPa) or the surface mass balance `smb`, so that residuals between modeled and observed fields vanish. A run is a list of `steps`, each a (residual, update law, control) triple; they reproduce several classical relaxation methods. It goes in the `assimilations` group and runs once, at initialization, in its own time loop from `time.start` to `time.end`, after which the run stops: the forward model [`iceflow`](../processes/iceflow/index.md) and the modules that the loop calls (e.g. [`smb`](../processes/smb.md)) must be in the process list, `[iceflow, smb]`, but not `time`. The relaxed fields stay on the state, and the output modules write them at every save time.
 
 {{ render_module_io("time_relaxation") }}
 
-## Physical model
+## Usage
 
-The forward dynamics solved at every iteration is the standard mass-conservation equation for ice thickness $h$:
-
-$$\frac{\partial h}{\partial t} \;+\; \nabla\cdot(\bar{\mathbf u}\,h) \;=\; \mathrm{SMB},$$
-
-where $\bar{\mathbf u}$ is the depth-averaged velocity (from the `iceflow` solver), $\mathrm{SMB}$ is the surface mass balance, and $\nabla\cdot(\bar{\mathbf u} h)$ is the flux divergence (`divflux`).
-
-**Time-relaxation data assimilation** modifies this forward simulation by *nudging* one or more **control fields** $C \in \{\mathrm{SMB},\, h,\, z_b,\, z_s,\, C_{\text{slid}}, \dots\}$ so that a **residual** $r$ between modelled and observed quantities is driven toward zero:
-
-$$C^{n+1} = \Phi\bigl(C^n,\; r,\; \alpha,\; \Delta t\bigr)$$
-
-with four built-in choices for the update law $\Phi$:
-
-$$\begin{aligned}
-\text{additive:}              \quad & C \leftarrow C + \alpha\, r\, \Delta t \\
-\text{multiplicative:}        \quad & C \leftarrow C \exp(\alpha\, r\, \Delta t) \quad\text{(exact ODE integral)} \\
-\text{multiplicative\_linear:}\quad & C \leftarrow C \,(1 + \alpha\, r\, \Delta t) \quad\text{(linearised)} \\
-\text{replace:}               \quad & C \leftarrow \alpha\, r \quad\text{(absolute write; } \Delta t \text{ ignored)}
-\end{aligned}$$
-
-and three built-in residual forms:
-
-$$\begin{aligned}
-\text{linear:}     \quad & r = T - M \\
-\text{relative:}   \quad & r = (T - M) / \max(|T|, \varepsilon) \\
-\text{log\_ratio:} \quad & r = \log\!\bigl(\max(M,\varepsilon)/\max(T,\varepsilon)\bigr)
-\end{aligned}$$
-
-where $T$ is the *target* (observed) state field and $M$ is the *current* (modelled) state field.
-
-## Numerical set-up
-
-### Inner loop structure
-
-Each iteration proceeds as:
-
-```
-1. pre_processes.update          (e.g. effective_pressure, smb)
-2. forward_model.update          (default: iceflow)
-3. ensure derived fields         (velsurf_mag, divflux, amb)
-4. advance time                  (CFL-limited dt + save-time alignment)
-5. for each due step:
-       r = residual(state)
-       r = smooth(r * mask) if smoother active
-       C_new = update_law(C, r, alpha, dt_eff)
-       C_new = clip(C_new, bounds, floor_at, ceil_at, outside_mask)
-       apply geometry_policy if writing thk/topg/usurf
-6. post_processes.update         (e.g. thk for mass conservation)
-7. snapshot                      (output hooks + misfit CSV)
-```
-
-`pre_processes` produce fields the forward model reads (effective pressure, SMB); `post_processes` consume the controls just written and use the save-aligned `state.dt` (typically `thk` for mass conservation when steps wrote `smb`).
-
-### Time stepping
-
-The time step is CFL-limited whenever any step or post-process module evolves a geometry field (`thk`, `topg`, or `usurf`). Otherwise it uses the user-specified maximum `time.step`. Save times are aligned so that `state.dt` is adjusted to land exactly on multiples of `time.save`.
-
-### Step schema
-
-Each step is an independent `(residual, update, control)` triple with optional modifiers:
-
-| Component | Options |
-|---|---|
-| `residual.kind` | `linear` $r = T-M$ · `relative` $r = (T-M)/\max(\lvert T\rvert, \varepsilon)$ · `log_ratio` $r = \log(\max(M,\varepsilon)/\max(T,\varepsilon))$ |
-| `update.kind` | `additive` · `multiplicative` · `multiplicative_linear` · `replace` |
-| `update.apply` | `per_step` (uses `state.dt`) · `per_application` (uses $\Delta t = 1$; default when `cadence > 0`) |
-| `control.field` | any state attribute (`smb`, `slidingco`, `topg`, `thk`, `usurf`, ...) |
-| `geometry_policy` | `none` · `recompute_usurf` ($z_s = z_b + h$) · `recompute_topg` ($z_b = z_s - h$, then $h$ re-clipped) |
-
-The control field can be *anything* on `state` that the forward model reads — typically `smb`, `slidingco`, `topg`, `thk`, or `usurf`. The driver itself is identical across all methods; only the YAML changes.
-
-Each step has the mandatory pieces (`residual`, `update`, `control`, plus a `name`) and an arbitrary number of optional modifiers. None are needed for the simplest cases; each is added when a real method demands it:
-
-| Modifier | What it solves |
-|---|---|
-| `mask: <state attr>` | apply only on the icemask (or a derived mask) — zero residual elsewhere |
-| `cadence: <years>` | apply only every N years (typical for friction inversions on a slow clock) |
-| `start_time` / `end_time` | activate the step only during a time window (e.g. start friction at $t = 10$ yr after geometry has stabilised) |
-| `update.r_max` | clip the residual to a stable range — prevents large steps in noisy regions |
-| `update.apply: per_step \| per_application` | $\Delta t =$ outer-loop dt vs. $\Delta t = 1$ — selects whether $\alpha$ is a per-time rate or a per-application gain |
-| `smoother.sigma` | mask-aware Gaussian low-pass on the residual — useful when the observation is noisy (e.g. velocity log-ratio for friction inversions) |
-| `control.bounds: [lo, hi]` | scalar clip on the resulting control |
-| `control.floor_at` / `ceil_at: <state attr>` | per-pixel clip against another state field — e.g. `floor_at: topg` enforces $z_s \geq z_b$ |
-| `control.outside_mask: <c>` | constant fill outside the mask (legacy `out_of_mass_smb = -10`) |
-| `geometry_policy` | when the control is one of `(thk, topg, usurf)`: how to restore $z_s = z_b + h$ after writing one of them |
-| `shares_residual_with: <other step>` | reuse a residual already computed by another step (saves recomputing `divflux` or `velsurf_mag`) |
-
-Steps are independent: a single config can run **several steps in parallel** in the same time loop — typically a geometry-inversion step plus a friction-inversion step — sharing the time clock and the forward-model call. Two steps can share a residual via `shares_residual_with` so the divergence (or velocity, etc.) is computed only once per iteration.
-
-### Derived fields
-
-At every iteration, `time_relaxation` recomputes:
-
-- `state.velsurf_mag` from `uvelsurf` and `vvelsurf` (if present)
-- `state.divflux` from `ubar`, `vbar`, and `thk` (if present)
-- `state.amb = state.smb − state.dhdt_obs` (apparent mass balance, masked by `icemask`; requires an SMB module in `pre_processes` and a `dhdt` field in the input NetCDF)
-
-## Module ordering
-
-`time_relaxation` must appear in the `assimilations` list. It initialises the forward model (`iceflow` by default) and any auxiliary modules internally, so these must also be listed in `processes` for Hydra to load their configs:
+The apparent-mass-balance bed inversion of Frank & van Pelt (2024): two steps nudge the thickness and the surface, with a shared residual, until the flux divergence `divflux` equals the apparent mass balance `amb = smb - dhdt_obs`. The input file holds `thk`, `usurf`, `icemask` and the observed elevation change `dhdt`; the `smb` module gives the surface mass balance before each ice-flow solve:
 
 ```yaml
+# @package _global_
+
 defaults:
-  - override /processes:
-    - iceflow
-  - override /assimilations:
-    - time_relaxation
-```
+  - override /inputs: [local]
+  - override /processes: [iceflow, smb]
+  - override /assimilations: [time_relaxation]
+  - override /outputs: [local]
 
-### Observation snapshots
-
-At startup, the module snapshots standard observation fields if they are not already on state: `usurf_obs`, `thk_obs`, `dhdt_obs`, and `velsurf_magobs`. This allows residuals like `usurf_obs − usurf` to work without explicit preparation.
-
-## Recovering classical methods
-
-Because each step is an orthogonal `(residual, update, control)` triple, the same generic driver reproduces a range of classical **relaxation / nudging** data-assimilation methods used in glacier and ice-sheet modelling — each obtained by changing only the YAML, with no code change. For example:
-
-- **Apparent-mass-balance bed inversion** (Frank & van Pelt, 2025) — perturb thickness and surface elevation jointly to drive the flux divergence toward the apparent mass balance (*detailed [below](#apparent-mass-balance-bed-inversion-frank-van-pelt-2025)*).
-- **Surface-mass-balance force-to-thickness** (PISM) — drift `smb` (update `replace`) so that ice thickness relaxes toward a target; a `post_processes: [thk]` mass-conservation step performs the actual relaxation, giving the closed form $H(t) = H_\text{target} + (H_0 - H_\text{target})\exp(-\alpha t)$. 
-- **Sliding-coefficient inversion to surface elevation** (Pollard & DeConto, 2012) — nudge the basal sliding coefficient from the surface-elevation misfit ($r = z_s^\text{obs} - z_s$).
-- **Sliding-coefficient inversion to ice thickness** (Pattyn, 2017) — iteratively adjust the basal sliding coefficient to minimise the modelled–observed ice-thickness misfit at steady state.
-- **Sliding-coefficient inversion to surface velocity** (Le clec'h et al., 2019) — nudge `slidingco` from the relative surface-velocity mismatch, e.g. multiply by $(1 + \mathrm{clip}(r))$ with $\alpha = -1$.
-
-Several steps can run together in the same time loop — for instance a bed inversion (two steps writing `thk` and `usurf`) plus a friction-inversion step writing `slidingco`, all sharing the time clock and the same `iceflow` solve.
-
-We detail one fully worked example — the apparent-mass-balance bed inversion of Frank & van Pelt — below.
-
-### Apparent-mass-balance bed inversion (Frank & van Pelt, 2025)
-
-Drive the flux divergence toward `amb = smb − dhdt_obs` by perturbing thickness and surface elevation jointly. Two geometry steps share one residual (`shares_residual_with`): `amb_thk` writes `thk` with gain $\beta$, and `amb_usurf` writes `usurf` with gain $\theta\beta$ (see the [example below](#apparent-mass-balance-bed-inversion)). The target `amb` is recomputed every iteration by `_ensure_derived` as `state.amb = state.smb − state.dhdt_obs` (masked by `icemask`), with `state.dhdt_obs` snapshotted from the input `dhdt` field at startup. The legacy combined parameter $\theta$ is no longer a free knob — it is simply the ratio `alpha_usurf / alpha_thk`.
-
-
-```yaml
-defaults:
-  - override /processes:
-    - iceflow
-    - smb
-  - override /assimilations:
-    - time_relaxation
+inputs:
+  local:
+    filename: input.nc
 
 processes:
   smb:
     method: simple
     simple:
-      update_freq: 1.0
       array:
         - ["time", "gradabl", "gradacc", "ela", "accmax"]
         - [0, 0.007, 0.004, 3050, 2.0]
 
 assimilations:
   time_relaxation:
-    forward_model: iceflow
     pre_processes: [smb]
     time:
       start: 0.0
       end: 100.0
-      step: 1.0
       save: 10.0
-      cfl: 0.3
     steps:
       - name: amb_thk
-        residual: { kind: linear, target: amb, current: divflux }
-        update:   { kind: additive, alpha: 0.138 }
-        control:  { field: thk, bounds: [0.0, 2000.0] }
+        residual: {kind: linear, target: amb, current: divflux}
+        update: {kind: additive, alpha: 0.138}
+        control: {field: thk, bounds: [0.0, 2000.0]}
         mask: icemask
         geometry_policy: recompute_topg
-
       - name: amb_usurf
         shares_residual_with: amb_thk
-        residual: { kind: linear, target: amb, current: divflux }
-        update:   { kind: additive, alpha: 0.0422 }
-        control:  { field: usurf, floor_at: topg }
+        residual: {kind: linear, target: amb, current: divflux}
+        update: {kind: additive, alpha: 0.0422}
+        control: {field: usurf, floor_at: topg}
         mask: icemask
         geometry_policy: recompute_topg
     outputs:
       misfits:
         path: misfits.csv
         track:
-          - { step: amb_thk, kind: rmse }
+          - {step: amb_thk, kind: rmse}
+
+outputs:
+  local:
+    vars_to_save: [thk, topg, usurf, velsurf_mag, divflux, amb]
 ```
 
-## Diagnostics
+At every save time, the line `[time_relaxation] t=…  amb_thk_rmse=…` is printed and appended to `misfits.csv`: the root-mean-square residual should decrease. The ratio of the two gains `alpha` (here 0.0422 / 0.138) sets how much of the correction goes into the surface rather than into the thickness. To start a forward run from the relaxed state, read the output file as input with [`local`](../inputs/local.md), with `inputs.local.time` set to the last save time.
 
-A CSV log of step-level residual norms (`rmse` or `mae`) is written at every save time when `outputs.misfits.path` is set. Standard IGM output modules (`write_ncdf`, `write_ts`, `write_vtp`) are also called at every save time inside the inner loop.
+## Choosing an inversion module
 
-<!-- REVIEW CHECKLIST — sections a complete physics/PDE module page usually has,
-     not generated because the source did not ground them:
-     - Practical guidance: advice on choosing alpha values, cadence settings,
-       smoother sigma, and convergence diagnostics for typical inversions.
-     - Coupling with iceflow: details on how the forward model instance is shared
-       and what iceflow settings (e.g. vertical_velocity) affect the relaxation.
-     Fill these in or delete this block. -->
+IGM has three modules that assimilate spatial fields:
+
+- [`data_assimilation`](data_assimilation.md) minimizes, before the run, a cost function of predefined terms (surface velocities, thickness profiles, surface elevation, flux divergence, glacier mask) over the thickness, friction, Arrhenius factor or surface elevation.
+- [`field_inversion`](field_inversion.md) minimizes a cost function that you assemble from misfit and regularization terms, over any input field of the network, with a bounded L-BFGS optimizer, and can fine-tune the network on the inverted geometry. It is set to replace `data_assimilation`.
+- [`time_relaxation`](time_relaxation.md) has no cost function: it runs the ice flow forward in time and nudges fields (thickness, surface, friction, surface mass balance, ...) toward the observations at every step.
+
+Use `data_assimilation` or `field_inversion` for a thickness or friction map that fits the surface velocities, and `time_relaxation` for a geometry consistent with the ice dynamics and the mass balance (e.g. a flux divergence equal to the apparent mass balance).
+
+The first two differentiate the velocities through the network, so they need `processes.iceflow.mapping: network` (the default): `field_inversion` stops otherwise, and with the classical solver the velocity misfit of `data_assimilation` would not depend on the controls. `time_relaxation` works with any `iceflow` setup, the classical solver (`mapping: identity`) included.
+
+## Writing steps
+
+Each step nudges one control field $C$ (`control.field`) so that a residual $r$ between a target field $T$ (`residual.target`, e.g. an observation) and a modeled field $M$ (`residual.current`) vanishes:
+
+| Key | Options |
+|---|---|
+| `name` | Name of the step, for `shares_residual_with` and `outputs.misfits.track`. |
+| `residual` | `kind`: `linear`, `relative` or `log_ratio` (see [Method](#method)); `target` and `current`: `state` fields; `eps`; `atol`, `rtol`: tolerances within which the residual is zero. |
+| `update` | `kind`: `additive` (default), `multiplicative`, `multiplicative_linear` or `replace`; the gain `alpha`; `r_max`, which clips the residual to $[-r_\max, r_\max]$; `apply`: `per_step` ($\Delta t$ = the time step) or `per_application` ($\Delta t = 1$, the default with a `cadence`). |
+| `control` | `field`: any `state` field (`smb`, `tau_ref`, `topg`, `thk`, `usurf`, ...); `bounds: [lo, hi]`; `floor_at`, `ceil_at`: a `state` field below or above which the control cannot go (e.g. `floor_at: topg` keeps the surface above the bed); `outside_mask`: the value written outside the mask. |
+| `mask` | `state` field outside which the residual is zero (e.g. `icemask`). |
+| `cadence` | Apply the step every `cadence` years only (0, every iteration, by default); it is first applied one full cadence after `time.start`. |
+| `start_time`, `end_time` | Apply the step in this time window only. |
+| `smoother` | `sigma` (in cells): a Gaussian filter of the residual, restricted to the mask with `mask_aware: true` (the default), for noisy observations. |
+| `geometry_policy` | After a step that writes `thk`, `topg` or `usurf`: `none`, `recompute_usurf` ($z_s = z_b + h$) or `recompute_topg` ($z_b = z_s - h$). |
+| `shares_residual_with` | Reuse the residual of an earlier step of the same iteration instead of computing it again. |
+
+Cells where the residual is not finite, such as gaps in the observations, get a zero residual. Several steps run together in the same time loop and share the ice-flow solve, e.g. a bed inversion and a friction inversion.
+
+At the start, the module creates, unless they already exist, the observation fields `usurf_obs` and `thk_obs` (copies of the initial `usurf` and `thk`), `dhdt_obs` (a copy of the input `dhdt`) and `velsurf_magobs` (the speed of `uvelsurfobs`, `vvelsurfobs`). At every iteration, it recomputes the surface speed `velsurf_mag`, the flux divergence `divflux` and, with an `smb` and a `dhdt_obs`, the apparent mass balance `amb = smb - dhdt_obs` (zero outside `icemask`), so that residuals can refer to them.
+
+## Classical methods
+
+The same steps reproduce several relaxation methods, with no code change:
+
+- the apparent-mass-balance bed inversion of Frank & van Pelt (2024), in [Usage](#usage);
+- friction inversions that nudge `tau_ref` from the misfit of the surface elevation, e.g. `usurf_obs - usurf` [@Pollard2012], of the ice thickness [@Pattyn2017; @Leclech2019], or of the surface speed;
+- a surface mass balance written from the thickness misfit (`control.field: smb`, `update.kind: replace`), with `post_processes: [thk]` for the mass conservation, which relaxes the thickness toward a target.
+
+For example, this step, added to the `steps` of Usage, multiplies `tau_ref` by $(1 + \alpha\, r)$, with the relative misfit $r$ of the surface speed, every 50 years; the residual is zero where the speeds agree within 10 m yr⁻¹ or 10 %. With `velsurf_magobs`, the input file must hold `uvelsurfobs` and `vvelsurfobs`. The experiments `params_E_*` of the [Aletsch example](https://github.com/instructed-glacier-model/igm-examples/tree/main/aletsch) combine it with the bed inversion.
+
+```yaml
+- name: friction
+  residual: {kind: relative, target: velsurf_magobs, current: velsurf_mag,
+             eps: 1.0, atol: 10.0, rtol: 0.1}
+  update: {kind: multiplicative_linear, alpha: -1.0, r_max: 0.3}
+  control: {field: tau_ref, bounds: [0.05, 0.5]}
+  mask: icemask
+  cadence: 50.0
+```
+
+## Output
+
+With `outputs.misfits.path` and `outputs.misfits.track`, the root-mean-square (`rmse`) or mean absolute (`mae`) residual of the tracked steps, over their mask, is printed and written to a CSV file at every save time. The output modules listed in `outputs` ([`local`](../outputs/local.md), [`write_ncdf`](../outputs/write_ncdf.md), [`write_ts`](../outputs/write_ts.md), [`write_vtp`](../outputs/write_vtp.md)) also write at these save times.
+
+## Method
+
+Each iteration of the relaxation loop
+
+1. updates the `pre_processes` (e.g. `smb`), which give fields that the forward model reads;
+2. updates the forward model `forward_model` (`iceflow` by default);
+3. recomputes the derived fields `velsurf_mag`, `divflux` and `amb`;
+4. advances the time: the step is `time.step`, limited by the CFL condition with the number `time.cfl` when a step writes `thk`, `topg` or `usurf` or when `thk` is a post-process, and shortened to land on the save times (every `time.save` years);
+5. applies the steps that are due: residual, mask, smoother, update law, bounds and geometry policy;
+6. updates the `post_processes` (e.g. `thk`, for the mass conservation with the `smb` just written);
+7. writes the outputs at the save times.
+
+The modules of `pre_processes` and `post_processes` are process modules, which must also be in the process list for their configuration to be loaded. The forward model runs with its own settings: an `iceflow` network trained online is retrained every `retrain_freq` iterations of the loop, while a [pretrained emulator](../../emulators/pretrained_emulator.md) run offline is never retrained.
+
+With the target $T$, the modeled field $M$ and the gain $\alpha$, the residuals are
+
+$$\begin{aligned}
+\text{linear:}     \quad & r = T - M, \\
+\text{relative:}   \quad & r = (T - M) / \max(|T|, \varepsilon), \\
+\text{log\_ratio:} \quad & r = \log\!\bigl(\max(M,\varepsilon)/\max(T,\varepsilon)\bigr),
+\end{aligned}$$
+
+with $\varepsilon$ = `residual.eps`. With `residual.atol` and `residual.rtol`, the residual is zero where $|T - M| \le \max(\text{atol},\, \text{rtol}\,|T|)$, and reduced by that tolerance elsewhere. The update laws are
+
+$$\begin{aligned}
+\text{additive:}              \quad & C \leftarrow C + \alpha\, r\, \Delta t, \\
+\text{multiplicative:}        \quad & C \leftarrow C \exp(\alpha\, r\, \Delta t), \\
+\text{multiplicative\_linear:}\quad & C \leftarrow C \,(1 + \alpha\, r\, \Delta t), \\
+\text{replace:}               \quad & C \leftarrow \alpha\, r \quad (\Delta t \text{ ignored}).
+\end{aligned}$$
 
 ## Parameters
 
-The complete default configuration file can be found here: [time_relaxation.yaml](https://github.com/instructed-glacier-model/igm/blob/main/igm/conf/assimilations/time_relaxation.yaml).
-
-{% set config = load_yaml('../igm/conf/assimilations/time_relaxation.yaml') %}
-{% set help = load_yaml('../igm/conf_help/assimilations/time_relaxation.yaml') %}
-{% set header = load_yaml('../igm/conf_help/header.yaml') %}
-{% set module_key = config.keys() | list | first %}
-{% set module = config[module_key] %}
-{% set module_help = help %}
-
-{% include "includes/_config_table_tree.j2" %}
+{% set module_path = 'assimilations/time_relaxation' %}
+{% include "includes/parameters.j2" %}
 
 {{ render_contributors("time_relaxation") }}

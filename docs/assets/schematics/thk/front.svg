@@ -1,0 +1,16 @@
+<svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+<rect class="s-water" x="0.0" y="38.0" width="200.0" height="34.0"/>
+<rect class="s-bed" x="0.0" y="72.0" width="200.0" height="8.0"/>
+<rect class="s-ice" x="-10.0" y="35.4" width="32.0" height="24.0"/>
+<rect class="s-ice" x="22.0" y="35.5" width="32.0" height="23.0"/>
+<rect class="s-ice" x="54.0" y="35.6" width="32.0" height="22.0"/>
+<rect class="s-ice" x="86.0" y="35.7" width="32.0" height="21.0"/>
+<rect class="s-partial" x="118.0" y="35.8" width="14.4" height="20.0"/>
+<line class="s-grid" x1="22.0" y1="8.0" x2="22.0" y2="72.0"/>
+<line class="s-grid" x1="54.0" y1="8.0" x2="54.0" y2="72.0"/>
+<line class="s-grid" x1="86.0" y1="8.0" x2="86.0" y2="72.0"/>
+<line class="s-grid" x1="118.0" y1="8.0" x2="118.0" y2="72.0"/>
+<line class="s-grid" x1="150.0" y1="8.0" x2="150.0" y2="72.0"/>
+<line class="s-grid" x1="182.0" y1="8.0" x2="182.0" y2="72.0"/>
+<line class="s-waterline" x1="118.0" y1="38.0" x2="200.0" y2="38.0"/>
+</svg>

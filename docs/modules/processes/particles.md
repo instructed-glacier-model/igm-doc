@@ -1,62 +1,62 @@
 # Module `particles`
 
-This IGM module implements a particle tracking routine, which computes the trajectories of virtual particles advected by the ice flow. The routine operates in real-time during the forward model run, and a large number of particles can be processed efficiently thanks to the parallel implementation with TensorFlow. The routine includes particle seeding (by default in the accumulation area at regular intervals, though this can be customized) and tracking (advection by the velocity field in 3D).
+!!! info "Brief summary"
+
+    The `particles` module seeds virtual particles in the ice and moves them with the velocity of the [`iceflow`](iceflow/index.md) module, to trace flow paths and the time spent in the ice. It goes after `thk`, e.g. `[smb, iceflow, time, thk, particles]`, and writes the particles at every save time to the folder `trajectories/`. With the default 3D tracking, the ice flow must also compute the vertical velocity. To track particles over ice-free terrain too (e.g. rock debris), add the [`rockflow`](rockflow.md) module before `particles`.
 
 {{ render_module_io("particles") }}
 
+## Usage
+
+```yaml
+# @package _global_
+
+defaults:
+  - override /processes: [smb, iceflow, time, thk, particles]
+
+processes:
+  iceflow:
+    vertical_velocity:
+      enabled: true          # needed by tracking.method: 3d
+  particles:
+    seeding:
+      frequency: 10.0        # yr
+      density: 0.2           # one seed every 5 cells in x and y
+```
+
+The status line printed during the run shows the number of particles (# Particles); the trajectories are written as described in [Output](#output).
+
 ## Tracking methods
 
-Two tracking implementations are available, selected via `tracking.method`:
+Both methods move the particles horizontally with the ice-flow velocity at their position, interpolated bilinearly in the plane and at their relative height in the ice column. `tracking.method` sets the vertical motion:
 
-- **`simple`**: Horizontal and vertical directions are treated differently:
-  1. In the horizontal plane, particles are advected using the horizontal velocity field (interpolated bi-linearly at the particle positions).
-  2. In the vertical direction, particles are tracked along the ice column, scaled between 0 (at the bed) and 1 (at the surface). Particles are initialized at relative height 1 (on the surface). The evolution of the particle's position within the ice column over time is computed from the surface mass balance: the particle deepens when SMB is positive and re-emerges when SMB is negative.
+- **`3d`** (default): the particles move with the vertical velocity `W`, computed by `iceflow` when `processes.iceflow.vertical_velocity.enabled: true` (IGM stops otherwise).
+- **`simple`**: the relative height of the particles in the ice column (0 at the bed, 1 at the surface) changes with the surface mass balance only: the particles sink where it is positive and rise where it is negative.
 
-- **`3d`**: Uses the vertical velocity `W` computed by the `vertical_velocity` sub-module of `iceflow`, which integrates the divergence of the horizontal velocity to enable full 3D particle tracking. To activate it, set `iceflow.vertical_velocity.enabled: true` in the iceflow configuration.
+## Seeding and removal
 
-The default `tracking.method` is `3d`.
+With `seeding.method: accumulation` (default), particles are seeded at the surface of the accumulation area (ice thicker than 1 m and positive SMB) every `seeding.frequency` years, on a regular subset of the grid set by `seeding.density` (0.2: one cell in 5, in x and in y). With `seeding.method: all`, the whole ice volume is seeded at the first time step, in layers `seeding.height` apart; later seedings add particles at the surface where the accumulation `dt × smb`, summed over the seeding steps only, exceeds `seeding.height`, so use `seeding.frequency: 0` (every step) with this method. To seed from your own map, see [Overriding a module](../user_modules.md#overriding-a-module).
 
-## Seeding
-
-Seeding occurs in the accumulation area at intervals of `seeding.frequency` years, with spatial density controlled by `seeding.density` (0.2 = one seed every 5 grid cells). To use a custom seeding strategy (e.g. near rock walls or nunataks), redefine the `seeding_particles()` function in a `particles.py` file in the working directory — `igm_run` will override the built-in implementation with yours.
+With `removal.method: ablation`, the particles that have returned to the ice surface (relative height 1) are removed; by default, no particle is removed.
 
 ## Output
 
-Particle positions are saved at the interval set by `processes.time.save`. Trajectories are written to a `trajectories/` folder as files named `traj-TIME.csv` with the columns:
+At every save time (`processes.time.save`), the particles are written to the folder `trajectories/` of the run (emptied at the start), one file `traj-<time>.csv` each, with the columns
 
 ```
-ID,  state.xpos,  state.ypos,  state.zpos, state.rhpos,  state.tpos, state.englt
+Id, x, y, z, rh, t
 ```
 
-### Particle-to-grid mapping
+i.e. the particle number, its position (m, in the grid coordinates), its relative height `rh` and the time `t`. With `output.add_topography: true` (default), the bed is written once to `topg.csv`, and the ice surface at each save time to `usurf-<time>.csv`.
 
-Particle-borne quantities (e.g. `weight`, added through `output.add_fields`) can be scattered back onto the 2D grid. The scatter is a **nearest-cell binning**: each particle's value is accumulated in the grid cell that contains it (no bilinear spreading to neighbouring cells).
+`output.add_fields` lists further fields carried by each particle: `weight`, `englt` (the time spent below the ice surface, in years) and `velmag` (the 3D speed, m yr⁻¹). They are not in the CSV files: the [`write_vtp`](../outputs/write_vtp.md) output writes them, with all the other fields of the particles, to `trajectories/traj-<year>.vtp`. With `weight`, the weights of the particles at the ice surface are also summed in each grid cell, in `weight_particles`, which the [`local`](../outputs/local.md) output can save.
 
-### Interpolation and writing backends
-
-The velocity interpolation at the particle positions is done by default in **pure TensorFlow** (`tracking.library: tensorflow`), which runs on CPU and GPU and needs no extra dependency. Two optional accelerated kernels are available for very large particle populations on NVIDIA GPUs; both require additional software that is not installed with IGM:
-
-| Parameter | Option | Description |
-|---|---|---|
-| `tracking.library` | `tensorflow` (default) | Pure TensorFlow interpolation, runs on CPU or GPU |
-| | `cuda` | Optional: compiled TensorFlow custom op (`interpolate_2d.so`), NVIDIA GPU; must be compiled from the sources in `igm/processes/particles/interpolate_2d/` |
-| | `cupy` | Optional: Numba CUDA kernel, requires `cupy` and `numba` |
-| `output.library` | `numpy` (default) | Writes CSV files (`output.format` is ignored) |
-| | `cudf` | RAPIDS GPU dataframes, writes `csv`, `feather` or `parquet` (`output.format`) |
+??? note "Faster interpolation and writing on NVIDIA GPUs"
+    By default, the velocity is interpolated at the particle positions in TensorFlow (`tracking.library: tensorflow`), on CPU or GPU, with no extra dependency. Two optional kernels serve very large numbers of particles on NVIDIA GPUs: `cuda`, the compiled TensorFlow custom op `interpolate_2d.so` with its CUDA sources in `igm/processes/particles/interpolate_2d/` (in the igm repository, not in the pip package), and `cupy`, a Numba CUDA kernel that needs `cupy` and `numba`. The files are written with NumPy by default (`output.library: numpy`, CSV only); `output.library: cudf` uses RAPIDS GPU dataframes, with `cudf` and `cupy` installed, and writes `csv`, `feather` or `parquet` files (`output.format`).
 
 ## Parameters
 
-Default configuration file ([particles.yaml](https://github.com/instructed-glacier-model/igm/blob/main/igm/conf/processes/particles.yaml)):
-~~~yaml
-{% include  "../../../../igm/conf/processes/particles.yaml" %}
-~~~
-
-{% set config = load_yaml('../igm/conf/processes/particles.yaml') %}
-{% set help = load_yaml('../igm/conf_help/processes/particles.yaml') %}
-{% set module_key = config.keys() | list | first %}
-{% set module = config[module_key] %}
-{% set module_help = help %}
-
-{% include "includes/_config_table_tree.j2" %}
+{% set module_path = 'processes/particles' %}
+{% include "includes/parameters.j2" %}
 
 {{ render_contributors("particles") }}

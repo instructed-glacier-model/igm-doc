@@ -1,11 +1,11 @@
 # Overview
 
-As IGM runs various modules based on physical processes (for instance iceflow), one needs to also be able to adjust physical parameters and constants between runs. For instance, if one wants to change the ice viscosity, it would be ideal to adjust this parameter outside the source code in a controlled manner. Now, imagine where one can not only adjust the viscosity but hundreds of different parameters across a multitude of modules - this is where [Hydra](https://hydra.cc/docs/intro/) comes in. Simply put, it is a way to manage a complex hierarchy of configuration files. In more detail, we chose to integrate Hydra into IGM for the following reasons:
+IGM has hundreds of parameters spread over many modules. [Hydra](https://hydra.cc/docs/intro/) manages them: it combines IGM's default parameters, your experiment file and the command-line overrides into a single configuration, which `igm_run` then runs. This brings:
 
-* **Readability and reproducibility**: As Hydra uses the [yaml](https://yaml.org/) extension, files are by consequence much easier to read. Hydra also excels in keeping track of which parameters you change, so for scientific experiments, it is much easier for results to become reproducible.
+* **Readability and reproducibility**: parameters are written in [YAML](https://yaml.org/) files, and the full configuration of every run is saved with its results.
 
-* **Scalability**: While it is certainly possible to have IGM work on multiple computers, GPUs, etc., there is a lot of manual work involved in setting this up and maintaining it. Fortunately, Hydra automatically takes care of many of these requirements. For instance, we can launch ensemble runs quite easily with a single line, optimize our parameters for inverse problems, and integrate our system into slurm directly. For more information, please visit this [page](https://hydra.cc/docs/plugins/joblib_launcher/).
+* **Scalability**: a single command launches a series of runs over several parameter values, sequentially or in parallel, and Hydra plugins send them to clusters (see [Parameter sweeps](distributed_computing.md)).
 
-* **Abstraction**: Lastly, but arguably most importantly, Hydra excels in managing complex hierarchies of yaml files. If we were to manage this ourselves, it quickly becomes error prone and acts as a barrier to how organized IGM can become. We chose Hydra to let it manage our structure in hopes that it will robustify our existing codebase whilst future proofing it.
+* **Modularity**: each module has its own default parameters, and your own modules plug in the same way as the built-in ones (see [Custom configurations](custom_configurations.md)).
 
-To start learning how to use Hydra with IGM, please visit the [Custom Configurations](custom_configurations.md) and [Parameter Sweeps](distributed_computing.md) pages. These pages serve as a quick reference, so if you require more information, we suggest you go to the Hydra website itself for more examples and explanations.
+The following pages are a quick reference: [Basics](basics.md) (the experiment file and the command line), [Working directory](working_directory.md) (where results go), [Custom configurations](custom_configurations.md), [Parameter sweeps](distributed_computing.md) and [Help](help.md). For more, see the [Hydra documentation](https://hydra.cc/docs/intro/).

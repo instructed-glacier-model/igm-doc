@@ -1,5 +1,5 @@
  
-# Transitioning IGM from v2 to v3: Guideline
+# Transitioning IGM from v2 to v3: guideline
 
 # In short
 
@@ -7,7 +7,7 @@ This is a major structural update, and we are starting a new versioning series w
 
 - **Hydra integration (game changer!):** The most important update is the integration of the Hydra library for handling parameters. This allows you to run large multi-ensemble simulations (poss on multiple GPUs) from a single command line, with full traceability and reproducibility. No more manually managing complex parameter files—Hydra does it for you, and does it extremely well. This alone is a compelling reason to switch to IGM3!
 
-- **YAML-based parameters with hierarchical structure:** All parameters are now defined in YAML (instead of JSON), offering a more powerful and flexible configuration format. Especially, parameters are now organized hierarchically, making it much easier to manage large configurations. This comes with renamed parameters, but don’t worry—we provide a tool to convert old JSON files to the new YAML format, along with a conversion table.
+- **YAML-based parameters with hierarchical structure:** All parameters are now defined in YAML (instead of JSON), offering a more powerful and flexible configuration format. Especially, parameters are now organized hierarchically, making it much easier to manage large configurations. This comes with renamed parameters, listed in the conversion tables below.
 
 - **New documentation website:** A freshly built documentation website now automatically collects all parameter definitions, along with their default values, descriptions, and units.
 
@@ -17,13 +17,9 @@ This is a major structural update, and we are starting a new versioning series w
 
 Here are the important new links:
 
-- The pre-release is on the usual https://github.com/instructed-glacier-model/igm , but you need to checkout the feature/hydra branch.
-
 - The new documentation website is here : https://instructed-glacier-model.github.io/igm-doc/
 
 - The separate repo containing examples : https://github.com/instructed-glacier-model/igm-examples
-
-- The repo with the current technical paper re-shaped for IGM 3.0.0 : https://github.com/instructed-glacier-model/igm-paper
 
 # In more details (for users)
 
@@ -45,7 +41,7 @@ igm_run +experiment=params processes.time.start=1900 processes.time.end=2100
 
 From a user perspective, migrating to IGM 3 essentially involves converting the former parameter file `params.json` into the new `experiment/params.yaml` format. This is done manually: rename and re-nest the parameters following the correspondence tables given below.
 
-### Parameter Naming Changes, and hierarchical construction
+### Parameter naming changes, and hierarchical construction
 
 Parameter names have been slightly modified. Previously, all parameters included a prefix like `iflo` to indicate they were associated with the `iceflow` module. Now, parameters are organized hierarchically by attributes, making the prefix redundant and therefore removed. For example: `time_start` is now accessible as `processes.time.start`.
 
@@ -147,7 +143,7 @@ The folder structure looks like this:
   │       └── ...
 ```
 
-## Integration and Exclusion of Former Modules
+## Integration and exclusion of former modules
 
 - Splitting of `iceflow` modules into `data_assimilation` and `pretraining`: The `iceflow` module has been split into two dedicated modules: `data_assimilation` (formerly `optimize`) and `pretraining`. This change was made to improve code organization and maintainability, as the `iceflow` module had grown too large. Previously, `data_assimilation` and `pretraining` were separate but had dependency issues with `iceflow`. With the new structure, both modules remain dependent on `iceflow`, but these dependencies are now handled seamlessly. When using `data_assimilation` or `pretraining`, ensure that the `iceflow` module is also included in your configuration. The order of inclusion does not matter.
 
@@ -183,7 +179,7 @@ must be changed to
 
 `from igm.utils.math.getmag import getmag`
  
-## Default Parameter Value Changes (Upcoming Release)
+## Default parameter value changes (upcoming release)
 
 In the upcoming release, several default parameter values will be updated to improve performance and usability. These changes are not applied yet but will be included in the next version:
 
@@ -302,7 +298,12 @@ Key modules like `iceflow` and `data_assimilation` (formerly optimize) have been
 
 # Parameter changes 
 
+!!! warning "IGM 3.0 names"
+    The tables below give the IGM 3.0 names. Many were renamed again since: then follow [3.1 → 3.2](transition-IGM-3.1-to-3.2.md) and [3.3.0 → 3.3.1](transition-IGM-3.3.0-to-3.3.1.md).
+
 ## Parameter name change table for `iceflow` module
+
+<div class="equal-cols" markdown>
 
 | Formerly    | New name    |
 |----------|------------|
@@ -361,7 +362,11 @@ Key modules like `iceflow` and `data_assimilation` (formerly optimize) have been
 |   iflo_dropout_rate   |   iceflow.emulator.network.dropout_rate  |
 |   iflo_weight_initialization   |   iceflow.emulator.network.weight_initialization  |
 
+</div>
+
 ## Parameter name change table for `optimize` (`data_assimilation`) module
+
+<div class="equal-cols" markdown>
 
 | Formerly    | New name    |
 |----------|------------|
@@ -408,3 +413,5 @@ Key modules like `iceflow` and `data_assimilation` (formerly optimize) have been
 |   opti_infer_params   |   data_assimilation.cook.infer_params  |
 |   opti_tidewater_glacier   |   data_assimilation.cook.tidewater_glacier  |
 |   opti_vol_std   |   data_assimilation.cook.vol_std  |
+
+</div>

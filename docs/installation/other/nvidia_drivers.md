@@ -1,6 +1,6 @@
-# NVIDIA Drivers
+# NVIDIA drivers
 
-From TensorFlow 2.14 onward, **only the NVIDIA driver is required** — you no longer need to install CUDA or cuDNN manually. This page explains how to check your current driver and install or update it if needed.
+From TensorFlow 2.14 onward, **only the NVIDIA driver is required**: you no longer install CUDA or cuDNN manually. This page shows how to check your driver, and install or update it.
 
 ## Check your current driver
 
@@ -20,7 +20,7 @@ If a driver is installed, you will see a table similar to this:
 ```
 
 !!! note
-    The CUDA version shown is the **maximum supported** by your driver, not an installed version. You do not need to install CUDA separately.
+    The CUDA version shown is the **maximum supported** by your driver, not an installed version.
 
 If `nvidia-smi` is not found or the driver is outdated, follow the steps below.
 
@@ -60,12 +60,13 @@ sudo reboot
 
 ### Verify
 
-After rebooting, run `nvidia-smi` again. The new driver version should be shown.
+After rebooting, `nvidia-smi` should show the new driver version.
 
 ---
 
 ## Minimum driver version
 
-The driver must support a CUDA version compatible with TensorFlow. You can always check the required CUDA version for the TensorFlow release used by IGM in [`setup.py`](https://github.com/instructed-glacier-model/igm/blob/main/setup.py), then cross-reference it with the [TensorFlow GPU build table](https://www.tensorflow.org/install/source#gpu) and the [CUDA–driver compatibility table](https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html).
+IGM installs TensorFlow 2.17 with its own CUDA 12 libraries (`tensorflow[and-cuda]`, see [`setup.py`](https://github.com/instructed-glacier-model/igm/blob/main/setup.py)). CUDA 12 needs a **driver version ≥ 525**.
 
-As a rule of thumb, **driver version ≥ 525** supports CUDA 12.x and is sufficient for all recent IGM releases.
+??? note "Checking the requirement yourself"
+    Look up the CUDA version of the TensorFlow release pinned in `setup.py` in the [TensorFlow GPU build table](https://www.tensorflow.org/install/source#gpu), then the driver it needs in the [CUDA–driver compatibility table](https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html).

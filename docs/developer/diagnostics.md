@@ -1,18 +1,18 @@
-# Diagnostic Variables
+# Diagnostic variables
 
 ## Updates vs. diagnostics
 
-Most module outputs are **updates**: quantities computed unconditionally every timestep and stored on `state`. Some quantities — typically large 3D fields derived from the solution — are kept off-state by default because allocating and retaining them every timestep consumes significant GPU memory. These are **diagnostics**: materialised on demand, only when the user's output config requests them.
+Most module outputs are **updates**: computed every time step and stored on `state`. **Diagnostics**, typically large 3D fields derived from the solution, are kept off `state` by default, as allocating and retaining them every time step takes significant GPU memory: they are computed only when the output configuration requests them, on save time steps.
 
-For example, `enthalpy` always updates `E` (3D enthalpy) and `basal_melt_rate` every timestep. Temperature (`T`), water content (`omega`), and the pressure-melting-point fields are diagnostics — large 3D arrays that are allocated and stored only on save timesteps.
+For example, `enthalpy` updates the 3D enthalpy `E` and `basal_melt_rate` every time step, while the temperature `T`, the water content `omega` and the pressure-melting-point fields are diagnostics.
 
 ## Declaring diagnostics
 
-Add a `diagnostics:` list to the module's YAML metadata alongside `needs` and `updates`:
+List them under `diagnostics:` in the module's YAML metadata, alongside `needs` and `updates`:
 
 ```yaml
-needs:       [thk, U, V, W, arrhenius]
-updates:     [E, basal_melt_rate]
+needs: [thk, U, V, arrhenius]
+updates: [E, basal_melt_rate]
 diagnostics: [T, omega, E_pmp, T_pmp, T_pa, T_pa_b, E_s, T_s]
 ```
 
@@ -25,7 +25,7 @@ def compute_diagnostics(cfg: DictConfig, state: State, requested=None) -> None:
     ...
 ```
 
-The `requested` parameter is a `set` of variable names the user has asked for. The recommended pattern — compute all diagnostics into a local dict, then assign only the requested subset:
+`requested` is the `set` of variable names the user asked for. The recommended pattern computes all diagnostics into a local dict, then assigns only the requested ones:
 
 ```python
 def compute_diagnostics(cfg: DictConfig, state: State, requested=None) -> None:
@@ -45,11 +45,11 @@ def compute_diagnostics(cfg: DictConfig, state: State, requested=None) -> None:
         setattr(state, var, computed[var])
 ```
 
-When `requested` is `None` (e.g. called manually for inspection), all diagnostics are stored.
+With `requested=None` (e.g. a manual call for inspection), all diagnostics are stored.
 
 ## How the runner calls it
 
-After every module's `update()` call, the runner checks whether a save is scheduled for this timestep. If so, it intersects the user's requested output variables with the module's declared `diagnostics`. If the intersection is non-empty, `compute_diagnostics()` is called with only those variable names:
+Once all processes have run `update()`, on a save time step (`state.saveresult`, set by the `time` module), the runner intersects the variables requested by the output modules (their `vars_to_save`) with each module's declared `diagnostics` and, if the intersection is not empty, calls `compute_diagnostics()` with only those names:
 
 ```python
 if getattr(state, "saveresult", True):
@@ -62,19 +62,17 @@ if getattr(state, "saveresult", True):
                 module.compute_diagnostics(cfg, state, relevant)
 ```
 
-Diagnostics are therefore never computed on non-save timesteps, regardless of which variables are listed.
-
 ## User side
 
-Add diagnostic variable names to `vars_to_save` in the output config. No other change is required:
+List the diagnostics in `vars_to_save`; no other change is needed:
 
 ```yaml
 outputs:
-  write_ncdf:
+  local:
     vars_to_save: [usurf, thk, T, omega, basal_melt_rate]
 ```
 
-`T` and `omega` will be computed and written only on save timesteps.
+`T` and `omega` are then computed and written on save time steps only.
 
 !!! note
-    If a module implements `compute_diagnostics()` but its YAML has no `diagnostics:` list, the function is **never called automatically** — the runner intersects `vars_to_save` with the declared list, and an empty list produces an empty intersection. The `diagnostics:` declaration in the YAML is required for automatic invocation.
+    If a module implements `compute_diagnostics()` but its YAML has no `diagnostics:` list, the function is **never called automatically**: the intersection of `vars_to_save` with an empty list is empty.

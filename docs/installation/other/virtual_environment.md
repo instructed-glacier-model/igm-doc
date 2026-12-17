@@ -1,6 +1,6 @@
-# Virtual Environments
+# Virtual environments
 
-A virtual environment isolates IGM's dependencies from the rest of your system, preventing version conflicts with other Python projects. Two options are available.
+A virtual environment isolates IGM's dependencies from the rest of your system, preventing version conflicts with other Python projects. IGM needs Python 3.10–3.12. On Windows, create the environment in the WSL terminal (see [WSL2 on Windows](wsl_windows.md)).
 
 ## conda (recommended)
 
@@ -10,9 +10,6 @@ Install [Miniconda](https://docs.conda.io/en/latest/miniconda.html) or [Anaconda
 conda create -n igm python=3.11
 conda activate igm
 ```
-
-!!! tip
-    Check [IGM's `setup.py`](https://github.com/instructed-glacier-model/igm/blob/main/setup.py) to confirm the supported Python version range before creating the environment.
 
 ## venv
 
@@ -24,14 +21,8 @@ python3.11 -m venv igm
 
 Then activate the environment:
 
-=== "Linux / macOS"
-    ```bash
-    source igm/bin/activate
-    ```
-
-=== "Windows (PowerShell)"
-    ```bash
-    igm\Scripts\activate
-    ```
+```bash
+source igm/bin/activate
+```
 
 Once the environment is active, return to the [Installation](../quick_start.md) page to install IGM.

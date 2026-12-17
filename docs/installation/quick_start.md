@@ -2,11 +2,8 @@
 
 IGM requires **Python 3.10–3.12**. GPU acceleration requires an NVIDIA card; CPU-only runs are slower but fully supported.
 
-!!! note "Coming from IGM v2?"
-    This documentation covers IGM v3. For IGM v2, visit the [former documentation](https://github.com/instructed-glacier-model/igm/wiki) or the [v2 → v3 migration guide](../about/transition-IGM-2-to-3.md).
-
-!!! note "Upgrading from IGM v3.1?"
-    See the [v3.1 → v3.2 migration guide](../about/transition-IGM-3.1-to-3.2.md) for the breaking changes between those releases.
+!!! note "Upgrading from an earlier version?"
+    See the migration guides: [v2 → v3](../about/transition-IGM-2-to-3.md), [v3.1 → v3.2](../about/transition-IGM-3.1-to-3.2.md) and [v3.3.0 → v3.3.1](../about/transition-IGM-3.3.0-to-3.3.1.md). The documentation of IGM v2 is in the [former wiki](https://github.com/instructed-glacier-model/igm/wiki).
 
 ---
 
@@ -15,27 +12,26 @@ IGM requires **Python 3.10–3.12**. GPU acceleration requires an NVIDIA card; C
 Select your operating system:
 
 === "Linux"
-    Check that your NVIDIA driver is installed and up to date:
+    Check that your NVIDIA driver is installed and up to date (skip this on a machine without NVIDIA GPU):
 
     ```bash
     nvidia-smi
     ```
 
-    If the command is not found or the driver is outdated, see [NVIDIA Drivers](other/nvidia_drivers.md).
+    If the command is not found or the driver is outdated, see [NVIDIA drivers](other/nvidia_drivers.md).
 
 === "macOS (Apple Silicon)"
-    - **CPU:** works out of the box — no driver or source changes needed.
+    - **CPU:** works out of the box, with no driver or source changes.
     - **M-series GPU (Metal):** supported, but requires installing from source (see Install below). Only tested on M4.
 
 === "Windows"
-    TensorFlow does not support GPU execution natively on Windows, and `oggm_shop` does not work on Windows. Install **WSL2 (Ubuntu)** first — it provides a Linux terminal and inherits your host NVIDIA drivers automatically.
+    TensorFlow does not support GPU execution natively on Windows, and `oggm_shop` does not work on Windows. Install **WSL2 (Ubuntu)** first: it provides a Linux terminal and inherits the NVIDIA drivers of the host. In PowerShell (as Administrator):
 
     ```bash
     wsl --install Ubuntu-22.04
-    sudo apt update && sudo apt upgrade
     ```
 
-    See [WSL2 setup](other/wsl_windows.md) for a detailed walkthrough. Once inside WSL, follow the **Linux** instructions above.
+    Then follow the **Linux** instructions inside WSL; [WSL2 setup](other/wsl_windows.md) gives a detailed walkthrough.
 
 ---
 
@@ -53,7 +49,7 @@ Select your operating system:
     source igm/bin/activate
     ```
 
-See [Virtual Environments](other/virtual_environment.md) for a more detailed walkthrough.
+[Virtual environments](other/virtual_environment.md) gives more details.
 
 ---
 
@@ -70,24 +66,25 @@ See [Virtual Environments](other/virtual_environment.md) for a more detailed wal
     To pin a specific release for reproducibility:
 
     ```bash
-    pip install "igm-model==3.2.1"
+    pip install "igm-model==3.3.1"
     ```
 
-    All available releases are listed on [PyPI](https://pypi.org/project/igm-model/#history).
+    The releases are listed on [PyPI](https://pypi.org/project/igm-model/#history); the version selector at the top of this page shows the documentation of each.
 
 === "From source"
-    For the latest development version or to contribute to IGM:
+    To modify IGM or to use the development version:
 
     ```bash
     git clone https://github.com/instructed-glacier-model/igm.git
     cd igm
+    git checkout dev    # development version; skip to stay on the latest release
     pip install -e .
     ```
 
-    The `-e` flag installs IGM in editable mode: changes to the source are reflected immediately without reinstalling.
+    The `main` branch holds the latest release and its fixes, the `dev` branch the version in development. The `-e` flag installs IGM in editable mode: changes to the source take effect without reinstalling.
 
     !!! warning
-        The source version may be unstable between releases. For production use, prefer `pip install igm-model`.
+        The `dev` branch may be unstable between releases. For production use, prefer `pip install igm-model`.
 
 === "macOS (Apple Silicon, M-series GPU)"
     Clone the repository and make two manual edits before installing.
@@ -97,7 +94,7 @@ See [Virtual Environments](other/virtual_environment.md) for a more detailed wal
     cd igm
     ```
 
-    **1. Edit `setup.py`** — replace the TensorFlow lines:
+    **1. Edit `setup.py`**: replace the TensorFlow line:
 
     ```python
     # Remove:
@@ -108,7 +105,7 @@ See [Virtual Environments](other/virtual_environment.md) for a more detailed wal
     "tensorflow-metal",
     ```
 
-    **2. Disable JIT compilation** — `tensorflow-metal` does not support JIT compilation. Replace every occurrence of `jit_compile=True` with `jit_compile=False`, and of `set_jit(True)` with `set_jit(False)`, throughout the source:
+    **2. Disable JIT compilation**, which `tensorflow-metal` does not support: replace `jit_compile=True` by `jit_compile=False` and `set_jit(True)` by `set_jit(False)` throughout the source:
 
     ```bash
     grep -rl "jit_compile=True" . | xargs sed -i '' 's/jit_compile=True/jit_compile=False/g'
@@ -122,7 +119,7 @@ See [Virtual Environments](other/virtual_environment.md) for a more detailed wal
     ```
 
     !!! note
-        This procedure has been tested on M4. We plan to streamline macOS installation in a future release.
+        This procedure has been tested on M4 only. We plan to streamline the macOS installation in a future release.
 
 ---
 
@@ -132,4 +129,14 @@ See [Virtual Environments](other/virtual_environment.md) for a more detailed wal
 igm_run --help
 ```
 
-A successful installation prints the IGM help text. You are ready to run your first simulation.
+A successful installation prints the modules of IGM and its default parameters. With an NVIDIA GPU, check that TensorFlow sees it (otherwise IGM runs on the CPU):
+
+```bash
+python -c "import tensorflow as tf; print(tf.config.list_physical_devices('GPU'))"
+```
+
+An empty list `[]` means that no GPU was found (see [NVIDIA drivers](other/nvidia_drivers.md)).
+
+During a run, `core.hardware.gpu_info=true` (on the command line) prints the GPU IGM uses, and `nvidia-smi` lists the `igm_run` process on it.
+
+You are ready to [run your first simulation](../getting_started.md#your-first-run).

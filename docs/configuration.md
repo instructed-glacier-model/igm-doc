@@ -1,6 +1,6 @@
 # Overview
 
-This section covers everything beyond a single forward run: how IGM configurations are structured and composed, how to sweep parameters across ensemble runs, how to optimize model parameters against observations, and how to migrate between IGM versions.
+This section covers everything beyond a single forward run: composing configurations, ensemble sweeps, parameter optimization against observations, the pretrained ice-flow emulator, and migration between IGM versions.
 
 <div class="tutorial-cards">
 
@@ -14,7 +14,14 @@ This section covers everything beyond a single forward run: how IGM configuratio
   <a class="tutorial-card" href="../hydra/optuna_cluster/">
     <div class="tutorial-card-tag">Optimization</div>
     <h3>Optuna</h3>
-    <p>Run Bayesian or multi-objective parameter optimization with the built-in IGM–Optuna sweeper, with full GPU and cluster support.</p>
+    <p>Run Bayesian or multi-objective parameter optimization with the built-in IGM–Optuna sweeper, with parallel trials on one or several GPUs.</p>
+    <div class="tutorial-card-footer">Read the docs →</div>
+  </a>
+
+  <a class="tutorial-card" href="../emulators/pretrained_emulator/">
+    <div class="tutorial-card-tag">Ice flow</div>
+    <h3>Pretrained emulators</h3>
+    <p>Replace the ice-flow solve by a network trained beforehand on mountain glaciers: when it is valid, and what you must not change.</p>
     <div class="tutorial-card-footer">Read the docs →</div>
   </a>
 
@@ -29,6 +36,13 @@ This section covers everything beyond a single forward run: how IGM configuratio
     <div class="tutorial-card-tag">Migration</div>
     <h3>IGM v3.1 → v3.2</h3>
     <p>Upgrading from IGM v3.1? This guide covers the breaking changes: the unified ice-flow stack, renamed sliding/viscosity parameters, the new <code>assimilations</code> modules, and the umbrella <code>smb</code>/<code>climate</code> modules.</p>
+    <div class="tutorial-card-footer">Read the guide →</div>
+  </a>
+
+  <a class="tutorial-card" href="../about/transition-IGM-3.3.0-to-3.3.1/">
+    <div class="tutorial-card-tag">Migration</div>
+    <h3>IGM v3.3.0 → v3.3.1</h3>
+    <p>Upgrading from IGM v3.3.0? This guide covers the flat ice-flow configuration, the removed <code>emulated</code>/<code>solved</code> methods, and the changes to the enthalpy.</p>
     <div class="tutorial-card-footer">Read the guide →</div>
   </a>
 

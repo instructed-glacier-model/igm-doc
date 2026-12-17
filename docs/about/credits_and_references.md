@@ -7,8 +7,8 @@
 |---|---|
 | Guillaume Jouvet (UNIL) | Primary author of most modules and documentation; design of the physics-informed CNN in forward and inverse modes |
 | Brandon Finley (UNIL) | Core software design, Hydra integration, code profiling, Docker, documentation framework, `texture` module |
-| Thomas Gregov (UNIL) | Refactoring and overhaul of the `iceflow` and `enthalpy` modules — robustness, code quality, benchmarking |
-| Sebastian Rosier (UZH) | Refactoring and overhaul of `data_assimilation` and `pretraining` modules; creation of pre-trained emulators |
+| Thomas Gregov (UNIL) | Refactoring and overhaul of the `iceflow` and `enthalpy` modules (robustness, code quality, benchmarking); extension to marine and lake-terminating glaciers (`bmb`, `ocean`, `calving_rate`) |
+| Sebastian Rosier (UZH) | Refactoring and overhaul of `data_assimilation` and `pretraining` modules; `field_inversion` module; creation of pretrained emulators |
 </div>
 
 ## Contributors
@@ -20,17 +20,17 @@
 |---|---|
 | Lucie Bacchin | Tests of the enthalpy module |
 | Flavio Calvo | Support from IGM 1 to IGM 2 |
-| Samuel Cook | Global-modelling functions in `data_assimilation`; RGI7 support in `oggm_shop` |
+| Samuel Cook | Global-modeling functions in `data_assimilation`; RGI7 support in `oggm_shop` |
 | Guillaume Cordonnier | Co-design of the physics-informed CNN; original `thk` module |
-| Thomas Frank | time relaxation module generalizing Thomas's original implementation |
+| Thomas Frank | Original implementation of the time relaxation, generalized in the `time_relaxation` module |
 | Andreas Henz | Loading ice masks from shapefiles in input modules, avalanche module improvements |
-| Oskar Hermann | `anim_plotly` visualisation tool |
-| Tancrède Leger | Climate module station |
+| Oskar Herrmann | `anim_plotly` visualization tool |
+| Tancrède Leger | `station` method of the `climate` module |
 | Fabien Maussion | Original `oggm_shop` module; oggm-related modules; OGGM integration |
 | Jürgen Mey | `avalanche` and `gflex` modules |
 | Margot Sirdey | Support from IGM 1 to IGM 2; PyPI setup |
-| Gillian Smith | Bug fixes in the data assimilation and the data assimilation |
-| Claire-Mathilde Stücki | Vertical velocity computation and particles |
+| Gillian Smith | Bug fixes in the data assimilation |
+| Claire-Mathilde Stucki | Vertical velocity computation and particles |
 | Ethan Welty | GlaThiDa file reading |
 </div>
 

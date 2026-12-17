@@ -1,35 +1,46 @@
 # Module `time`
 
-This IGM module computes the time step such that:  
-i) It satisfies the CFL condition (controlled by the parameter `processes.time.cfl`).  
-ii) It is lower than a given maximum time step (controlled by the parameter `processes.time.step_max`).  
-iii) It aligns exactly with specified saving times (controlled by the parameter `processes.time.save`).  
+!!! info "Brief summary"
 
-The module also updates the current simulation time $t$ in addition to determining the time step.
+    The `time` module advances the model time $t$ and sets the time step. Every transient run needs it, after `iceflow` and before `thk`: `[smb, iceflow, time, thk]`. The run goes from `start` to `end` (in years), and the results are saved every `save` years.
 
 {{ render_module_io("time") }}
 
-For stability reasons related to the transport scheme for ice thickness evolution, the time step must adhere to the CFL condition. This condition is governed by the parameter `processes.time.cfl`, which specifies the maximum number of cells that can be crossed in one iteration (this parameter cannot exceed 1). By default, `processes.time.cfl` is set to 0.3. Additionally, the time step is constrained by a user-defined maximum time step, `processes.time.step_max`, and must align with the saving frequency defined by `processes.time.save` (default: 1 year).
+## Usage
 
-Key parameters of this module include:  
-- `processes.time.start`: Defines the simulation start time.  
-- `processes.time.end`: Defines the simulation end time.  
-- `processes.time.save`: Specifies the frequency at which results are saved (default: 10 years).
+```yaml
+# @package _global_
 
-Further details on the time step stability conditions can be found in the following paper: [@Jouvet2021]   
+defaults:
+  - override /processes: [smb, iceflow, time, thk]
+
+processes:
+  time:
+    start: 1900.0
+    end: 2000.0
+    save: 10.0
+```
+
+The status line printed during the run shows the model time (⏱ Time) and the time step (⏳ Step): a step much smaller than `step_max` means that the CFL condition limits it.
+
+## Time step
+
+The time step is the largest that
+
+- satisfies the CFL condition of the thickness transport [@Jouvet2021]: the ice crosses at most `cfl` grid cells per step (0.3 by default; keep it below 1 with the default explicit scheme of `thk`, and set it to 0 to switch the condition off);
+- does not exceed `step_max` (1 year by default);
+- lands exactly on the save times.
+
+With the [`calving_rate`](calving_rate.md) module, the calving and frontal-melt rates enter the CFL condition too, so that the calving front moves by at most `cfl` cells per step relative to the ice.
+
+`step_max` and `cfl` are either numbers or piecewise-constant schedules over model time, `[[t_0, v_0], [t_1, v_1], ...]`: `v_k` applies from `t_k` (in years) on. For example, `step_max: [[0.0, 0.01], [50.0, 0.1]]` keeps the time step small during the first 50 years, while an emulator is still being trained (see the [iceflow](iceflow/guide.md#training-a-network-during-the-run) module), then relaxes it.
+
+??? note "Velocity outliers"
+    The CFL condition uses the largest speed of the domain, so a few unconverged cells can make the time step very small. With `cfl_percentile` below 100, it uses that percentile of the speed instead; the CFL condition then no longer holds in the fastest cells. The percentile is taken over the active cells of `thk` when `thk.domain.constraints` is set, and over all grid cells otherwise.
+
 ## Parameters
 
-Default configuration file ([time.yaml](https://github.com/instructed-glacier-model/igm/blob/main/igm/conf/processes/time.yaml)):
-~~~yaml
-{% include  "../../../../igm/conf/processes/time.yaml" %}
-~~~
-
-{% set config = load_yaml('../igm/conf/processes/time.yaml') %}
-{% set help = load_yaml('../igm/conf_help/processes/time.yaml') %}
-{% set module_key = config.keys() | list | first %}
-{% set module = config[module_key] %}
-{% set module_help = help %}
-
-{% include "includes/_config_table_notree.j2" %}
+{% set module_path = 'processes/time' %}
+{% include "includes/parameters.j2" %}
 
 {{ render_contributors("time") }}

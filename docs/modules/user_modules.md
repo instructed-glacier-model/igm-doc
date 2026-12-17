@@ -1,23 +1,20 @@
 # User modules
 
-It is easy to create your own module in a separate Python file and integrate it into the workflow. For instance, you might want to implement a climate or surface mass balance model tailored to a specific application. To achieve this, it is crucial to understand the structure and operation of IGM. User modules follow the same structure as built-in ones, so you can use built-in modules as a reference or starting point when designing your own.
-
-It is important to note that there are two main parts of creating custom modules: the module script (this page) and the module's configuration with Hydra ([Custom Configurations](../hydra/custom_configurations.md)). One needs to setup both of these for it to be properly integrated into IGM. Below, we will only cover the needed steps to create the code that will be run for the custom module.
+You can write your own module, e.g. a climate or surface mass balance model tailored to your application, in a separate Python file and use it like the built-in ones, which follow the same structure and make good starting points. A user module has two parts: its code (this page) and its parameters, configured with Hydra ([Custom configurations](../hydra/custom_configurations.md)).
 
 # Coding structure
 
-A closer look at the main script `igm_run.py` reveals that IGM runs in the below manner.
+`igm_run` runs the modules as follows (simplified from `igm/igm_run.py`):
 
 ```python
 # build the four module lists from the Hydra cfg
-(inputs, assimilations,
- processes, outputs) = setup(cfg, state)
+inputs, processes, assimilations, outputs = setup_igm_modules(cfg, state)
 
 # input modules: load data once
 for m in inputs:
     m.run(cfg, state)
 
-# init output modules: e.g., open files
+# init output modules: e.g. open files
 for m in outputs:
     m.initialize(cfg, state)
 
@@ -37,22 +34,29 @@ for m in assimilations + processes:
     m.finalize(cfg, state)
 ```
 
-Assimilation modules share the lifecycle of process modules and always run ahead of them. Note that the output modules are initialized *before* the process modules, so that a process module can rely on, e.g., an output file being open.
+Within each group, the modules run in the order of the experiment file (e.g. under `override /processes`); assimilation modules share the lifecycle of process modules and always run ahead of them. Output modules are initialized *before* process modules, so that a process module can rely on them, e.g. on an output file being open. Without the `time` module, the loop runs once.
 
-Furthermore, one must note that within each module, the necessary functions change:
+The functions a module must define depend on its kind:
 
-- `inputs` modules have a `run` function,
-- `assimilations` and `processes` modules have `initialize`, `update`, and `finalize` functions,
-- `outputs` modules have `initialize` and `run` functions.
+- `inputs` modules: `run`;
+- `assimilations` and `processes` modules: `initialize`, `update` and `finalize`, all three, even if some do nothing (`pass`);
+- `outputs` modules: `initialize` and `run`. `run` is called at every time step; write only when `state.saveresult` is true (at the save times set by `processes.time.save`).
 
-Similar to existing IGM modules, a user-defined module `my_module` can be implemented and automatically loaded when `igm_run` is executed, provided that `my_module` and the path to its parameter file are correctly specified. Building a user module involves creating the following folder structure (folder `user` lies alongside `experiment` and `data`):
+Each function takes the arguments `(cfg, state)`:
 
-``` 
+- `cfg` holds the parameters as a hierarchy (e.g. `cfg.processes.enthalpy.thermal.T_ref` is a parameter of the `enthalpy` process module);
+- `state` holds the variables of the glacier state at time `t` as TensorFlow tensors (see [TensorFlow](#tensorflow)), read or modified as `state.[NAME_OF_VARIABLE]` (e.g. `state.thk`, the 2D ice thickness); see [State variables](state_variables.md) for their names.
+
+IGM finds a user module `my_module` in the folder `user`, which lies alongside `experiment` and `data` (in the folder from which you run `igm_run`):
+
+```
 └── user
   ├── code
   │   └── inputs
   │   │   └── my_module.py
   │   └── processes
+  │   │   └── my_module.py
+  │   └── assimilations
   │   │   └── my_module.py
   │   └── outputs
   │       └── my_module.py
@@ -61,153 +65,151 @@ Similar to existing IGM modules, a user-defined module `my_module` can be implem
     │   └── my_module.yaml
     └── processes
     │   └── my_module.yaml
+    └── assimilations
+    │   └── my_module.yaml
     └── outputs
       └── my_module.yaml
 ```
 
-Here, the code files are expected to define functions `run(cfg, state)`, `initialize(cfg, state)`, `update(cfg, state)`, and/or `finalize(cfg, state)`, where
-
-- the `cfg` object allows access to parameters in a hierarchical fashion (e.g., `cfg.processes.enthalpy.ref_temp` retrieves a parameter associated with the `enthalpy` processes module),
-
-- the `state` object provides access to variables describing the glacier state at a given time `t` (e.g., `state.thk` represents the distributed 2D ice thickness). All these variables are [TensorFlow 2.0](https://www.tensorflow.org/) Tensors. Leveraging TensorFlow is essential for performing computationally efficient operations, particularly on GPUs (see the dedicated TensorFlow section below). Variables can be accessed or modified using `state.[NAME_OF_VARIABLE]`.
+The code may also be a folder, e.g. `user/code/processes/my_module/my_module.py`. For each module listed in the experiment file, IGM first looks for a user module of that name, then for a built-in one, so a user module with the name of a built-in module replaces it (see [Overriding a module](#overriding-a-module)).
 
 # Example
 
-To implement a mass balance function `sinus` with an oscillating ELA, you may create a module `mysmb` in a file `mysmb.py`:
+For a surface mass balance with an oscillating ELA, create a module `mysmb` in `user/code/processes/mysmb.py`:
 
 ```python
-def initialize(cfg,state):
+import math
+
+import tensorflow as tf
+
+
+def initialize(cfg, state):
     pass
 
-def update(cfg,state): 
-    ELA = cfg.processes.mysmb.meanela + \
-          750*math.sin((state.t/100)*math.pi) 
-    state.smb  = state.usurf - ELA
-    state.smb *= tf.where(state.smb<0, 0.005, 0.009)
-    state.smb  = tf.clip_by_value(state.smb, -100, 2) 
 
-def finalize(cfg,state):
+def update(cfg, state):
+    ELA = cfg.processes.mysmb.meanela + 750 * math.sin((state.t / 100) * math.pi)
+    state.smb = state.usurf - ELA
+    state.smb *= tf.where(state.smb < 0, 0.005, 0.009)
+    state.smb = tf.clip_by_value(state.smb, -100, 2)
+
+
+def finalize(cfg, state):
     pass
 ```
 
-and a parameter file `mysmb.yaml` containing the default value:
+and a parameter file `user/conf/processes/mysmb.yaml` containing the default value:
 
 ```yaml
 mysmb:
   meanela: 3200
 ```
 
-The parameters are nested under the module name (`mysmb:`), following the **same template as the built-in modules**. The matching `defaults` entry therefore targets the parent group with `@processes` (see [Custom Configurations](../hydra/custom_configurations.md#the-user-conf-template) for the full rationale and the syntax for importing several modules at once).
+The parameters are nested under the module name (`mysmb:`), as for the **built-in modules**, so the `defaults` entry targets the parent group with `@processes` (see [Custom configurations](../hydra/custom_configurations.md#the-user-conf-template) for the rationale and the syntax for importing several modules at once).
 
-Then, in the parameter file `params.yaml`, you need to:
+Then, in the experiment file `params.yaml`:
 
-1. List the user module so that the code will be found.
-2. Include the parameter file so that its parameters are added to the existing ones.
-
-Here is an example of how to modify `params.yaml`:
+1. include the parameter file, to add its parameters to the existing ones;
+2. list the module among the processes, to run its code.
 
 ```yaml
 # @package _global_
 
 defaults:
-
   - /user/conf/processes@processes: mysmb
-  
-  - override /processes:  
+
+  - override /inputs: [local]
+  - override /processes:
      - mysmb
      - iceflow
      - time
-     - thk 
-  ...
-```
-Note that the three functions (`initialize`, `update`, `finalize`) must be defined, even if some do not perform any operations (in such cases, simply use `pass`). For inspiration or examples, you can refer to the code of existing IGM modules.
-
-# Overriding a module
-
-Sometimes, you may need to modify an existing built-in module. This can be achieved by creating a user module that overrides the built-in functionality. To do this, define a module with the same name as the existing module (e.g., `existingmodule.py`) and implement the desired customizations. 
-
-For example, the `aletsch-1880-2100` module implements a custom seeding strategy for the particle module. This is done by defining a user-specific `particles.py` file, which overrides the built-in functions. Here is an example:
-
-```python
-#!/usr/bin/env python3
-import igm 
-
-# Take over the official functions
-update   = igm.processes.particles.particles.update
-finalize = igm.processes.particles.particles.finalize
-
-# Define a new initialize function using the official one
-def initialize(cfg, state):
-  igm.processes.particles.particles.initialize(cfg, state)
-  [...] # Load the custom seeding map
-
-# Customize the seeding_particles function
-def seeding_particles(cfg, state):
-  [...] # Implement the custom seeding logic
-
-# Override the official seeding_particles function
-igm.processes.particles.update_tf.seeding_particles = seeding_particles
+     - thk
+  - override /outputs: [local]
 ```
 
-By following this approach, you can **surgically** extend or modify the behavior of existing modules while preserving the original functionality. This ensures flexibility and adaptability for specific use cases without compromising the integrity of the built-in modules.
+??? note "Declaring the variables a module reads and writes"
+    A metadata file next to the code, `user/code/processes/mysmb.yaml` (not the parameter file), can list the variables the module reads (`needs`) and writes (`updates`), as the built-in modules do. IGM uses it for the optional check `core.check_module_needs` and for the save-time diagnostics; see [Module system](../developer/module_system.md).
 
-!!! warning
-    When overriding a function (e.g. `igm.processes.particles.update_tf.seeding_particles`), apply the override in the file where the function is *called*, not where it is *defined*. These may differ if the function is imported from another module.
+# Example: removing thin ice
 
-# Tensorflow
-
-IGM relies on the [TensorFlow 2.0](https://www.tensorflow.org/) library to achieve computational efficiency, particularly on GPUs. All variables, such as ice thickness, are represented as TensorFlow tensor objects. These tensors can only be modified using TensorFlow operations, which are inherently **vectorized**. This vectorization allows operations to be applied simultaneously across all entries of 2D gridded fields, enabling parallel and efficient execution.
-
-To maximize performance, avoid sequential operations, such as loops over indices of 2D arrays. Instead, leverage TensorFlow's optimized operations designed for large arrays, which are commonly used in machine learning and neural networks. By adhering to this approach, you can ensure that your computations remain efficient and fully utilize the capabilities of TensorFlow.
-
-At first glance, many TensorFlow functions resemble those in NumPy. For example, you can perform operations by replacing NumPy with TensorFlow, such as using `tf.zeros()` instead of `np.zeros()`. Additionally, you would import TensorFlow as `import tensorflow as tf` instead of `import numpy as np`. Here is an example of TensorFlow operations:
+Ice that thins on land without a mass balance to remove it decays slowly and never reaches zero; its velocity is not determined, and it can shrink the time step (see the [`iceflow` troubleshooting](processes/iceflow/guide.md#troubleshooting)). A module `thin_ice`, listed right after `thk`, sets the ice thinner than a threshold to zero after each thickness update and recomputes the surfaces as `thk` does. In `user/code/processes/thin_ice.py`:
 
 ```python
 import tensorflow as tf
 
-# Create a tensor filled with zeros
-tensor = tf.zeros((500, 300))
+from igm.processes.thk.surfaces import update_surfaces
 
-# Perform operations on the tensor
-tensor = (2 * tensor + 200) ** 2
+
+def initialize(cfg, state):
+    update(cfg, state)
+
+
+def update(cfg, state):
+    thin = (state.thk > 0.0) & (state.thk < cfg.processes.thin_ice.min_thickness)
+    state.thk = tf.where(thin, tf.zeros_like(state.thk), state.thk)
+    update_surfaces(cfg, state)
+
+
+def finalize(cfg, state):
+    pass
 ```
 
-While the syntax may appear similar, TensorFlow is specifically optimized for GPU acceleration and large-scale computations, making it more suitable for high-performance tasks compared to NumPy. This optimization allows TensorFlow to handle operations on large datasets efficiently, leveraging parallel processing capabilities of modern hardware.
+with `user/conf/processes/thin_ice.yaml`:
+
+```yaml
+thin_ice:
+  min_thickness: 0.01   # m
+```
+
+and, in the experiment file, `- /user/conf/processes@processes: thin_ice` in the defaults and `thin_ice` after `thk` in the process list.
+
+# Overriding a module
+
+To modify a built-in module, write a user module with the same name: it replaces the built-in one, and can reuse its functions, so that you change only what you need.
+
+For example, the [aletsch example](https://github.com/instructed-glacier-model/igm-examples/tree/main/aletsch) seeds particles from a map with its own `particles` module, `user/code/processes/particles/particles.py`, used with `processes.particles.seeding.method: user`:
 
 ```python
-state.topg  = tf.zeros_like(state.usurf)                                  # define Variable Tensor
+import igm
+
+# Take over the official functions
+update = igm.processes.particles.particles.update
+finalize = igm.processes.particles.particles.finalize
+
+
+# Define a new initialize function using the official one
+def initialize(cfg, state):
+    igm.processes.particles.particles.initialize(cfg, state)
+    [...]  # Load the custom seeding map
+
+
+# Custom seeding_particles function
+def seeding_particles(cfg, state):
+    [...]  # Implement the custom seeding logic
+
+
+# The official update calls it when seeding.method is "user"
+igm.processes.particles.update_particles.seeding_particles_user = seeding_particles
+```
+
+!!! warning
+    When overriding a function, set it in the module where the function is *called* (here `update_particles`), not where it is *defined*: these differ when the caller imports the function from another module.
+
+# TensorFlow
+
+IGM relies on [TensorFlow](https://www.tensorflow.org/) for computational efficiency, particularly on GPUs. The state fields are TensorFlow tensors, modified with **vectorized** TensorFlow operations that apply to a whole 2D field at once: avoid loops over the indices of 2D arrays. Many TensorFlow functions resemble NumPy ones (`tf.zeros()` instead of `np.zeros()`, ...):
+
+```python
 state.smb   = tf.where(state.usurf > 4000, 0, state.smb)                   # Imposes zero mass balance above 4000 m asl.
 state.usurf = state.topg + state.thk                                       # Update surface topography with new ice thickness
 state.smb   = tf.clip_by_value( (state.usurf - ela)*grad , -100, 2.0 )     # Define linear smb wrt z, with capping value
-u = tf.concat( [u[:, 0:1], 0.5 * (u[:, :-1] + u[:, 1:]), u[:, -1:]], 1 )   # work on straggered grid
+u = tf.concat( [u[:, 0:1], 0.5 * (u[:, :-1] + u[:, 1:]), u[:, -1:]], 1 )   # work on staggered grid
 ```
 
-In fact, there are two kinds of tensors used in IGM. The first type is the "EagerTensor," which supports many operations but does not allow modification of specific tensor entries (slicing). For example:
+A tensor cannot be modified in place (`tensor[1, 2] = 5` fails): compute a new tensor and assign it to the state, as above. Only a `tf.Variable`, such as the time `state.t`, can be changed in place, with its `assign` method (`state.t.assign(...)`).
 
-```python
-tensor = tf.ones((500,300))  
-tensor = (2*tensor + 200)**2
-tensor[1,2] = 5 # WILL NOT WORK
-```
-
-As a workaround, you can use "tf.Variable," which allows slicing. However, assignments must be performed using the `assign` function instead of the `=` operator:
-
-```python
-tensor = tf.Variable(tf.ones((500, 300)))
-tensor.assign((2 * tensor + 200) ** 2)
-tensor[1, 2].assign(5)  # WORKS!
-```
-
-IGM combines both types of tensors, so it is essential to identify the type of tensor you are working with. Otherwise, TensorFlow will produce an error.
-
-For optimal computational efficiency, it is crucial to keep all variables and operations within the TensorFlow framework and avoid using NumPy. This prevents unnecessary data transfers between GPU and CPU memory. The best way to learn how to code with TensorFlow in the context of IGM is to explore the existing IGM module code.
+Keep all variables and operations within TensorFlow and avoid NumPy, to prevent unnecessary data transfers between GPU and CPU memory. The best way to learn TensorFlow in IGM is to read the code of the existing modules.
 
 # Sharing your module
 
-If you have developed a module that you believe could benefit the community and be included in the IGM package, please reach out to the IGM development team. 
-
-
-
-
-
- 
+If your module could benefit the community and be included in the IGM package, contact the IGM development team.

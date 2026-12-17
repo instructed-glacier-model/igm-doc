@@ -93,29 +93,33 @@ conditional:
 
 1. `# Module \`<name>\``
 2. **Orientation** — a `!!! info "Brief summary"` admonition, used for **every**
-   module type (matching exemplar pages like `climate` and `enthalpy`), drafted
-   from the docstring and the module's `<name>.yaml` description. Indent the
-   body 4 spaces under the `!!! info "Brief summary"` line. The admonition
-   conventionally ends with:
-   *"The **parameters** of the module are described [here](#parameters)."*
-   Do **not** use a bare lead paragraph — the summary always goes in the box.
+   module type, drafted from the docstring and the module's `<name>.yaml`
+   description: in 2–4 sentences, what the module computes (state variables,
+   units) and where it goes in the process list (an example list, e.g.
+   `[smb, iceflow, time, thk]`). Indent the body 4 spaces under the
+   `!!! info "Brief summary"` line. Do **not** use a bare lead paragraph — the
+   summary always goes in the box.
 3. **[Migration/transition admonitions]** — `!!! warning` / `!!! note` for
    renamed variables, new generations, deprecated modes; only when the source or
    metadata indicates a change.
-4. **[References line]** — e.g. *"described in further detail in [@IGM]"*; keys in
+4. **[References line]** — e.g. *"described in further detail in [@Jouvet2026]"*; keys in
    `refs.bib` only.
 5. `{{ render_module_io("<name>") }}` — the "State variables" box (reads/writes).
    Emit it whenever `inspect_module.py` reports `render_module_io: true` (i.e. the
    module's `<name>.yaml` declares any `needs` or `updates`), placed right after
    the orientation box and any migration admonitions. Omit only when it reports
    `false` (the module declares neither).
-6. **Body sections** from the type's menu below.
-7. **Parameters block** — copy the matching template from `assets/` and replace
-   the literal tokens `NAME` and `SECTION`:
-   - `config_shape: nested` → `assets/parameters_tree.md`
-   - `config_shape: flat` → `assets/parameters_notree.md`
-
-   The template already ends with `{{ render_contributors("<name>") }}`.
+6. `## Usage` — a minimal working configuration (`# @package _global_`, the
+   process list with the module in place, and the few parameters people set
+   first), then one line on how to check that it worked. Every page has it.
+7. **Body sections** from the type's menu below, task-oriented and short, each
+   naming the parameters it uses; rarely needed detail in a `??? note` block;
+   equations and algorithms last (`## Physical model`, `## Numerical solution`).
+8. **Parameters block** — copy `assets/parameters.md` and replace the literal
+   tokens `NAME` and `SECTION`. It renders the defaults and the parameter tables
+   through `docs/includes/parameters.j2` and ends with
+   `{{ render_contributors("<name>") }}`. A page must not end on a list or a
+   table right before it (the bibtex footnotes follow the last block).
 
 #### Body-section menus
 
@@ -130,13 +134,15 @@ time-stepping) · `[## Coupling with <module>]` · `[## Practical guidance]` /
 
 **coupling / bookkeeping:** brief-summary box (frame item 2: field maintained,
 its units, the consumer) · `## <Modes>` (enumerate each `mode`/`method` value and
-its behaviour) · `[## Unit convention]` · `## Module ordering` · `## Example
-usage` (YAML / CLI)
+its behaviour) · `[## Unit convention]`
 
 **tooling / training:** brief-summary box (frame item 2) · `[## warning/note]`
 (version / compatibility caveats) · `## Overview` (algorithm, losses, workflow) ·
-`[## Module ordering]` · `## Training data` / `## Inputs` (required layout) ·
-`## Output` (artifacts written, where) · `## Example usage` (concrete scenarios)
+`## Training data` / `## Inputs` (required layout) · `## Output` (artifacts
+written, where)
+
+The process order goes in the brief summary and the Usage configuration, not in
+a separate `## Module ordering` section; further scenarios extend `## Usage`.
 
 #### REVIEW checklist
 

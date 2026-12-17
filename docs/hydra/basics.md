@@ -1,181 +1,92 @@
 # Configuring IGM
 
-In order to use Hydra with IGM, one needs to understand how the general structure works. Each IGM run requires an experiment that outlines all modules, constants, and instructions. Before IGM starts running its code, Hydra will then combine all the parameters specified in the experiment file, and command line, into a single structure. We will explore in the following sections how to adjust these parameters using Hydra's workflow.
+Each IGM run is described by an experiment file, `experiment/<name>.yaml`, which selects the modules and changes the parameters you need. Hydra merges it with IGM's default parameters and the command-line overrides into a single configuration.
 
-## Configuring IGM through the Experiment File
+## Configuring IGM through the experiment file
 
-For the first example, lets assume that we want to specify all our parameters in the `experiment` file. To demonstrate this, lets run the aletsch-basic [example](https://github.com/instructed-glacier-model/igm-examples/tree/main/aletsch-basic) with the following command
+Here is a simplified version of the first step of the Aletsch [example](https://github.com/instructed-glacier-model/igm-examples/tree/main/aletsch) (`experiment/params_A_step1.yaml`), saved as `experiment/params.yaml`. It leaves out the `common: iceflow_offline` line and the friction value, so the ice flow uses its defaults: an emulator trained during the run.
+
+```yaml
+# @package _global_
+
+defaults:
+  - override /inputs:
+    - local
+  - override /processes:
+    - smb
+    - iceflow
+    - time
+    - thk
+  - override /outputs:
+    - local
+    - live_dashboard
+
+inputs:
+  local:
+    filename: input.nc
+
+processes:
+  smb:
+    method: simple
+    simple:
+      array:
+        - ["time", "gradabl", "gradacc", "ela", "accmax"]
+        - [1900, 0.009, 0.005, 2800, 2.0]
+        - [2000, 0.009, 0.005, 2900, 2.0]
+        - [2100, 0.009, 0.005, 3300, 2.0]
+  time:
+    start: 1900.0
+    end: 2000.0
+    save: 10.0
+```
+
+Run it from the folder that contains `experiment/`:
 
 ```bash
 igm_run +experiment=params
 ```
 
-This command might produce a configuration structure like so
+The file has two parts:
 
-```yaml
-core:
-	...
-processes:
-  smb:
-	...
-  iceflow:
-	...
-  time:
-	...
-  thk:
-	...
-  particles:
-	...
-inputs:
-  local:
-	...
-outputs:
-  local:
-	...
-  plot2d:
-	...
-```
+- The `defaults` list selects the modules, in four groups: `inputs`, `processes`, `assimilations` and `outputs`; a group you do not list is empty (e.g. no `outputs` means nothing is saved). Each selected module comes with its default parameters, listed on its page in the [Modules](../modules/introduction.md) section. The processes run in the order of the list.
+- The rest of the file changes parameters, under the same structure as the final configuration: `core`, `inputs`, `processes`, `assimilations` and `outputs`, then the module name. Here, the run covers 1900 to 2000 (`processes.time.start` and `processes.time.end`) and saves results every 10 years; all other parameters keep their defaults.
 
-This shows all the input, process, and output modules along with all their parameters. This structure comes directly from the `params` file that has the following structure
+!!! warning "Align with the global level"
+    Start every experiment file with `# @package _global_`. Without it, Hydra places the file's content under an `experiment` key instead of the top level, and stops with an error such as `Could not override 'inputs@experiment.inputs'`.
 
-```yaml
+A misspelled parameter name in the experiment file stops the run, with a suggestion of the closest existing names (this check is controlled by `core.check_compat_params`).
 
-core:
-	...
+??? note "Sharing settings between experiments"
+    The examples keep settings shared by several experiments, such as the ice-flow settings, in `experiment/common/`. A file there (starting with `# @package _global_`) is pulled into an experiment by the first entry of its `defaults` list, e.g. `- common: iceflow_offline` for `experiment/common/iceflow_offline.yaml`. The experiment's own parameters still override it.
 
-defaults:
-  - override /inputs: 
-    - local
-  - override /processes: 
-    - smb
-    - iceflow
-    - time
-    - thk
-    - particles
-  - override /outputs: 
-    - local
-    - plot2d
+### Checking the final configuration
 
-processes:
-  smb:
-	...
-  time:
-	...
-
-inputs:
-  local:
-	...
-
-outputs:
-	...
-```
-
-Now, lets break down this structure. At the outermost indentation level (that is the level that `core`, `processes`, `inputs`, and `outputs` lie on), we say we are at the `global` level. This structure was dictated by IGM's structure, and thus, every experiment file must follow the same structure if one wants to access and override parameters correctly.
-
-### Using IGM's Default Modules
-
-If we would just want to use IGM's default modules and default parameters (which would rarely be the case), we could simply specify all modules in the `defaults` list inside our `params` file.
-
-!!! warning "Align with the Global Level"
-	Do not forget to include `# @package _global_` inside your params file, or else IGM will structure it incorrectly. If you do forget it, it will not overwrite the default parameters and will just create a separate section with the parameters you specified. It will also not necessarily throw an error, so please verify that your parameters are correctly overwriting the default ones.
-
-```yaml
-# @package _global_
-
-defaults:
-  - override /inputs: 
-    - local
-  - override /processes: 
-    - smb
-    - iceflow
-    - time
-    - thk
-    - particles
-  - override /outputs: 
-    - local
-    - plot2d
-```
-However, most of the time we would like to adjust the default parameters. In order to do this, we can specify the parameters in an additional section in the same level as `defaults`. For instance, if we wanted to change the default time frame our simulation runs, we could make the following adjustment
-
-```yaml hl_lines="6 9 17-21"
-# @package _global_
-
-defaults:
-  - override /inputs: 
-    - local
-  - override /processes: 
-    - smb
-    - iceflow
-    - time
-    - thk
-    - particles
-  - override /outputs: 
-    - local
-    - plot2d
-
-processes:
-  time:
-    start: 1900.0
-    end: 2000.0
-    save: 10.0
-
-```
-
-In order to check to see if our parameters have successfully overwritten the default ones, we can see the final configuration structure with the following command
-
-```bash
-igm_run +experiment=params --help
-```
-
-or alternatively,
+To print the configuration of a run without running it:
 
 ```bash
 igm_run +experiment=params --cfg job
 ```
 
-If you notice any *interpolated* values, that is values in the configuration that are variables (like `cwd: ${get_cwd:0}`), you can resolve these and get the value by using
+`--package` prints a single part of it, e.g. `--package processes.time`; `--resolve` resolves *interpolated* values (like `cwd: ${get_cwd:0}`):
 
 ```bash
 igm_run +experiment=params --cfg job --resolve
 ```
 
-Note that this is the final configuration structure for the `params` experiment. If you want to show the configuration IGM has by default or for another experiment, please change it accordingly. 
+`igm_run +experiment=params --help` prints the same configuration, after the list of available modules (see [Help](help.md)).
 
-## Configuring IGM through the Command Line
+## Configuring IGM through the command line
 
-Simularly, if one wants to keep the `params` file the same but specify changes to specifc parameters, we can simply modify them within the command line. For instance, lets say we want to use the `params` file but just change the start date. We can do so by running
+Parameters given on the command line override those of the experiment file, which stays unchanged. For instance, to start the run in 1990:
 
 ```bash
 igm_run +experiment=params processes.time.start=1990
 ```
 
-which will result in
+or to change the start and the end date at once:
 
-```yaml hl_lines="19"
-# @package _global_
-
-defaults:
-  - override /inputs: 
-    - local
-  - override /processes: 
-    - smb
-    - iceflow
-    - time
-    - thk
-    - particles
-  - override /outputs: 
-    - local
-    - plot2d
-
-processes:
-  time:
-    start: 1990.0
-    end: 2000.0
-    save: 10.0
-
-```
-
-We can do this for multiple parameters at the same time. For instance, the start and the end date:
 ```bash
 igm_run +experiment=params processes.time.start=1990 processes.time.end=2050
 ```
+
+A misspelled parameter name on the command line also stops the run, with the message `Could not override 'processes.time.ennd'`. A list element can be changed with its index, starting from 0: `processes.smb.simple.array.1.3=2500` sets the ELA of 1900 in the file above.

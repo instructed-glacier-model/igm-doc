@@ -1,19 +1,12 @@
-# Core Parameters
+# Core parameters
 
-These parameters control IGM's workflow, hardware configuration, and logging. They are set under the `core` key and apply globally to every run.
+These parameters control IGM's workflow, hardware configuration, and logging. They are set under the `core` key and apply globally to every run. The most used ones are:
 
-## Config Structure
-
-~~~yaml
-{% include  "../../../igm/conf/core.yaml" %}
-~~~
+- `core.hardware.visible_gpus`: the GPU to run on (IGM uses a single GPU);
+- `core.folder_data`: the folder, next to `experiment/`, from which input data are read;
+- `core.logging`: writes the IGM log (`igm.log`) and a copy of the terminal output (`terminal.log`) to the run folder.
 
 ## Parameters
 
-{% set config = load_yaml('../igm/conf/core.yaml') %}
-{% set help = load_yaml('../igm/conf_help/core.yaml') %}
-{% set module_key = config.keys() | list | first %}
-{% set module = config[module_key] %}
-{% set module_help = help %}
-
-{% include "includes/_config_table_notree.j2" %}
+{% set module_path = 'core' %}
+{% include "includes/parameters.j2" %}

@@ -1,156 +1,131 @@
 # Module `data_assimilation`
 
-**Note:** This module will be removed in a future release. New projects should use `field_inversion` instead (still under testing), therefore, we still propose the 2 modules.
+!!! info "Brief summary"
 
-!!! warning "IGM 3.2 — changed optimisation defaults & recommended setup"
-    Several defaults of this module changed in 3.2, chosen to give more robust inversions out of the box. If you relied on the old defaults, set them explicitly.
+    The `data_assimilation` module inverts the ice thickness `thk` (m) and, optionally, the basal friction `tau_ref` (MPa), the Arrhenius factor `arrhenius` and the surface elevation `usurf` (m), so that the ice flow of [`iceflow`](../processes/iceflow/index.md) matches the observations: surface velocities `uvelsurfobs`, `vvelsurfobs` (m yr⁻¹), thickness profiles `thkobs`, surface elevation `usurfobs` and glacier mask `icemaskobs`. It goes in the `assimilations` group and runs once, at initialization, before the processes, which start from the inverted fields; `iceflow` must be in the process list (`[iceflow]` for the inversion alone). The inverted fields stay on the state, with the bed `topg = usurf - thk`, and those of `output.vars_to_save` are written to `geology-optimized.nc`.
 
-    |  | Parameter (`section`) | New default (was) | Why |
-    |---|---|---|---|
-    | i | `optimization.retrain_iceflow_model` | `false` (was `true`) | Keep the ice-flow emulator **fixed** during the inversion (use an off-line trained emulator). Retraining it on the evolving geometry tends to destabilise the optimisation. |
-    | ii | `optimization.fix_opti_normalization_issue` | `true` (was `false`) | A normalisation issue in the cost was found; enabling this fixes it, so it is now on by default. |
-    | iii | `regularization.convexity_weight` / `regularization.smooth_anisotropy_factor` | `0.0` / `1.0` (was `0.002` / `0.2`) | Convexity constraint and anisotropic smoothing are now **disabled** by default — advanced knobs you normally do not need. |
+!!! note
+    This module will be removed in a future release in favor of [`field_inversion`](field_inversion.md), still under testing; both are provided until then.
 
-    See the [v3.1 → v3.2 migration guide](../../about/transition-IGM-3.1-to-3.2.md) for details.
-
-!!! tip "Recommended setup for robust inversions"
-    To keep the `data_assimilation` inversion robust, we strongly advise to:
-
-    1. pick an **off-line trained iceflow emulator** (one that does not retrain over the iterations);
-    2. limit the number of **controls to one** to keep the problem well-posed, avoiding multi-control optimisation.
-
-    See the [Aletsch inversion tutorial](../../tutorials/aletsch_inversion.md) to get familiar with the module.
-
-A data assimilation module in IGM allows users to determine the optimal ice thickness, top ice surface, and/or ice flow parameters that best match observational data, such as surface ice velocities, ice thickness profiles, and top ice surface elevation, while maintaining consistency with the ice flow emulator (`iceflow`) used in forward modeling. This page provides guidance on using the data assimilation module as a preparatory step for running a forward or prognostic model in IGM.
+A dedicated paper describes the method and the terms of the cost function [@Jouvet2023c].
 
 {{ render_module_io("data_assimilation") }}
 
-**Note:** The optimization process requires some expertise, and parameter tuning may be necessary to achieve meaningful results. Use this module carefully and be prepared to explore various parameter configurations. Feel free to contact us to verify the consistency of your results.
+## Usage
 
-### Getting the data 
-The first step is to gather as much relevant data as possible. The recommended data includes:
+Invert the thickness and the basal friction from surface velocities and thickness profiles, with the [pretrained emulator](../../emulators/pretrained_emulator.md) as ice flow, not retrained during the inversion (`optimization.retrain_iceflow_model: false`, the default): retraining it on the evolving geometry tends to destabilize the optimization. The input file holds the fields of [Observations](#observations).
 
-* **Observed surface ice velocities** (${\bf u}^{s,obs}$), e.g., from Millan et al. (2022).
-* **Surface top elevation** ($s^{obs}$), e.g., from datasets like SRTM or ESA GLO-30.
-* **Ice thickness profiles** ($h_p^{obs}$), e.g., from the GlaThiDa database.
-* **Glacier outlines and resulting mask**, e.g., from the Randolph Glacier Inventory (RGI).
+```yaml
+# @package _global_
 
-If you do not have access to all these datasets, it is still possible to proceed with a reduced dataset. However, in such cases, you will need to make assumptions to limit the number of variables to optimize (controls). This ensures that the optimization problem remains well-posed, meaning it has a unique and meaningful solution.
+defaults:
+  - override /inputs: [local]
+  - override /processes: [iceflow]
+  - override /assimilations: [data_assimilation]
 
-These data can be obtained using the IGM module `oggm_shop` and loaded with the inputs module using convention-based variable names ending with `obs`. For example:
+inputs:
+  local:
+    filename: input.nc
 
-* `usurfobs`: Observed top surface elevation.
-* `thkobs`: Observed thickness profiles (use `NaN` or no-value where no data is available).
-* `icemaskobs`: Mask derived from RGI outlines to enforce zero ice thickness outside the mask.
-* `uvelsurfobs` and `vvelsurfobs`: X- and Y-components of the horizontal surface ice velocity (use `NaN` or no-value where no data is available).
-* `thkinit`: Optionally, a previously inferred ice thickness field to initialize the inverse model. If not provided, the model will start with `thk=0`.
+processes:
+  iceflow:                     # the pretrained emulator, not retrained
+    numerics:
+      Nz: 2
+      basis_horizontal: q1
+      basis_vertical: molho
+    network:
+      pretrained: true
+      pretrained_path: dahunet_mini.keras
+    nbit_init: 0
+    nbit: 0
+    retrain_freq: 0
 
-**Use the IGM `oggm_shop` to download all the data you need using OGGM.**
- 
-### General optimization setting
-
-The optimization problem consists of finding spatially varying fields ($h$, $A$, $c$, $s$) that minimize the cost function:
-
-$$\mathcal{J}(h,A,c,s)=\mathcal{C}^u+\mathcal{C}^h+\mathcal{C}^s+\mathcal{C}^{d}+\mathcal{R}^h+\mathcal{R}^A+\mathcal{R}^{c}+\mathcal{P}^h,$$
-
-where:
-
-- $\mathcal{C}^u$: Misfit between modeled and observed surface ice velocities.
-- $\mathcal{C}^h$: Misfit between modeled and observed ice thickness profiles.
-- $\mathcal{C}^s$: Misfit between modeled and observed top ice surface.
-- $\mathcal{C}^d$: Misfit term between modeled and observed flux divergence.
-- $\mathcal{R}^h$: Regularization term to enforce smoothness on $h$.
-- $\mathcal{R}^A$: Regularization term to enforce smoothness on $A$.
-- $\mathcal{R}^c$: Regularization term to enforce smoothness on $c$.
-- $\mathcal{P}^h$: Penalty term to enforce nonnegative ice thickness.
-
-This formulation ensures that the optimization problem is well-posed by balancing data fidelity terms ($\mathcal{C}$) with regularization and penalty terms ($\mathcal{R}$ and $\mathcal{P}$). Check at the reference paper for more explanation on each terms of the cost function.
-
-### Define controls and cost components
-
-The above optimization problem is given in the most general case. However, you may select only some components according to your data as follows:
-
-- **Control Variables**: Specify the variables you wish to optimize. For example:
-  ```json
-  "assimilations.data_assimilation.control_list": ["thk", "slidingco", "usurf"]  # Optimize ice thickness, sliding coefficient, and surface elevation.
-  "assimilations.data_assimilation.control_list": ["thk", "usurf"]  # Optimize ice thickness and surface elevation only.
-  "assimilations.data_assimilation.control_list": ["thk"]  # Optimize ice thickness only.
-  ```
-
-- **Cost Components**: Specify the components of the cost function to minimize. For example:
-  ```json
-  "assimilations.data_assimilation.cost_list": ["velsurf", "thk", "usurf", "divfluxfcz", "icemask"]  # General case with multiple components.
-  "assimilations.data_assimilation.cost_list": ["velsurf", "icemask"]  # Fit surface velocity and ice mask only.
-  ```
-
-**Recommendation**: Start with a simple optimization setup, such as a single control variable (`thk`) and a few cost components (`velsurf` and `icemask`). Gradually increase the complexity by adding more controls and cost components once the simpler setup yields meaningful results. Ensure a balance between controls and constraints to maintain a well-posed problem and avoid multiple solutions.
- 
-### Exploring parameters
-
-There are parameters that may need to tune for each application.
-
-First, you may adjust the expected confidence levels (i.e., tolerance to fit the data) $\sigma^u$, $\sigma^h$, $\sigma^s$, and $\sigma^d$ to better match surface ice velocity, ice thickness, surface top elevation, or flux divergence. These parameters can be configured as follows:
-
-```json
-"assimilations.data_assimilation.fitting.velsurfobs_std": 2.0 # unit m/y
-"assimilations.data_assimilation.fitting.thkobs_std": 5.0     # unit m
-"assimilations.data_assimilation.fitting.usurfobs_std": 5.0   # unit m
-"assimilations.data_assimilation.fitting.divfluxobs_std": 1.0 # unit m/y
+assimilations:
+  data_assimilation:
+    control_list: [thk, tau_ref]
+    cost_list: [velsurf, thk, icemask]
+    regularization:
+      tau_ref: 1.0e+8          # smoothness of tau_ref (Aletsch example)
+    scaling:
+      tau_ref: 0.01            # step of tau_ref relative to thk
+    output:
+      plot2d_live: false
+      vars_to_save: [usurf, thk, topg, tau_ref, velsurf_mag, velsurfobs_mag, icemask]
 ```
 
-Second, you may adjust the **regularization weights** ($\alpha^h$, $\alpha^A$) that control the smoothness of the optimized fields: increasing them produces smoother ice-thickness and flow-parameter fields. These can be configured as follows:
+The progress line `Data assim.` shows the iteration, the ice volume (`Vol`, km³) and each cost term, which should decrease. The [Aletsch inversion tutorial](../../tutorials/aletsch_inversion.md) is a complete example, including the choice of the regularization by an L-curve.
 
-```json
-"assimilations.data_assimilation.regularization.thk": 300.0          # Regularization weight for ice thickness
-"assimilations.data_assimilation.regularization.slidingco": 1.0      # Regularization weight for sliding coefficient
-```
+## Choosing an inversion module
 
-Lastly, there are a couple of other parameters we may be interest to change e.g.
+IGM has three modules that assimilate spatial fields:
 
-```json
-"assimilations.data_assimilation.optimization.nbitmax": 1000        # Number of it. for the optimization
-"assimilations.data_assimilation.optimization.step_size": 0.9       # Step size in the optimization iterative algorithm
-"assimilations.data_assimilation.optimization.init_zero_thk": True  # Force init zero ice thk (otherwise take thkinit)
-```
+- [`data_assimilation`](data_assimilation.md) minimizes, before the run, a cost function of predefined terms (surface velocities, thickness profiles, surface elevation, flux divergence, glacier mask) over the thickness, friction, Arrhenius factor or surface elevation.
+- [`field_inversion`](field_inversion.md) minimizes a cost function that you assemble from misfit and regularization terms, over any input field of the network, with a bounded L-BFGS optimizer, and can fine-tune the network on the inverted geometry. It is set to replace `data_assimilation`.
+- [`time_relaxation`](time_relaxation.md) has no cost function: it runs the ice flow forward in time and nudges fields (thickness, surface, friction, surface mass balance, ...) toward the observations at every step.
 
-**Note**: There is a version 2 for the thickness regularization that can be activated by setting `data_assimilation.regularization.thk_version` to 2 (default is 1). By switching to this new version, it adds second-order derivative terms to the minimization in addition to the first-order terms we had before. This "thin plate" approach may have added value over the former "membrane" approach. The consequence is that there are now 2 regularization parameters: `data_assimilation.regularization.thk_2nd_der` and `thk_1st_der`, but the first parameter seems to be the main control. From initial tests, it appears to give at least visually better bedrock results with the default parameters. This also seems to fix the chessboard issue that occurred with version 1 when using anisotropic smoothing. However, all of this needs further testing. Finally, there is one additional parameter `abl_acc_balance` that serves to weight the membrane rigidity more in the accumulation area than in the ablation areas, which are often deeper (at least for mountain glaciers) due to long-term glacial erosion. This is not active by default (i.e., 1 = no imbalance), but you may try setting it to 2.
+Use `data_assimilation` or `field_inversion` for a thickness or friction map that fits the surface velocities, and `time_relaxation` for a geometry consistent with the ice dynamics and the mass balance (e.g. a flux divergence equal to the apparent mass balance).
 
-### Parameter inference (S. Cook) 
+The first two differentiate the velocities through the network, so they need `processes.iceflow.mapping: network` (the default): `field_inversion` stops otherwise, and with the classical solver the velocity misfit of `data_assimilation` would not depend on the controls. `time_relaxation` works with any `iceflow` setup, the classical solver (`mapping: identity`) included.
 
-There is also a further option: the convexity weight and the slidingco can be inferred automatically by the model. These values are calibrated only for IGM v2.2.1 and a particular set of costs and controls, and are based on a series of regressions calculated through manual inversions to find the best parameters for 50 glaciers of different types and sizes around the world (see Cook et al., forthcoming). In other words, they are purely empirical and are likely to be a bit off for any different set of costs and controls, but should work tolerably well on any glacier anywhere on the planet, as a starting point for parameter exploration. If this behaviour is desired, you MUST use RGI7.0 (C or G) and the oggm_shop module. If using C, you will also need to set the oggm_sub_entity_mask parameter to True. Within the optimize module, assimilations.data_assimilation.infer_params must also be set to true.
+## Observations
 
-For small glaciers with no velocity observations, the model will also use volume-area scaling to provide an additional constraint within the inference framework — this all happens automatically, but note the `assimilations.data_assimilation.vol_std` parameter that you can adjust to control how much weight is given to volume (by default, this is 1000.0 — a very small cost — anywhere with velocity data, and 0.001 — a large cost — anywhere lacking velocity data. The parameter only controls the default value where other data are present; the 0.001 where there is no velocity data is hard-coded).
+The module reads the surface and the observations from the inputs, the latter as fields whose names end with `obs`; use `NaN` where velocities or thicknesses are not observed:
 
-A final parameter - assimilations.data_assimilation.tidewater_glacier - can also be set to True to force the inference code to treat the glacier as a tidewater-type glacier. If the RGI identifies a glacier as tidewater, it will be treated as such anyway, but this parameter gives you the option to force it (note: setting the parameter to False - its default value - will not cause the model to treat RGI-identified tidewater glaciers as non-tidewater - there is no option to do that).
+- `usurf`: the surface elevation (m), required (or `topg` and `thk`, from which it is computed);
+- `icemask`: the glacier mask of the thickness regularization, required with a `thk` control (it may equal `icemaskobs`);
+- `uvelsurfobs`, `vvelsurfobs`: the surface velocity (m yr⁻¹), for the `velsurf` cost;
+- `thkobs`: thickness profiles (m), for the `thk` cost; required, even without any profile (all `NaN`);
+- `usurfobs`: the surface elevation (m), for the `usurf` cost;
+- `icemaskobs`: the glacier mask (1 on the glacier), required;
+- `thkinit` (optional): a first guess of the ice thickness (m).
 
-### Monitoring the Optimization
+The inversion starts from `thkinit` if the inputs hold it, otherwise from zero thickness (also with `optimization.init_zero_thk: true`); the input `thk` is not used. The [`oggm_shop`](../inputs/oggm_shop.md) input module provides all these fields for a glacier of the Randolph Glacier Inventory.
 
-You can monitor the data assimilation process during inverse modeling in several ways:
+## Controls and cost terms
 
-- **Cost Components**: Verify that the components of the cost function decrease over time. The cost values are printed during the optimization process, and a graph summarizing the results is generated at the end.
-- **Live Monitoring**: Set the parameters `"plot_result": true` and `"plt2d_live": true` to visualize the evolution of the optimized fields (e.g., ice thickness, surface ice speeds) in real-time. Additionally, observe the (hopefully decreasing) standard deviations displayed in the figures.
-- **Post-Run Analysis**: After the run, examine the `optimize.nc` file, which contains the results of the optimization. Ensure this file is configured to be written during the process.
-- **Flux Divergence Check**: If `divfluxfcz` is included in the parameter list `"assimilations.data_assimilation.cost"`, inspect the divergence of the flux to ensure it aligns with expectations.
+`control_list` selects the fields to optimize, among `thk`, `tau_ref`, `arrhenius` and `usurf`, and `cost_list` the terms of the cost function:
 
-### Relaxation
+| Component | What it fits | Main parameters |
+|---|---|---|
+| `velsurf` | `uvelsurfobs`, `vvelsurfobs` | `fitting.velsurfobs_std`, `fitting.velsurf_fit` |
+| `thk` | `thkobs` (dropped if `thkobs` holds no data) | `fitting.thkobs_std` |
+| `usurf` | `usurfobs`; `usurf` must be in both `control_list` and `cost_list`, or in neither | `fitting.usurfobs_std` |
+| `icemask` | zero ice thickness outside `icemaskobs` | |
+| `divfluxfcz` | a flux divergence that is a linear function of the surface elevation | `fitting.divfluxobs_std` |
+| `divfluxobs` | `divfluxobs`, or SMB − `dhdt` if absent | `fitting.divfluxobs_std`, `regularization.divflux` |
+| `divfluxpen` | no target: penalizes the roughness of the flux divergence | `regularization.divflux` |
+| `thkprior` | `thkinit`, within its error `thkinit_err` | `fitting.thkprior_scale`, `fitting.thkprior_std_floor` |
+| `volume_init` | the ice volume of `thkinit` | `fitting.volobsprop_std` |
 
-The parameter `data_assimilation.optimization.nb_relaxation_steps` (default value 0, meaning inactive) allows adding relaxation steps after the optimization. The idea is the following: during optimization, the algorithm always tries to enforce a smooth flux divergence field. This is currently done by adding divfluxfcz to the cost_list. However, I was never fully satisfied with the result, since this strong constraint often harms the fit to other quantities of interest. An alternative is to remove divfluxfcz from the cost_list and instead set nb_relaxation_steps, for example to 1000. In that case, a relaxation procedure is run after the optimization: we force the surface mass balance (SMB) to match a smoothed version of the flux divergence over 1000 iterations. The result is a slightly modified topg and usurf (within reasonable bounds), but with a much smoother flux divergence. Physically, this means that the data become consistent with ice physics, since the noisy flux divergence often observed in raw data or inversion output can be interpreted as a non-physical artifact. In short, I strongly recommend performing this relaxation in order to: i) prevent shocks when running the forward model, and ii) ensure that any inference from the flux divergence can be made without requiring additional ad-hoc smoothing.
+Only one of the three `divflux*` components is used, in the order of the table.
 
-### 3D Visualization
+Start simple: without thickness profiles, invert `thk` alone with `cost_list: [velsurf, icemask]`, as in the tutorial. Add one control at a time, and only with observations that constrain it, e.g. `tau_ref` with thickness profiles (the `thk` cost): the controls can compensate each other (a thin, slippery glacier flows like a thick, sticky one), so a good fit to all the data does not guarantee that each field is right.
 
-The `data_assimilation` module outputs VTP files alongside NetCDF files, which greatly helps visualize your optimized/shaped bedrock with ParaView. Additionally, there is also an output module `write_vtp` that outputs sequences of VTK files that can be read by ParaView, offering new 3D visualization capabilities.  
+## Tuning
+
+The expected errors of the data, `fitting.velsurfobs_std` (m yr⁻¹), `fitting.thkobs_std` and `fitting.usurfobs_std` (m) and `fitting.divfluxobs_std` (m yr⁻¹), weight the misfit terms: a smaller value fits the data more closely. The regularization weights `regularization.thk`, `regularization.tau_ref` and `regularization.arrhenius` smooth the controls: larger values give smoother fields. `regularization.thk` smooths the bed (`regularization.to_regularize: topg`, the default) or the thickness (`to_regularize: thk`). The weights depend on the glacier, the data and the grid: choose them with an L-curve, as in [Step 2 of the tutorial](../../tutorials/aletsch_inversion.md#step-2-l-curve-analysis). The factors `scaling.*` set the step of each control relative to the others.
+
+The default optimizer, `optimization.method: ADAM`, runs `optimization.nbitmax` iterations with the step `step_size`, decreased by the factor `step_size_decay` every 100 iterations. With `method: L-BFGS` (which needs `tensorflow-probability`), each of the `nbitmax` iterations runs at most `optimization.lbfgs_nbitmax` L-BFGS iterations. With `optimization.patience` > 0, the optimization stops early, after at least `nbitmin` iterations, when the velocity misfit averaged over the last `patience` iterations exceeds 1.1 times its best earlier average.
+
+??? note "Thickness regularization, version 2"
+    With `regularization.thk_version: 2` (default 1), the thickness regularization adds second-derivative terms to the first-derivative ones: this "thin plate" approach may improve on the "membrane" approach of version 1. Of its two weights, `regularization.thk_2nd_der` and `regularization.thk_1st_der`, the first seems to be the main control. In initial tests, it gave visually better beds with the default parameters and removed the chessboard pattern of version 1 with anisotropic smoothing; it still needs further testing.
+
+??? note "Parameter inference (S. Cook)"
+    The empirical inference of the friction and of the convexity weight (`cook.*`) is currently unavailable: it is calibrated for the `slidingco` friction field of the removed `emulated` method and does not support `tau_ref`, so `cook.infer_params: true` raises an error.
+
+## Monitoring and output
+
+- The cost terms are printed at every iteration and saved in `costs.dat`; at the end, `convergence.png` plots them, and `rms_std_vol.dat` lists, for each iteration, the mean and standard deviation of the misfits (thickness, velocity, flux divergence, surface) and the ice volume.
+- Every `output.freq` iterations, `output.plot2d` draws the optimized fields, shown live with `output.plot2d_live` (both on by default) or saved as `resu-opti-<iteration>.png`, and `output.save_iterat_in_ncdf` (on by default) appends the fields of `output.vars_to_save` to `optimize.nc`; when `pyvista` is installed, the bed and surface are also written as VTP files in `vtp/`, for ParaView.
+- At the end, the fields of `output.vars_to_save` are written to `output.save_result_in_ncdf` (`geology-optimized.nc` by default); with a `divflux*` cost, add `divflux` to them to check the flux divergence.
+
+## Relaxation
+
+The noisy flux divergence of raw data or of an inversion is a non-physical artifact, which causes shocks at the start of a forward run. With `optimization.nb_relaxation_steps` > 0 (default 0), the geometry is relaxed after the last iteration: over that many steps, the thickness evolves, with the bed fixed, under a surface mass balance equal to a linear fit of the flux divergence against the surface elevation (corrected to conserve mass). The thickness and the surface change slightly, but the flux divergence becomes much smoother. This is an alternative to the `divfluxfcz` cost, a strong constraint that often degrades the fit to the other data: e.g. remove `divfluxfcz` and set `nb_relaxation_steps: 1000`. With `optimization.relaxation_freq` > 0, the relaxation also runs every `relaxation_freq` iterations. It reads `processes.thk.slope_type`, so `thk` must be in the process list.
 
 ## Parameters
 
-The complete default configuration file can be found here: [data_assimilation.yaml](https://github.com/instructed-glacier-model/igm/blob/main/igm/conf/assimilations/data_assimilation.yaml).
-
-{% set config = load_yaml('../igm/conf/assimilations/data_assimilation.yaml') %}
-{% set help = load_yaml('../igm/conf_help/assimilations/data_assimilation.yaml') %}
-{% set header = load_yaml('../igm/conf_help/header.yaml') %}
-{% set module_key = config.keys() | list | first %}
-{% set module = config[module_key] %}
-{% set module_help = help %}
-
-{% include "includes/_config_table_tree.j2" %}
+{% set module_path = 'assimilations/data_assimilation' %}
+{% include "includes/parameters.j2" %}
 
 {{ render_contributors("data_assimilation") }}

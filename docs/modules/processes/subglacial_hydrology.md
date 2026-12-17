@@ -1,126 +1,103 @@
 # Module `subglacial_hydrology`
 
-This IGM module is the single source of truth for subglacial hydrology. It computes and maintains `state.effective_pressure` (MPa) — the basal effective pressure $N = p_i - p_w$ consumed by the Budd, regularized Coulomb, and Mohr-Coulomb sliding laws — and, when `mode: till_storage` is selected, also evolves the **subglacial till water layer** $W$ (`state.h_water_till`, m water) forward in time.
+!!! info "Brief summary"
+
+    The `subglacial_hydrology` module computes the basal effective pressure $N = p_i - p_w$, `effective_pressure` (MPa), used by the Budd, regularized Coulomb and Mohr–Coulomb sliding laws of the [`iceflow`](iceflow/index.md) module. With `mode: till_storage`, it also evolves the till water layer `h_water_till` (m of water), which the [`enthalpy`](enthalpy.md) module needs. It goes before `iceflow`, since the first ice-flow solve already needs $N$: `[smb, subglacial_hydrology, iceflow, time, thk]`. With the Weertman law (the default), $N$ does not enter the friction, and the module is needed only by the enthalpy.
 
 {{ render_module_io("subglacial_hydrology") }}
 
-The module is opt-in. If the only sliding law in use is Weertman, $N$ cancels out of the cost and the module should not be activated. Conversely, when Budd, regularized Coulomb, or Mohr-Coulomb is active, `subglacial_hydrology` is required — the iceflow energy validator refuses to run without `effective_pressure` in its input list.
+## Usage
 
-## Closure modes
-
-The `mode` parameter selects how $N$ is computed at each update:
-
-- **`constant_one`** — $N = 1$ MPa everywhere. Useful as a sanity check, or to recover Weertman-like behaviour with the Budd cost when paired with `N_ref = 1`.
-- **`percentage`** — $N = (1 - \texttt{percentage}) \cdot \rho_i\, g\, h$. A fixed fraction of the ice-overburden pressure.
-- **`ocean_connected`** — $N = \rho_i g h - \rho_w g \max(w - b,\, 0)$, where $w$ is the local water level (`state.water_level`) and $b$ is the bedrock elevation (`state.topg`). Assumes the basal hydraulic system is connected to the ocean / proglacial water body. Recommended for marine / tidewater settings. Requires `state.water_level` — see the `local` and `load_ncdf` input modules.
-- **`from_input`** — leave `state.effective_pressure` as it was loaded from the input data (e.g. an inversion product). The module acts as a pass-through.
-- **`till_storage`** — full Tulaczyk till hydrology: evolves `state.h_water_till` each time step and derives $N$ from the resulting saturation. See the physical model below. Requires `enthalpy` to run before `subglacial_hydrology`.
-
-After the chosen formula, $N$ is clamped from below by `N_min` (default 1 kPa) to avoid the singularity in the sliding-law cost when $N \to 0$.
-
-## Physical model (`mode: till_storage`)
-
-At every time step the module first integrates the till water ODE:
-
-$$W^{n+1} = \text{clip}\!\left(W^n + \Delta t \left(\frac{\rho_i}{\rho_w}\,\dot{m}_b - d_r\right),\; 0,\; W_{\max}\right)$$
-
-where $\dot{m}_b$ is the basal melt rate (m ice yr⁻¹) from `state.basal_melt_rate`, $\rho_i / \rho_w$ converts ice melt to water-equivalent volume, $d_r$ is the constant drainage rate (`till_storage.drainage_rate`), and $W_{\max}$ is the till capacity (`till_storage.h_water_till_max`). The result is zeroed where ice thickness is zero.
-
-The saturation $s = W / W_{\max}$ then drives the Tulaczyk (2000) effective-pressure parameterisation:
-
-$$N = \min\!\left(p_i,\; N_\text{ref} \left(\frac{\delta\, p_i}{N_\text{ref}}\right)^s \cdot 10^{e_\text{ref}(1-s)/C_c}\right)$$
-
-## Unit convention
-
-$N$ is stored in **MPa** to match the rest of the iceflow stress quantities (`slidingco`, viscosity costs, surface stress). Literature reference values for $N_\text{ref}$ are typically $\mathcal{O}(1\,\text{MPa})$ — see [@Brondex2019], [@Pollard2012], [@Pattyn2017].
-
-## Module ordering
-
-`subglacial_hydrology` must run **before** `iceflow` so that `state.effective_pressure` is up to date when the sliding cost is assembled. When `mode: ocean_connected` is used it must also run after the input module that created `state.water_level`. When `mode: till_storage` is used it must run **after** `enthalpy` so that `state.basal_melt_rate` is fresh:
-
-```yaml
-override /processes:
-  - time
-  - iceflow
-  - thk
-  - enthalpy           # provides state.basal_melt_rate (needed for till_storage)
-  - arrhenius
-  - subglacial_hydrology   # after enthalpy, before iceflow
-```
-
-## Parameters
-
-Default configuration file ([subglacial_hydrology.yaml](https://github.com/instructed-glacier-model/igm/blob/main/igm/conf/processes/subglacial_hydrology.yaml)):
-~~~yaml
-{% include  "../../../../igm/conf/processes/subglacial_hydrology.yaml" %}
-~~~
-
-{% set config = load_yaml('../igm/conf/processes/subglacial_hydrology.yaml') %}
-{% set help = load_yaml('../igm/conf_help/processes/subglacial_hydrology.yaml') %}
-{% set module_key = config.keys() | list | first %}
-{% set module = config[module_key] %}
-{% set module_help = help %}
-
-{% include "includes/_config_table_tree.j2" %}
-
-## Example usage
-
-### Ocean-connected basal pressure with Budd sliding
+A marine glacier at sea level, with the Budd sliding law and a bed connected to the ocean. The ice flow reads $N$ from its inputs (with these sliding laws, IGM stops if `effective_pressure` is missing there), and needs the `floating` component and the water level, as in the [`thk`](thk.md#usage) module:
 
 ```yaml
 # @package _global_
 
+defaults:
+  - override /inputs: [local]
+  - override /processes: [smb, subglacial_hydrology, iceflow, time, thk]
+
 inputs:
   local:
-    filename: input.nc
     water_level:
-      include: True
-      value: 0.0          # uniform sea level at 0 m
+      include: true
+      value: 0.0               # m
 
 processes:
   subglacial_hydrology:
     mode: ocean_connected
-    N_min: 1.0e-3
   iceflow:
     physics:
+      energy_components: [viscosity, gravity, sliding, floating]
       sliding:
         law: budd
-        N_ref: 1.0      # MPa
+        use_mask_gr: true      # no basal friction under floating ice
+        N_ref: 1.0             # MPa
         q_exponent: 1.0
-  thk: {}
-  time:
-    start: 2000.0
-    end: 2100.0
-    save: 5.0
+    inputs: [thk, usurf, arrhenius, tau_ref, dX, water_level, effective_pressure]
 ```
 
-### Till hydrology with Mohr-Coulomb sliding
+To check it, list `effective_pressure` in `outputs.local.vars_to_save` of the [`local`](../outputs/local.md) output: $N$ equals the overburden pressure $\rho_i g h$ where the bed is above the water level, and drops to `N_min` where the ice nears flotation.
+
+Till hydrology with the enthalpy and the Mohr–Coulomb sliding law; the till is fed by the basal melt rate computed by `enthalpy` at the end of the previous time step:
 
 ```yaml
 # @package _global_
 
+defaults:
+  - override /processes:
+    - climate
+    - subglacial_hydrology     # before iceflow
+    - iceflow
+    - time
+    - thk
+    - enthalpy                 # basal melt rate, for the next till update
+    - arrhenius
+
 processes:
-  enthalpy: {}
-  arrhenius: {}
   subglacial_hydrology:
     mode: till_storage
     till_storage:
-      h_water_till_max: 2.0      # m — till capacity
-      drainage_rate: 0.001       # m/yr — basal drainage
-      N_ref: 1.0e-3              # MPa
-      e_ref: 0.69
-      C_c: 0.12
-      delta: 0.02
+      h_water_till_max: 2.0    # m
+      drainage_rate: 0.001     # m/yr
   iceflow:
     physics:
       sliding:
         law: mohr_coulomb
+    inputs: [thk, usurf, arrhenius, tau_ref, dX, effective_pressure]
 ```
 
-Or override on the command line:
+Saving `h_water_till` too shows the till filling up to `h_water_till_max` where the bed melts, and draining at `drainage_rate` elsewhere.
 
-```bash
-igm_run +experiment/params processes.subglacial_hydrology.mode=percentage processes.subglacial_hydrology.percentage=0.96
-```
+## Choosing a mode
+
+`mode` selects how $N$ is computed, at initialization and at every time step; the densities $\rho_i$, $\rho_w$ and the gravity $g$ are those of `iceflow.physics`.
+
+- **`ocean_connected`** (default): $N = \rho_i g h - \rho_w g \max(w - b,\, 0)$, with the water level $w$ (`water_level`) and the bed elevation $b$ (`topg`): the basal water is connected to the ocean or a proglacial lake, for marine and lake-terminating glaciers. Without a water level (see the [`local`](../inputs/local.md) input module), $N$ is the full overburden pressure.
+- **`percentage`**: $N = (1 - \texttt{percentage})\,\rho_i g h$, a fixed fraction of the overburden pressure.
+- **`constant_one`**: $N = 1$ MPa everywhere. With the Budd law and `N_ref: 1`, the friction is that of the Weertman law: a sanity check.
+- **`from_input`**: `effective_pressure` is read from the inputs (e.g. an inversion product) and kept as it is.
+- **`till_storage`**: till hydrology [@Bueler2015]: the till water layer `h_water_till` evolves at every time step, and $N$ follows from it (see below). The [`enthalpy`](enthalpy.md) module needs this mode.
+
+In the first three modes, $N$ is at least `N_min` (1 kPa by default), which avoids the singularity of the sliding laws at $N \to 0$.
+
+## Till hydrology (`mode: till_storage`)
+
+At every time step, the module first integrates the till water equation
+
+$$W^{n+1} = \text{clip}\!\left(W^n + \Delta t \left(\frac{\rho_i}{\rho_w}\,\dot{m}_b - d_r\right),\; 0,\; W_{\max}\right),$$
+
+where $\dot{m}_b$ is the basal melt rate `basal_melt_rate` (m ice yr⁻¹) of the enthalpy, converted to water with the density `till_storage.water_density`, $d_r$ is the drainage rate `till_storage.drainage_rate`, and $W_{\max}$ the till capacity `till_storage.h_water_till_max`. The till is empty where there is no ice on land, and full ($W = W_{\max}$) under floating ice and in the ice-free ocean, as in PISM.
+
+The saturation $s = W / W_{\max}$ then gives the effective pressure, by the parameterization of Tulaczyk et al. (2000):
+
+$$N = \min\!\left(p_i,\; N_\text{ref} \left(\frac{\delta\, p_i}{N_\text{ref}}\right)^s 10^{e_\text{ref}(1-s)/C_c}\right),$$
+
+with the overburden pressure $p_i = \rho_i g h$ and the parameters `till_storage.N_ref`, `delta`, `e_ref` and `C_c`: $N = \delta\,p_i$ for a saturated till ($s = 1$), and it rises, up to $p_i$, as the till drains.
+
+## Parameters
+
+{% set module_path = 'processes/subglacial_hydrology' %}
+{% include "includes/parameters.j2" %}
 
 {{ render_contributors("subglacial_hydrology") }}

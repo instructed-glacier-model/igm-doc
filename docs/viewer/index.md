@@ -38,12 +38,13 @@ several, a **layer** (ice thickness, surface speed, surface mass balance, …) a
 | Read a value | move the mouse over the map |
 | Time series at a point | click a cell (transient studies), one curve per scenario |
 | 3D view | **3D view** shows the current map extent in 3D, following the time slider; drag to move, right drag (or ctrl + drag) to rotate and tilt, wheel to zoom; the ice surface shows the layer or white ice, or the ice is removed to show the bed |
-| Colour scale | type the min / max, ↺ resets the study's default |
+| Color scale | type the min / max, ↺ resets the study's default |
 | Share a view | copy the URL: study, scenario, region, layer, time and 3D are kept in it |
 
 The data are never stored on this website. Each study is a set of
-[Cloud-Optimized GeoTIFF](https://cogeo.org/){:target="_blank"} files archived on
-[Zenodo](https://zenodo.org/){:target="_blank"} with a DOI; the viewer reads only the pieces it displays. The same files
-open directly in QGIS, GDAL or `rasterio`, so the archive of a study is also its data of record.
+[Cloud-Optimized GeoTIFF](https://cogeo.org/){:target="_blank"} files, packed into one file archived on
+[Zenodo](https://zenodo.org/){:target="_blank"} with a DOI; the viewer reads only the pieces it displays. Unpacked
+([`--unpack`](publishing.md)), the same files open in QGIS, GDAL or `rasterio`, so the archive of a study is also its
+data of record.
 
 To add your own study, see [Publishing a study](publishing.md).

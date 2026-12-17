@@ -1,8 +1,14 @@
-# Descriptive Aliases
+# Descriptive aliases
 
-The table below maps long English names to IGM canonical names, allowing module code and output configs to use self-documenting variable names instead of the short internal identifiers.
+The table below maps long English names to IGM canonical names, so that module code and output configs can use self-documenting names instead of the short internal ones.
 
-These aliases are **active by default** — `builtin_state_aliases` loads `descriptive.yaml` at startup, so names like `bed_elevation`, `surface_mass_balance`, and `temperature` work out of the box.
+These aliases are **off by default**. Enable them in the `core` section of your experiment file, so that names like `bed_elevation` and `surface_mass_balance` work in module code (`state.bed_elevation`) and in `vars_to_save` (save-time diagnostics such as the temperature `T` must be requested by their IGM name):
+
+```yaml
+core:
+  aliases:
+    builtin: [descriptive]
+```
 
 ---
 

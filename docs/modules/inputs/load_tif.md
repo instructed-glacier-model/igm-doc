@@ -1,29 +1,27 @@
 # Module `load_tif`
 
+!!! info "Brief summary"
+
+    The `load_tif` input module loads every `.tif` file of the data folder (`core.folder_data`) as the state variable named after the file (`topg.tif` gives `topg`), and completes the missing fields as [`local`](local.md) does (`topg` or `usurf` from `thk`); the domain has no ocean. It runs once, before the processes are initialized: `inputs: [load_tif]`.
+
 !!! warning "Deprecated"
-    Prefer the [`local`](local.md) module, which handles both NetCDF and GeoTIFF through a single interface and is actively maintained. `load_tif` remains functional but will not receive new features.
+    Use the [`local`](local.md) module with `type: tif`, which reads the same files and is maintained; `load_tif` still works but gets no new features. In `local`, the crop bounds are `crop.xmin`, `crop.xmax`, `crop.ymin` and `crop.ymax` (without a `crop` switch), the ice mask options are `icemask.include`, `icemask.shapefile` and `icemask.invert`, and `coarsening.ratio` averages the cells instead of keeping every n-th one.
 
-This IGM module is designed to load spatial 2D raster data from any `.tif` file present in the working directory (`folder`) and transform each of them into TensorFlow variables. The name of the file becomes the name of the variable. For example, the file `topg.tif` will yield the variable `topg`. At a minimum, the module is expected to import basal topography represented by the `topg` variable. Additionally, it can derive basal topography from ice thickness and surface topography. Other fields present in the folder will also be converted to TensorFlow variables, allowing them to be accessed in the code via `state.myvar`. For instance, providing the `icemask` variable can help define an accumulation area, which is useful for modeling individual glaciers and preventing overflow into neighboring catchments.
+## Usage
 
-The module provides functionality for resampling the data using the `coarsen` parameter, which can be set to values like 2, 3, or 4 (with a default value of 1 indicating no coarsening). It also supports cropping the data by setting the `crop` parameter to `True` and specifying the desired bounds.
+```yaml
+# @package _global_
 
-Additionally, by setting `icemask_include` to `True`, an ice mask can be generated from an ESRI Shapefile specified by the `icemask_shapefile` parameter. This mask can identify areas that should remain ice free (`icemask_invert=false`) or areas that should contain glaciers with `icemask_invert=true`.
+defaults:
+  - override /inputs: [load_tif]
+  - override /processes: [smb, iceflow, time, thk]
+```
 
-This module depends on `rasterio`.
-
-**Contributors:** G. Jouvet, A. Henz (icemask add-on).
+The grid can be coarsened by keeping every `coarsen`-th cell, and cropped to `xmin`, `xmax`, `ymin` and `ymax` with `crop: True`. The ice mask (`icemask_include`, `icemask_shapefile`, `icemask_invert`) works as in [`local`](local.md). The raster profile of the files is kept, so that the [`write_tif`](../outputs/write_tif.md) output module writes its files in the same format; do not combine this with coarsening or cropping, as the files would keep the size and extent of the input files.
 
 ## Parameters
 
-Default configuration file ([load_tif.yaml](https://github.com/instructed-glacier-model/igm/blob/main/igm/conf/inputs/load_tif.yaml)):
-~~~yaml
-{% include  "../../../../igm/conf/inputs/load_tif.yaml" %}
-~~~
+{% set module_path = 'inputs/load_tif' %}
+{% include "includes/parameters.j2" %}
 
-{% set config = load_yaml('../igm/conf/inputs/load_tif.yaml') %}
-{% set help = load_yaml('../igm/conf_help/inputs/load_tif.yaml') %}
-{% set module_key = config.keys() | list | first %}
-{% set module = config[module_key] %}
-{% set module_help = help %}
-
-{% include "includes/_config_table_notree.j2" %}
+**Contributors:** G. Jouvet, A. Henz (icemask add-on).

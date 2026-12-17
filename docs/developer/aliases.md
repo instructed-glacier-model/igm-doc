@@ -1,10 +1,13 @@
-# State Variable Aliases
+# State variable aliases
 
-IGM's `State` class can expose the same tensor under multiple names. The **canonical names** (`topg`, `usurf`, `T`, …) are stored internally and used in all module code. **Aliases** are alternative names that redirect to a canonical name without copying data or adding overhead to the canonical access path.
+IGM's `State` class can expose the same tensor under several names. The **canonical names** (`topg`, `usurf`, `T`, …) are stored internally and used in all module code; **aliases** redirect to a canonical name, without copying data or slowing down access by the canonical name.
 
 ## Why aliases exist
 
-Different glaciology communities use different names for the same physical quantities. PISM uses `temp` for ice temperature; IGM uses `T`. A user familiar with PISM can write `state.temp` or put `temp` in a `vars_to_save` list and get the same result as `state.T`. The descriptive alias set provides longer, self-documenting names (`bed_elevation` instead of `topg`) for use in configs and custom module code.
+Glaciology communities use different names for the same quantities: PISM calls the surface mass balance `climatic_mass_balance`, IGM `smb`. With the PISM aliases loaded, `state.climatic_mass_balance`, or `climatic_mass_balance` in `vars_to_save`, gives the same result as `smb`. The descriptive set provides longer, self-documenting names (`bed_elevation` instead of `topg`) for configs and custom module code.
+
+!!! note
+    Diagnostic variables (e.g. `T` and `omega` of `enthalpy`, see [Diagnostic variables](diagnostics.md)) are computed only when `vars_to_save` lists them under their canonical names: an alias such as `temp` is not recognized as a request for `T`.
 
 ## How it works
 
@@ -17,7 +20,7 @@ class State:
     def __getattr__(self, name: str):
         # Only invoked when `name` is absent from __dict__.
         # Canonical names are stored directly in __dict__,
-        # so they never reach this method — zero extra cost.
+        # so they never reach this method: zero extra cost.
         canonical = State._aliases.get(name)
         if canonical is not None:
             try:
@@ -35,9 +38,7 @@ class State:
         cls._aliases.update(mapping)
 ```
 
-`__getattr__` is Python's *fallback* hook — it fires only when the normal attribute lookup (through `__dict__`) fails. Canonical names are stored directly in `state.__dict__`, so reading them never invokes `__getattr__`. Alias names are not in `__dict__`, so they trigger the fallback, which performs one lookup in `_aliases` and one in `__dict__`.
-
-`__setattr__` is always called on writes. It checks `_aliases` first; if the name is an alias, the value is stored under the canonical name instead.
+`__getattr__` is Python's *fallback* hook, called only when the normal lookup in `__dict__` fails. Canonical names are in `state.__dict__` and never reach it; an alias triggers the fallback, which costs one lookup in `_aliases` and one in `__dict__`. `__setattr__` is called on every write and stores the value under the canonical name when the name is an alias.
 
 ## Built-in alias sets
 
@@ -48,31 +49,29 @@ Two alias sets ship with IGM:
 | `descriptive` | `igm/common/aliases/descriptive.yaml` | No |
 | `pism` | `igm/common/aliases/pism.yaml` | No |
 
-Which sets are loaded is controlled by `core.aliases.builtin` in the configuration (default: `[]`). See [Configuring aliases via `core.yaml`](#configuring-aliases-via-coreyaml) below.
-
-See [Descriptive Aliases](../modules/variables/descriptive.md) and [PISM Aliases](../modules/variables/pism.md) for the full tables.
+`core.aliases.builtin` (default: `[]`) selects the sets to load (see [Configuring aliases via `core.yaml`](#configuring-aliases-via-coreyaml)). [Descriptive aliases](../modules/variables/descriptive.md) and [PISM aliases](../modules/variables/pism.md) give the full tables.
 
 ## Compatibility requirement: avoid `vars(state)`
 
-Python's built-in `vars(state)` returns `state.__dict__` directly, completely bypassing `__getattr__` and `__setattr__`. Any code that reads or writes a state variable through `vars(state)` will therefore ignore aliases entirely:
+`vars(state)` returns `state.__dict__` directly, bypassing `__getattr__` and `__setattr__`: code that reads or writes a state variable through it ignores aliases:
 
 ```python
-# BAD — bypasses __getattr__/__setattr__; aliases are invisible
+# BAD: bypasses __getattr__/__setattr__; aliases are invisible
 vars(state)[var]          = value   # write
 val = vars(state)[var]              # read
 vars(state).get(var, None)          # read with default
 
-# GOOD — goes through __getattr__/__setattr__; aliases work
+# GOOD: goes through __getattr__/__setattr__; aliases work
 setattr(state, var, value)
 val = getattr(state, var)
 val = getattr(state, var, None)
 ```
 
-When the alias system was introduced, all existing IGM code that used `vars(state)[var]` patterns was updated to `getattr`/`setattr` — covering 38 occurrences across 14 files (input loaders, output writers, data assimilation routines, iceflow utilities). When writing new modules or modifying existing ones, **never use `vars(state)` to access state variables**. Direct attribute access (`state.topg`, `state.T`) is always fine — it goes through the normal Python attribute machinery and respects aliases.
+In module code, **never use `vars(state)` to access a state variable by name**. Direct attribute access (`state.topg`, `state.T`) is always fine: it respects aliases.
 
 ## Configuring aliases via `core.yaml`
 
-Alias loading is controlled by two keys under `core.aliases` in the IGM configuration:
+Two keys under `core.aliases` control alias loading:
 
 ```yaml
 core:
@@ -81,7 +80,7 @@ core:
     extra_files: []  # paths to custom alias YAML files
 ```
 
-No aliases are active by default. Opt in by listing the sets you want in your experiment's `params.yaml`:
+To opt in, list the sets you want in your experiment file:
 
 ```yaml
 # @package _global_
@@ -89,44 +88,32 @@ No aliases are active by default. Opt in by listing the sets you want in your ex
 core:
   aliases:
     builtin: [descriptive]          # load descriptive names only; skip PISM set
-    extra_files: [my_aliases.yaml]  # also load a project-specific alias file
-```
-
-To disable all built-in aliases (useful for auditing or avoiding name collisions):
-
-```yaml
-core:
-  aliases:
-    builtin: []
-    extra_files: []
 ```
 
 ## Creating a custom alias file
 
 Write a YAML file that maps `alias_name: canonical_name` pairs:
 
-```yaml
-# my_aliases.yaml
+```yaml title="my_aliases.yaml"
 bed: topg
 surf: usurf
 vel_x: U
 vel_y: V
 ```
 
-Then register it via your experiment's `params.yaml` — no code changes required:
+and register it in your experiment file, with no code change:
 
 ```yaml
 # @package _global_
 
 core:
   aliases:
-    builtin: []
-    extra_files: [my_aliases.yaml]
+    extra_files: ["${hydra:runtime.cwd}/my_aliases.yaml"]
 ```
 
-Paths in `extra_files` are resolved relative to the Hydra working directory (the folder where you run `igm_run`).
+IGM reads the files of `extra_files` from the output folder of the run, where Hydra moves before the run starts: give an absolute path, or prefix it with `${hydra:runtime.cwd}/` for a file in the folder where you run `igm_run`, as above.
 
-For programmatic use in module code, the same file can be loaded directly:
+In module code, the same file can be loaded directly:
 
 ```python
 from igm.common import State

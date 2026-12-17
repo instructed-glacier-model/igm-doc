@@ -1,55 +1,38 @@
-# Configuring Custom Modules
+# Configuring custom modules
 
-In some of the IGM examples, you may notice that the default modules IGM provides are not enough. In this case, one can create a custom module and add it to the configuration structure. For instance, lets now explore the [aletsch 1880-2100 example](https://github.com/instructed-glacier-model/igm-examples/tree/main/aletsch-1880-2100).
+Your own modules (see [User modules](../modules/user_modules.md)) add their parameters to the configuration through the `defaults` list. For instance, Step 3 of the Aletsch [example](https://github.com/instructed-glacier-model/igm-examples/tree/main/aletsch) (`experiment/params_A_step3.yaml`) uses three custom process modules (shortened):
 
-In the `experiment` file, you will now notice a slightly different structure. Everything stays the same except now we have our custom modules specified in the `defaults` section.
-
-```yaml hl_lines="8-11"
+```yaml hl_lines="4-7"
 # @package _global_
 
-core:
-	...
-
 defaults:
-
   - /user/conf/processes@processes:
       - smb_accmelt
       - clim_aletsch
       - track_usurf_obs
 
-  - override /inputs: 
-     - local
-  - override /processes: 
-     - track_usurf_obs
-     - clim_aletsch
-     - smb_accmelt
-     - iceflow
-     - time
-     - thk
-     - rockflow
-     - particles
-  - override /outputs: 
-     - local
-     - plot2d
+  - override /inputs:
+    - local
+  - override /processes:
+    - track_usurf_obs
+    - clim_aletsch
+    - smb_accmelt
+    - iceflow
+    - time
+    - thk
+  - override /outputs:
+    - local
+    - live_dashboard
 
 inputs:
-	...
+  ...
 processes:
-	...
+  ...
 outputs:
-	...
+  ...
 ```
 
-This will import our custom modules configuration files (not the code) so that it will now be part of the final configuration structure. Lets now break down what the following block means
-
-```yaml
-- /user/conf/processes@processes:
-    - smb_accmelt
-    - clim_aletsch
-    - track_usurf_obs
-```
-
-In essence, this block means the following
+The highlighted entry imports the configuration files of the custom modules (not their code), so that their parameters become part of the final configuration; listing the modules in `override /processes` makes them run, in the order of that list, like the built-in ones. The entry reads
 
 ```yaml
 - [FILE LOCATION]@[POSITION IN STRUCTURE]:
@@ -57,10 +40,9 @@ In essence, this block means the following
     - ...
 ```
 
-The `[POSITION IN STRUCTURE]` is `processes` — the parent group — **not** `processes.smb_accmelt`. The module-name level (`smb_accmelt`) is supplied by the configuration *file itself* (see [the template](#the-user-conf-template) below), exactly like the built-in modules. This keeps user configuration files identical in shape to the official ones, so a module can be promoted from user to built-in by *moving the file*, with no rewrite.
+`[POSITION IN STRUCTURE]` is the parent group `processes`, **not** `processes.smb_accmelt`: the module-name level is supplied by the configuration *file itself*, as for the built-in modules (see [the template](#the-user-conf-template) below).
 
-For example, from the [User Modules](../modules/user_modules.md) page, we know that every custom module should follow this structure
-
+The files are looked up in the `user/` folder next to `experiment/`:
 
 ```bash
 .
@@ -81,36 +63,29 @@ For example, from the [User Modules](../modules/user_modules.md) page, we know t
       └── my_module.yaml
 ```
 
-Here, our configuration for our custom process, `smb_accmelt` is located in `/user/conf/processes`.
-
-```bash
-.
-└── user
-  └── conf
-    └── processes
-       └── smb_accmelt.yaml
-```
-
-If we were to ask for a file that does not exist, e.g.
+Here, the configuration of `smb_accmelt` is `user/conf/processes/smb_accmelt.yaml`. Asking for a file that does not exist, e.g.
 
 ```yaml
-- /user/conf/processes@processes: smb_accmelt_other_name 
+- /user/conf/processes@processes: smb_accmelt_other_name
 ```
 
-Hydra would not be able to find the file and will say
+stops the run with
 
 ```bash
-In 'experiment/params': Could not find 'user/conf/processes/smb_accmelt_other_name'
-
+In 'experiment/params_A_step3': Could not find 'user/conf/processes/smb_accmelt_other_name'
 Available options in 'user/conf/processes':
 	clim_aletsch
+	eval_objective
+	fit_dashboard
+	mysmb
 	smb_accmelt
 	track_usurf_obs
-
+	track_velsurf_obs
 ```
+
 ## The user conf template
 
-A user configuration file **must follow the same template as the built-in modules**: all of the module's parameters are nested under a single top-level key named after the module. Compare a built-in file with a user one — both wrap every parameter under one top-level key named after the module:
+We recommend that a user configuration file **follow the same template as the built-in modules**: all parameters nested under a single top-level key named after the module.
 
 ```yaml title="igm/conf/processes/avalanche.yaml (built-in)"
 avalanche:
@@ -134,20 +109,22 @@ smb_accmelt:
   weight_Ewigschneefeld: 1.0
 ```
 
-Because the module-name level lives **inside** the file, the `defaults` entry that imports it targets the *parent* group with `@processes` (not `@processes.smb_accmelt`):
+Because the module-name level lives **inside** the file, the `defaults` entry targets the *parent* group:
 
 ```yaml title="params.yaml"
 - /user/conf/processes@processes: smb_accmelt
 ```
 
-This resolves to `processes.smb_accmelt.update_freq`, etc. — exactly where the module code reads it (`cfg.processes.smb_accmelt.update_freq`).
+This resolves to `processes.smb_accmelt.update_freq`, etc., where the module code reads it (`cfg.processes.smb_accmelt.update_freq`).
+
+A flat file, with the parameters at the top level, also works if you import it with the module-level package, e.g. `- /user/conf/processes@processes.clim_carra_ela: clim_carra_ela`, as in the [enthalpy tutorial](../tutorials/enthalpy_dronbreen.md).
 
 !!! tip "Why this template?"
-    Keeping user files identical to built-in ones means a module can move between tiers (your project → shared/community → official) by simply **moving the file** — no YAML rewrite. It also makes the `@`-package directive trivial: always `@processes`, `@inputs`, or `@outputs`, never a per-module package.
+    A module can then move between tiers (your project → shared/community → official) by **moving the file**, with no YAML rewrite, and the `@`-package directive is always `@processes`, `@inputs`, `@outputs` or `@assimilations`, never a per-module package.
 
 ### Importing several modules from the same group
 
-A `defaults` list cannot contain the same `group@package` key twice, so you **cannot** repeat `- /user/conf/processes@processes: ...` on separate lines (Hydra raises *"Multiple values for user/conf/processes@processes"*). Instead, pass them as a **list** under a single entry:
+A `defaults` list cannot contain the same `group@package` key twice: repeating `- /user/conf/processes@processes: ...` on separate lines raises *"Multiple values for user/conf/processes@processes"*. Pass the modules as a **list** under a single entry instead:
 
 ```yaml title="params.yaml"
 - /user/conf/processes@processes:
@@ -156,14 +133,12 @@ A `defaults` list cannot contain the same `group@package` key twice, so you **ca
     - track_usurf_obs
 ```
 
-For a single module, either the list form or the one-line form (`- /user/conf/processes@processes: smb_accmelt`) works. Modules in *different* groups each get their own line, e.g. one `@inputs` entry and one `@processes` entry.
+For a single module, either the list or the one-line form works. Modules in *different* groups each get their own entry, e.g. one `@inputs` entry and one `@processes` entry.
 
 ### Param-less modules
 
-If a module exposes no parameters, still wrap it with its name and an empty mapping, so the key exists in the final configuration:
+A module without parameters still gets its name and an empty mapping, so the key exists in the final configuration:
 
 ```yaml title="user/conf/processes/track_usurf_obs.yaml"
 track_usurf_obs: {}
 ```
-
-In general, Hydra allows the user to have a modular and complex configuration of files that ultimately get combined into a final configuration structure. This structure is then read by IGM to initialize the simluation run. Apart from the obvious benefits from managing complex structures, Hydra also allows for easy reproducability as the configurations are tracked every single run as well as distributed computing as it can launch ensemble runs and integrate into slurm and other computing platforms (Ray). To learn more, please continue onto the next sections.

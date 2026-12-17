@@ -1,0 +1,119 @@
+{#- Parameters section of a module page. Before including, set module_path to the module's
+    config path under igm/conf, e.g. 'processes/thk'; set advanced = true when the module also has
+    <name>_advanced.yaml (iceflow). -#}
+{% set _parts = module_path.split('/') %}
+{% set module_key = _parts | last %}
+{% set _prefix = (_parts | first) ~ '.' ~ module_key if _parts | length > 1 else module_key %}
+{% set module = load_yaml('../igm/conf/' ~ module_path ~ '.yaml')[module_key] %}
+{% set module_help = load_yaml('../igm/conf_help/' ~ module_path ~ '.yaml') %}
+{% if advanced is defined and advanced %}
+{% set module_advanced = load_yaml('../igm/conf/' ~ module_path ~ '_advanced.yaml')[module_key] %}
+{% set _names = config_names(module, module_advanced) %}
+{% else %}
+{% set _names = config_names(module) %}
+{% endif %}
+{% set _source = 'https://github.com/instructed-glacier-model/igm/blob/main/igm/conf/' ~ module_path %}
+{% set _heading = param_heading if param_heading is defined else '###' %}
+{% macro param_head() %}
+  <thead>
+    <tr><th>Name</th><th>Description</th><th>Default</th><th>Units</th></tr>
+  </thead>
+{% endmacro %}
+
+{% macro param_row(name, value, help_entry) %}
+    <tr>
+      <td><code class="param-name">{{ name | replace('.', '.<wbr>') | replace('_', '_<wbr>') }}</code></td>
+      <td class="param-desc">{{ (help_entry.Description or '') | markdown_inline | code_names(_names) | safe }}</td>
+      <td><code class="param-value"{% if help_entry.Type %} title="{{ help_entry.Type }}"{% endif %}>{{ value | yaml_value }}</code></td>
+      <td class="param-units">{{ help_entry.Units | format_units }}</td>
+    </tr>
+{% endmacro %}
+
+{% macro flatten_config(config, help, prefix='') %}
+  {% for key, value in config.items() %}
+    {% set full_key = prefix ~ key if prefix == '' else prefix ~ '.' ~ key %}
+    {% set help_entry = help.get(key, {}) %}
+    {% if value is mapping and value|length > 0 and not help_entry.get('Type') %}
+      {{ flatten_config(value, help_entry, full_key) }}
+    {% else %}
+      {{ param_row(full_key, value, help_entry) }}
+    {% endif %}
+  {% endfor %}
+{% endmacro %}
+
+{% macro render_tables(config, help, id_prefix='') %}
+{% set simple_params = [] %}
+{% set nested_sections = [] %}
+{% for section_key, section_value in config.items() %}
+  {% set section_help = help.get(section_key, {}) %}
+  {% if section_value is mapping and section_value|length > 0 and not section_help.get('Type') %}
+    {% set _ = nested_sections.append((section_key, section_value, section_help)) %}
+  {% else %}
+    {% set _ = simple_params.append((section_key, section_value, section_help)) %}
+  {% endif %}
+{% endfor %}
+
+{% if simple_params|length > 0 %}
+<div class="param-table">
+<table>
+{{ param_head() }}
+  <tbody>
+{%- for section_key, section_value, section_help in simple_params %}
+{{ param_row(section_key, section_value, section_help) }}
+{%- endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+{% for section_key, section_value, section_help in nested_sections %}
+<details class="param-section" id="{{ id_prefix }}{{ section_key }}">
+  <summary>
+    <code class="param-name">{{ section_key }}</code>
+  </summary>
+  <table>
+{{ param_head() }}
+    <tbody>
+{{ flatten_config(section_value, section_help, section_key) }}
+    </tbody>
+  </table>
+</details>
+{% endfor %}
+{% endmacro %}
+
+{#- a defaults file longer than this is linked, not printed -#}
+{% set _max_lines = 30 %}
+{% if advanced is defined and advanced %}
+{% set _main_yaml = parameters_yaml(module_key, module) %}
+{{ _heading }} Parameters
+
+Their default values are in [{{ module_key }}.yaml]({{ _source }}.yaml).
+{% if _main_yaml.count('\n') < _max_lines %}
+```yaml title="{{ module_key }}.yaml"
+{{ _main_yaml }}
+```
+{% endif %}
+
+{{ render_tables(module, module_help) }}
+
+{{ _heading }} Advanced parameters
+
+Technical parameters whose defaults rarely need changing; their default values are in [{{ module_key }}_advanced.yaml]({{ _source }}_advanced.yaml).
+
+{{ render_tables(module_advanced, module_help, 'advanced-') }}
+{% else %}
+{% set _main_yaml = parameters_yaml(module_key, module) %}
+{% if _main_yaml.count('\n') < _max_lines %}
+The parameters are set under `{{ _prefix }}`; their default values ([{{ module_key }}.yaml]({{ _source }}.yaml)):
+
+```yaml title="{{ module_key }}.yaml"
+{{ _main_yaml }}
+```
+{% else %}
+The parameters are set under `{{ _prefix }}`; their default values are in [{{ module_key }}.yaml]({{ _source }}.yaml).
+{% endif %}
+
+{{ render_tables(module, module_help) }}
+{% endif %}
+
+{{ render_yaml_citations() }}

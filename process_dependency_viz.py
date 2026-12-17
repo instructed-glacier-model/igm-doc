@@ -13,8 +13,23 @@ import yaml
 from pathlib import Path
 from collections import defaultdict
 
-# Variables to omit from the graph (keep it readable).
-EXCLUDE_VARS = {"W", "wvelbase", "wvelsurf", "air_temp", "air_temp_sd", "precipitation"}
+# Variables to omit from the graph (keep it readable), including those of the calving front.
+EXCLUDE_VARS = {
+    "W",
+    "wvelbase",
+    "wvelsurf",
+    "air_temp",
+    "air_temp_sd",
+    "precipitation",
+    "Href",
+    "psi",
+    "calved_thk",
+    "calving_unapplied_thk",
+    "ice_area_fraction",
+}
+
+# Modules to omit from the graph: the calving front, and the ocean melt, whose inputs the metadata does not list.
+EXCLUDE_MODULES = {"calving_rate", "bmb", "ocean"}
 
 
 def _load_module_io() -> dict:
@@ -22,7 +37,7 @@ def _load_module_io() -> dict:
     processes_root = Path(__file__).parent.parent / "igm" / "processes"
     result = {}
     for mod_dir in sorted(processes_root.iterdir()):
-        if not mod_dir.is_dir():
+        if not mod_dir.is_dir() or mod_dir.name in EXCLUDE_MODULES:
             continue
         name = mod_dir.name
         yaml_path = mod_dir / f"{name}.yaml"
@@ -30,13 +45,13 @@ def _load_module_io() -> dict:
             continue
         try:
             data = yaml.safe_load(yaml_path.read_text(encoding="utf-8")) or {}
-            needs   = [v for v in data.get("needs",   []) if v not in EXCLUDE_VARS]
+            needs = [v for v in data.get("needs", []) if v not in EXCLUDE_VARS]
             updates = [v for v in data.get("updates", []) if v not in EXCLUDE_VARS]
             if needs or updates:
                 result[name] = {
-                    "needs":     needs,
-                    "updates":   updates,
-                    "type":      str(data.get("type") or "core"),
+                    "needs": needs,
+                    "updates": updates,
+                    "type": str(data.get("type") or "core"),
                 }
         except Exception as e:
             print(f"Warning: could not load {yaml_path}: {e}")
@@ -129,14 +144,16 @@ def build_html(processes: dict, community_names: set) -> str:
                 key = (sg, tg, proc)
                 if key not in seen:
                     seen.add(key)
-                    group_links.append({
-                        "source": sg,
-                        "target": tg,
-                        "proc":   proc,
-                        "color":  proc_colors[proc],
-                        "self":   sg == tg,
-                        "community": proc in community_names,
-                    })
+                    group_links.append(
+                        {
+                            "source": sg,
+                            "target": tg,
+                            "proc": proc,
+                            "color": proc_colors[proc],
+                            "self": sg == tg,
+                            "community": proc in community_names,
+                        }
+                    )
 
     nodes_data = [
         {"id": gid, "members": members, "grouped": len(members) > 1}
@@ -144,12 +161,15 @@ def build_html(processes: dict, community_names: set) -> str:
     ]
 
     js_processes = json.dumps(
-        {n: {
-            "needs":     d["needs"],
-            "updates":   d["updates"],
-            "color":     proc_colors[n],
-            "community": n in community_names,
-        } for n, d in processes.items()},
+        {
+            n: {
+                "needs": d["needs"],
+                "updates": d["updates"],
+                "color": proc_colors[n],
+                "community": n in community_names,
+            }
+            for n, d in processes.items()
+        },
         indent=2,
     )
     js_nodes = json.dumps(nodes_data, indent=2)
@@ -160,28 +180,60 @@ def build_html(processes: dict, community_names: set) -> str:
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IGM State Variable Dependency Graph</title>
+  <title>IGM state variable dependency graph</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600&family=Fira+Code:wght@400;600&display=fallback">
+  <script>
+  // follow the colour scheme of the documentation page (light by default), also when it is switched
+  (function () {{
+    function apply() {{
+      let scheme = "glacier_light";
+      try {{ scheme = parent.document.body.getAttribute("data-md-color-scheme") || scheme; }} catch (e) {{}}
+      document.documentElement.setAttribute("data-scheme", scheme);
+    }}
+    apply();
+    try {{
+      new MutationObserver(apply).observe(parent.document.body, {{ attributes: true, attributeFilter: ["data-md-color-scheme"] }});
+    }} catch (e) {{}}
+  }})();
+  </script>
   <style>
     *, *::before, *::after {{ box-sizing: border-box; margin: 0; padding: 0; }}
 
+    :root {{
+      color-scheme: light;
+      --bg: #f1f4f8;
+      --surface: #ffffff;
+      --fg: #1b2a47;
+      --muted: rgba(23, 32, 51, 0.7);
+      --accent: #3a5a96;
+      --border: rgba(70, 103, 164, 0.2);
+      --node-fill: #e9eef6;
+      --node-stroke: #3a5a96;
+      --node-text: #1b2a47;
+    }}
+
+    :root[data-scheme="glacier_dark"] {{
+      color-scheme: dark;
+      --bg: #0f1011;
+      --surface: #16171b;
+      --fg: #eceef3;
+      --muted: rgba(236, 238, 243, 0.72);
+      --accent: #7ba4d9;
+      --border: rgba(123, 164, 217, 0.2);
+      --node-fill: #1e2130;
+      --node-stroke: #7ba4d9;
+      --node-text: #eceef3;
+    }}
+
     body {{
-      background: #0f1117;
-      color: #e8eaf0;
-      font-family: 'Inter', monospace, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Fira Sans", sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
-      padding: 20px 16px;
-    }}
-
-    h1 {{
-      font-size: 15px;
-      font-weight: 600;
-      color: #9da3b0;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      margin-bottom: 12px;
+      padding: 16px;
     }}
 
     #controls {{
@@ -194,13 +246,13 @@ def build_html(processes: dict, community_names: set) -> str:
     }}
 
     #controls span {{
-      font-size: 11px;
-      color: #9da3b0;
+      font-size: 12px;
+      color: var(--muted);
     }}
 
     .proc-btn {{
       font-size: 11px;
-      font-family: monospace;
+      font-family: "Fira Code", monospace;
       padding: 3px 10px;
       border-radius: 20px;
       cursor: pointer;
@@ -210,25 +262,26 @@ def build_html(processes: dict, community_names: set) -> str:
     }}
 
     .proc-btn.active {{
-      color: #0f1117 !important;
+      color: var(--surface) !important;
     }}
 
     #btn-all {{
-      border-color: #4a90d9;
-      color: #4a90d9;
+      font-family: "Fira Sans", sans-serif;
+      border-color: var(--accent);
+      color: var(--accent);
       border-style: solid;
     }}
 
     #btn-all.active {{
-      background: #4a90d9;
+      background: var(--accent);
     }}
 
     #graph-container {{
       width: 100%;
-      border-radius: 10px;
+      border-radius: 8px;
       overflow: hidden;
-      border: 1px solid #1e2a3a;
-      background: #0f1117;
+      border: 1px solid var(--border);
+      background: var(--surface);
     }}
 
     svg {{
@@ -238,11 +291,11 @@ def build_html(processes: dict, community_names: set) -> str:
 
     .tooltip {{
       position: fixed;
-      background: #1e2130;
-      border: 1px solid #4a90d9;
-      color: #e8eaf0;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      color: var(--fg);
       font-size: 12px;
-      font-family: monospace;
+      font-family: "Fira Code", monospace;
       padding: 6px 10px;
       border-radius: 6px;
       pointer-events: none;
@@ -254,14 +307,12 @@ def build_html(processes: dict, community_names: set) -> str:
 
     #legend {{
       margin-top: 8px;
-      font-size: 11px;
-      color: #5a6070;
+      font-size: 12px;
+      color: var(--muted);
     }}
   </style>
 </head>
 <body>
-  <h1>State Variable Dependency Graph</h1>
-
   <div id="controls">
     <span>Highlight:</span>
     <button class="proc-btn active" id="btn-all" onclick="filterProc(null)">All</button>
@@ -444,7 +495,7 @@ def build_html(processes: dict, community_names: set) -> str:
     );
 
   nodeGroups.append('circle').attr('r',d=>d.r)
-    .attr('fill','#1e2130').attr('stroke','#4a90d9').attr('stroke-width',2);
+    .style('fill','var(--node-fill)').style('stroke','var(--node-stroke)').attr('stroke-width',2);
 
   nodeGroups.each(function(d) {{
     const g=d3.select(this), total=d.members.length;
@@ -452,8 +503,8 @@ def build_html(processes: dict, community_names: set) -> str:
       const yOff=(i-(total-1)/2)*LINE_H;
       g.append('text').text(m).attr('x',0).attr('y',yOff)
         .attr('text-anchor','middle').attr('dominant-baseline','central')
-        .attr('fill','#e8eaf0').attr('font-size','12px')
-        .attr('font-weight','bold').attr('font-family','monospace')
+        .style('fill','var(--node-text)').attr('font-size','12px')
+        .attr('font-weight','600').attr('font-family','"Fira Code", monospace')
         .attr('pointer-events','none');
     }});
   }});

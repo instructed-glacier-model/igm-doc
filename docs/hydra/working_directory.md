@@ -1,6 +1,8 @@
-## Working Directory
+# Working directory
 
-By default, IGM will use the current working directory wherever you use the `igm_run` command (and thus save all the results to this directory). While it could be possible to change the working directory to run IGM outside of where the `experiment` folder is located, we suggest you use IGM as intended as it could break some other modules. However, the output directories are organised so that the results of each run are stored separately and not overwritten: IGM's root configuration (`igm/conf/config.yaml`) sets
+Run `igm_run` from the folder that contains `experiment/`: IGM reads from it the experiment files, the input data (in `data/`, see `core.folder_data`) and your own modules (in `user/`).
+
+Each run then works in its own output folder, so results are never overwritten; IGM's root configuration (`igm/conf/config.yaml`) sets
 
 ```yaml title="igm/conf/config.yaml (excerpt)"
 hydra:
@@ -8,19 +10,27 @@ hydra:
     chdir: True
 ```
 
-so that every run changes into its own output directory. You do **not** need to add this to your `params.yaml`. Consequently, each IGM run generates a folder with the day as the parent folder and the time as a subfolder. For instance, after a few runs we could end up with the following structure
+so you do **not** need to add this to your `params.yaml`. By default, the output folder is named after the date and time of the run:
 
 ```bash
-└───2025-04-07
-    ├─── 12-06-29
-    │     └─── .hydra
-    │         ├─── config.yaml
-    │         ├─── hydra.yaml
-    │         └─── overrides.yaml
-    └─── 12-07-38
-          └─── .hydra
-              ├─── config.yaml
-              ├─── hydra.yaml
-              └─── overrides.yaml
+outputs/
+└── 2026-12-15/
+    └── 16-28-08/
+        ├── .hydra/
+        │   ├── config.yaml      # full configuration of the run
+        │   ├── hydra.yaml
+        │   └── overrides.yaml   # command-line overrides
+        ├── version.txt          # IGM version used
+        ├── output.nc            # files of the output modules (here: local)
+        └── output_ts.nc
 ```
-One can customize these folder names if they want instead of just having the day and time as the folder names. To do so, please read more [here](https://hydra.cc/docs/configure_hydra/workdir/).
+
+With `core.logging: True`, the folder also contains the IGM log (`igm.log`) and a copy of the terminal output (`terminal.log`). A multirun (`-m`, see [Parameter sweeps](distributed_computing.md)) writes to `multirun/<date>/<time>/<run number>/` instead.
+
+To choose the output folder, set `hydra.run.dir` (or `hydra.sweep.dir` for a multirun):
+
+```bash
+igm_run +experiment=params hydra.run.dir=outputs/test
+```
+
+For more options, see the [Hydra documentation](https://hydra.cc/docs/configure_hydra/workdir/).

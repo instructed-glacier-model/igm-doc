@@ -1,19 +1,35 @@
- Module `glerosion`
+# Module `glerosion`
 
-This IGM module implements change in basal topography (due to glacial erosion). The bedrock is updated (with a frequency provided by parameter `processes.glerosion.update_freq years`) assuming a power erosion law, i.e. the erosion rate is proportional (parameter `processes.glerosion.cst`) to a power (parameter `processes.glerosion.exp`) of the sliding velocity magnitude. By default, we use the parameters from [@Herman2015].
+!!! info "Brief summary"
+
+    The `glerosion` module lowers the bed topography `topg` (m) by glacial erosion, at the rate $\dot{e} = K\,|\mathbf{u}_\mathrm{b}|^{\,l}$ (m yr⁻¹), a power of the basal sliding speed $|\mathbf{u}_\mathrm{b}|$ (m yr⁻¹) given by [`iceflow`](iceflow/index.md), with $K$ = `cst` and $l$ = `exp` [@Herman2015]. Every `update_freq` years, it lowers `topg` by $\dot{e}$ times the time elapsed since the last update, and sets the ice surface `usurf` to `topg + thk` (grounded ice). It needs the `time` module and runs after [`thk`](thk.md): `[smb, iceflow, time, thk, glerosion]`.
+
+{{ render_module_io("glerosion") }}
+
+## Usage
+
+```yaml
+# @package _global_
+
+defaults:
+  - override /processes: [smb, iceflow, time, thk, glerosion]
+
+processes:
+  glerosion:
+    update_freq: 10.0          # yr
+    cst: 2.7e-7                # m^(1-exp) yr^(exp-1)
+    exp: 2.0
+```
+
+The saved bed `topg` is lowered where the ice slides, most where it slides fastest.
+
+## Erosion law
+
+The defaults of `cst` and `exp` are those of Herman et al. (2015). The erosion rate is computed from the sliding speed at the time of the update and applied to the whole interval since the previous one: keep `update_freq` short compared with the time over which the sliding speed changes.
+
 ## Parameters
 
-Default configuration file ([glerosion.yaml](https://github.com/instructed-glacier-model/igm/blob/main/igm/conf/processes/glerosion.yaml)):
-~~~yaml
-{% include  "../../../../igm/conf/processes/glerosion.yaml" %}
-~~~
-
-{% set config = load_yaml('../igm/conf/processes/glerosion.yaml') %}
-{% set help = load_yaml('../igm/conf_help/processes/glerosion.yaml') %}
-{% set module_key = config.keys() | list | first %}
-{% set module = config[module_key] %}
-{% set module_help = help %}
-
-{% include "includes/_config_table_notree.j2" %}
+{% set module_path = 'processes/glerosion' %}
+{% include "includes/parameters.j2" %}
 
 {{ render_contributors("glerosion") }}

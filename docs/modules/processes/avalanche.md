@@ -1,55 +1,34 @@
-
-
 # Module `avalanche`
 
-This IGM module simulates the redistribution of snow and ice due to gravitational avalanches. The model assumes that when the local surface slope exceeds a specified threshold (angle of repose), mass is redistributed toward lower elevations until the surface slope is reduced below this threshold.
-## Parameters
+!!! info "Brief summary"
 
-Default configuration file ([avalanche.yaml](https://github.com/instructed-glacier-model/igm/blob/main/igm/conf/processes/avalanche.yaml)):
-~~~yaml
-{% include  "../../../../igm/conf/processes/avalanche.yaml" %}
-~~~
+    The `avalanche` module moves ice down slopes steeper than the angle of repose `angleOfRepose` (30° by default), as gravitational avalanches do, so that the mass balance does not pile up ice on steep terrain. Every `update_freq` years, it redistributes the ice thickness `thk` (m) to the lower neighboring cells, conserving the ice volume, and sets the ice surface `usurf` to `topg + thk` (grounded ice). It needs the model time and runs after [`thk`](thk.md): `[smb, iceflow, time, thk, avalanche]`.
 
-{% set config = load_yaml('../igm/conf/processes/avalanche.yaml') %}
-{% set help = load_yaml('../igm/conf_help/processes/avalanche.yaml') %}
-{% set module_key = config.keys() | list | first %}
-{% set module = config[module_key] %}
-{% set module_help = help %}
+{{ render_module_io("avalanche") }}
 
-{% include "includes/_config_table_notree.j2" %}
-
-## Example Usage
-
-We can run a simulation with a higher frequency of avalanches by changing the `processes.avalanche.update_freq` argument. We can either do this in our config file.
+## Usage
 
 ```yaml
 # @package _global_
-  
-inputs:
-  load_ncdf:
-    input_file: data/input.nc
+
+defaults:
+  - override /processes: [smb, iceflow, time, thk, avalanche]
 
 processes:
-  smb:
-    method: simple
-    simple:
-      array:
-        - ["time", "gradabl", "gradacc", "ela", "accmax"]
-        - [1900, 0.009, 0.005, 2800, 2.0]
-        - [2000, 0.009, 0.005, 2900, 2.0]
-        - [2100, 0.009, 0.005, 3300, 2.0]
-  time:
-    start: 1900.0
-    end: 2000.0
-    save: 10.0
   avalanche:
-	  update_freq: 5 # every 5 years
+    update_freq: 5.0           # yr
+    angleOfRepose: 30.0        # degrees
 ```
 
-Alternatively, we can do it over the command line
+Maps of the saved `thk` show the ice moved from slopes steeper than `angleOfRepose` to the cells below them.
 
-```bash
-igm_run +experiment/params processes.avalanche.update_freq=5
-```
+## Redistribution
+
+Each update repeats the same pass. In every cell with at least 0.1 m of ice, the elevation drop of the surface `topg + thk` towards the lower neighbors (combining the x and y directions) is compared with $\Delta x \tan(\texttt{angleOfRepose})$; a third of the excess is removed from the cell and shared among its lower neighbors in proportion to their elevation drops. When this excess, averaged over all grid cells, falls below `stop_redistribution_thk` (m), the whole remaining excess is moved in a last pass and the update ends; otherwise it ends after 301 passes.
+
+## Parameters
+
+{% set module_path = 'processes/avalanche' %}
+{% include "includes/parameters.j2" %}
 
 {{ render_contributors("avalanche") }}

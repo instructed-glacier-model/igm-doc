@@ -1,7 +1,7 @@
 # Teaching with IGM
 
 IGM runs a 3D ice-flow model on any glacier of the world from a short configuration file, which makes it a good tool
-to teach glacier modelling. With [`oggm_shop`](../modules/inputs/oggm_shop.md), a glacier is set up from its RGI ID
+to teach glacier modeling. With [`oggm_shop`](../modules/inputs/oggm_shop.md), a glacier is set up from its RGI ID
 alone; students can then calibrate the model, and run its past and future evolution in a few minutes.
 
 [**Glacier Modelling**](https://jouvetg.github.io/glamod){:target="_blank"}, a Master course at the University of
@@ -23,10 +23,9 @@ service (Colab, Binder, …) or locally.
           Nz: 2
           basis_horizontal: q1
           basis_vertical: molho
-        unified:
-          nbit_init: 0
-          retrain_freq: 0
-          network:
-            pretrained: true
-            pretrained_path: dahunet_edu.keras
+        nbit_init: 0
+        retrain_freq: 0
+        network:
+          pretrained: true
+          pretrained_path: dahunet_edu.keras
     ```

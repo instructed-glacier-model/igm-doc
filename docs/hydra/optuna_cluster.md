@@ -1,8 +1,6 @@
 # Optimization with Optuna
 
-IGM includes a built-in Hydra sweeper plugin (`igm_optuna`) that uses [Optuna](https://optuna.org/) for parameter optimization. It supports single- and multi-objective optimization, parallel trials, GPU distribution, and persistent storage with dashboard visualization.
-
-This replaces the upstream `hydra-optuna-sweeper` (which pins `optuna<3.0`) with a lightweight alternative that uses Optuna directly with no version ceiling.
+IGM includes a Hydra sweeper plugin (`igm_optuna`) that uses [Optuna](https://optuna.org/) to optimize parameters. It supports single- and multi-objective optimization, parallel trials, GPU distribution, and persistent storage with dashboard visualization. Optuna is installed with IGM.
 
 ---
 
@@ -10,16 +8,16 @@ This replaces the upstream `hydra-optuna-sweeper` (which pins `optuna<3.0`) with
 
 The optimization workflow has two parts:
 
-1. **User process** (`eval_objective.py`): computes `state.score` as a dictionary of all available metrics at the end of a simulation.
-2. **Optuna config** (`optuna_params.yaml`): selects which scores to optimize, defines control parameters, target values, sampler, and parallelism.
+1. **User process** (`eval_objective.py`): computes `state.score`, a dictionary of metrics, at the end of a simulation.
+2. **Optuna config** (`optuna_params.yaml`): selects the scores to optimize and defines the control parameters, target values, sampler and parallelism.
 
-Each trial runs as a **separate subprocess** with its own TensorFlow session, ensuring clean graph state between trials.
+Each trial runs as a **separate subprocess** (`igm_run` with the trial's parameters), so TensorFlow starts afresh for every trial.
 
 ---
 
 ## Defining scores in user code
 
-Create a user process module (e.g. `user/code/processes/eval_objective.py`) that computes all available metrics in `finalize()`:
+Create a [user process module](../modules/user_modules.md) (e.g. `user/code/processes/eval_objective.py`) that computes the metrics in `finalize()`:
 
 ```python
 import tensorflow as tf
@@ -51,22 +49,23 @@ def finalize(cfg, state):
 The corresponding config (`user/conf/processes/eval_objective.yaml`) provides default target values:
 
 ```yaml
-target_volume: 18.0      # km^3
-target_max_speed: 200.0  # m/y
-target_max_thk: 300.0    # m
+eval_objective:
+  target_volume: 18.0      # km^3
+  target_max_speed: 200.0  # m/y
+  target_max_thk: 300.0    # m
 ```
 
-The `state.score` dictionary can contain as many metrics as desired. The `optuna_params.yaml` file then selects which ones to actually optimize.
+Import this config and add `eval_objective` to the processes of the experiment file (see [Custom configurations](custom_configurations.md)). At the end of the run, IGM writes `state.score` to `_igm_score.json` in the run folder, so its values must be Python numbers (hence the `float(...)` above). A trial that crashes is marked as failed; a trial that ends without `state.score` gets an infinite cost.
 
 ---
 
 ## The `optuna_params.yaml` config file
 
-All optimization settings live in a single YAML file (default name: `optuna_params.yaml`). Below is a complete reference with all available options.
+All optimization settings live in a single YAML file (default name: `optuna_params.yaml`, in the folder `igm_run` is launched from).
 
 ### Objectives
 
-Select which scores from `state.score` to optimize:
+`state.score` can hold any number of metrics; this list selects the ones to optimize:
 
 ```yaml
 objectives:
@@ -76,13 +75,11 @@ objectives:
     direction: minimize
 ```
 
-- Each entry must have `name` (matching a key in `state.score`) and `direction` (`minimize` or `maximize`).
-- Use a single entry for single-objective optimization, multiple entries for multi-objective.
-- You can change which scores are active without modifying any Python code.
+Each entry needs a `name` (a key of `state.score`) and a `direction` (`minimize` or `maximize`). A single entry gives a single-objective optimization, several entries a multi-objective one; changing the active scores needs no change to the Python code.
 
 ### Control parameters
 
-Parameters tuned by Optuna. Each maps to a Hydra config path:
+The parameters tuned by Optuna. `name` is the full Hydra override path: Optuna suggests a value within the range, passed to `igm_run` as `name=value`.
 
 ```yaml
 parameters:
@@ -110,21 +107,17 @@ Supported types:
 |------|----------------|----------|
 | `float` | `low`, `high` | `log` (default: `false`) |
 | `int` | `low`, `high` | `log` (default: `false`) |
-| `categorical` | `choices` (list) | — |
-
-The `name` field is the full Hydra override path. Optuna suggests a value within the specified range, and it is passed to `igm_run` as `name=value`.
+| `categorical` | `choices` (list) | - |
 
 ### Fixed overrides
 
-Values passed to every trial as Hydra overrides (not tuned by Optuna):
+Values passed to every trial as Hydra overrides, not tuned by Optuna; this keeps the controls and the targets in the same file:
 
 ```yaml
 overrides:
   processes.eval_objective.target_volume: 18.0
   processes.eval_objective.target_max_speed: 200.0
 ```
-
-This keeps both controls and targets in the same file for clarity.
 
 ### Trials and parallelism
 
@@ -133,40 +126,28 @@ n_trials: 200       # total number of trials to run
 n_jobs: 1           # number of parallel trials (default: 1 = sequential)
 ```
 
-When `n_jobs > 1`, trials are launched as parallel subprocesses. See [GPU distribution](#gpu-distribution) below for considerations when running in parallel.
+When `n_jobs > 1`, trials are launched in batches of `n_jobs` parallel subprocesses; a batch starts when the previous one has finished. For parallel trials on GPUs, see [GPU distribution](#gpu-distribution).
 
 ### Sampler
 
 ```yaml
 sampler:
-  method: TPESampler       # Optuna sampler class name
-  population_size: 10      # extra kwargs passed to the sampler constructor
+  method: NSGAIISampler    # Optuna sampler class name (default: TPESampler)
+  population_size: 10      # other keys are passed to the sampler constructor
 ```
 
-Available samplers (all from `optuna.samplers`):
+Common samplers (all from `optuna.samplers`):
 
 | Method | Multi-obj? | Best for |
 |--------|-----------|----------|
-| `TPESampler` | Yes (MOTPE) | General purpose, fast convergence, good default |
+| `TPESampler` | Yes | General purpose, good default |
 | `NSGAIISampler` | Yes | Multi-objective, diverse Pareto front (2-3 obj) |
-| `NSGAIIISampler` | Yes | Multi-objective, best for 3+ objectives (Optuna >= 3.2) |
+| `NSGAIIISampler` | Yes | Multi-objective, 3+ objectives |
 | `CmaEsSampler` | No | Continuous parameters, covariance-based (single-obj only) |
-| `GPSampler` | No | Gaussian Process surrogate, small budget (single-obj only) |
 | `RandomSampler` | Yes | Baseline / exploration |
 | `QMCSampler` | Yes | Quasi-Monte Carlo, uniform space coverage |
 
-Any keyword argument accepted by the sampler constructor can be added under `sampler:` (e.g. `population_size`, `seed`, `n_startup_trials`).
-
-### Pruner
-
-```yaml
-pruner:
-  method: MedianPruner
-  n_startup_trials: 5
-  n_warmup_steps: 10
-```
-
-Any Optuna pruner from `optuna.pruners` can be used. Omit this section if pruning is not needed.
+Any other sampler of `optuna.samplers` works the same way, and any keyword argument of its constructor can be added under `sampler:` (e.g. `population_size` for the NSGA samplers, `seed`, `n_startup_trials`).
 
 ### Storage and study name
 
@@ -175,13 +156,13 @@ storage: sqlite:///optuna.db
 study_name: my_experiment
 ```
 
-- `storage`: Optuna storage URL. Use `sqlite:///optuna.db` for a local SQLite file. Omit for in-memory storage.
-- `study_name`: name of the study. When `storage` is set, the study is created or resumed if it already exists (`load_if_exists=True`).
+- `storage`: Optuna storage URL; `sqlite:///optuna.db` is a local SQLite file. Omit it for in-memory storage.
+- `study_name`: the study is created, or resumed if it already exists in `storage`.
 
 ### Trial timeout
 
 ```yaml
-trial_timeout: 3600    # seconds, kill trial if it exceeds this
+trial_timeout: 3600    # seconds; a longer trial is stopped and marked as failed
 ```
 
 ---
@@ -203,27 +184,7 @@ The `-m` flag enables Hydra **multirun** mode (required for sweepers).
 
 ## GPU distribution
 
-By default, TensorFlow grabs all available GPU memory. When running multiple trials in parallel, this causes crashes. Three strategies:
-
-### Option A: Share one GPU with memory growth
-
-```yaml
-n_jobs: 4
-gpu_allow_growth: true
-```
-
-Sets `TF_FORCE_GPU_ALLOW_GROWTH=true` per trial. Each trial allocates only the memory it needs.
-
-### Option B: One trial per GPU (round-robin)
-
-```yaml
-n_jobs: 4
-gpu_ids: [0, 1, 2, 3]
-```
-
-Trial *i* uses `gpu_ids[i % len(gpu_ids)]` via `CUDA_VISIBLE_DEVICES`.
-
-### Option C: Multiple trials per GPU, across GPUs
+IGM turns on TensorFlow's memory growth, so each trial takes only the GPU memory it needs, and parallel trials can share a GPU as long as their memory fits on it. Two options control where the trials run:
 
 ```yaml
 n_jobs: 8
@@ -231,77 +192,51 @@ gpu_ids: [0, 1]
 gpu_allow_growth: true
 ```
 
-8 trials distributed round-robin across 2 GPUs, 4 trials per GPU, with memory growth enabled.
+- `gpu_ids`: the trials of a batch are spread over these GPUs in turn, via `CUDA_VISIBLE_DEVICES`. Here, 8 parallel trials run on 2 GPUs, 4 per GPU. Without `gpu_ids`, all trials use the GPU set by `core.hardware.visible_gpus`.
+- `gpu_allow_growth`: also sets `TF_FORCE_GPU_ALLOW_GROWTH=true` for each trial.
 
-### CPU-only
-
-No special configuration needed:
-
-```yaml
-n_jobs: 4
-```
+On a CPU-only machine, only `n_jobs` is needed.
 
 ---
 
 ## Cluster deployment
 
-For multi-node clusters, each node can run its own `igm_run -m` command pointing to the **same SQLite database** (via shared filesystem) and **same `study_name`**. Optuna's `load_if_exists=True` ensures all nodes contribute to the same study.
+Several `igm_run -m` commands, on one or several nodes, can contribute to the same study: give them the same `storage` (e.g. the same SQLite file on a shared file system) and `study_name`. Each command runs its own `n_trials` trials, and all trials land in the same database, where they can be monitored together.
 
-Example launch script (`run.sh`):
-
-```bash
-#!/bin/bash
-GPU_ID=$1
-N_TRIALS=$2
-igm_run -m +experiment=params hydra/sweeper=igm_optuna \
-  hydra.sweeper.optuna_config=optuna_params.yaml
-```
-
-Example cluster dispatch (SSH + tmux):
-
-```bash
-#!/bin/bash
-NB=50
-for GPU in 0 1 2 3; do
-  for NODE in node01 node02 node03; do
-    SESSION="${NODE}_GPU${GPU}"
-    ssh $NODE "tmux new-session -d -s $SESSION 'cd /path/to/experiment && ./run.sh $GPU $NB'"
-    sleep 5
-  done
-done
-```
-
-All trials land in the same `optuna.db` and can be monitored together.
+??? example "Example: one optimization per GPU on several nodes (SSH + tmux)"
+    ```bash
+    #!/bin/bash
+    for GPU in 0 1 2 3; do
+      for NODE in node01 node02 node03; do
+        SESSION="${NODE}_GPU${GPU}"
+        ssh $NODE "tmux new-session -d -s $SESSION 'cd /path/to/experiment && CUDA_VISIBLE_DEVICES=$GPU igm_run -m +experiment=params hydra/sweeper=igm_optuna'"
+        sleep 5
+      done
+    done
+    ```
 
 ---
 
 ## Output
 
-After a run completes:
+After a run:
 
-- **`multirun/`** — one subfolder per trial containing the full IGM output and `_igm_score.json`
-- **`optimization_results.csv`** — all trials with named objective columns and parameter values
-- **Console summary** — Pareto-optimal trials (multi-objective) or best trial (single-objective)
+- **`multirun/`**: one subfolder per trial, with the full IGM output and `_igm_score.json`
+- **`optimization_results.csv`**: all trials with named objective columns and parameter values, in the folder `igm_run` was launched from
+- **Console summary**: the best trials (the Pareto front with several objectives)
 
 ---
 
 ## Dashboard
 
-To visualize optimization progress interactively:
+To follow the optimization interactively:
 
 ```bash
 pip install optuna-dashboard
 optuna-dashboard sqlite:///optuna.db
 ```
 
-The dashboard shows:
-- Objective values per trial
-- Best parameters
-- Parameter importance
-- Parallel coordinate plots
-- Pareto front (multi-objective)
-
-Alternatively, upload `optuna.db` to the [Optuna Dashboard web app](https://optuna.github.io/optuna-dashboard/).
+The dashboard shows the objective values per trial, the best parameters, the parameter importance, parallel-coordinate plots and, with several objectives, the Pareto front. Alternatively, upload `optuna.db` to the [Optuna Dashboard web app](https://optuna.github.io/optuna-dashboard/).
 
 ---
 
@@ -318,7 +253,6 @@ objectives:
 # --- Trials and parallelism ---
 n_trials: 200
 n_jobs: 2
-gpu_allow_growth: true
 # gpu_ids: [0, 1, 2, 3]
 # trial_timeout: 3600
 
@@ -328,17 +262,11 @@ study_name: my_experiment
 
 # --- Sampler ---
 sampler:
-#  method: TPESampler          # Bayesian, fast convergence, good default (1+ obj)
+#  method: TPESampler          # Bayesian, good default (1+ obj)
   method: NSGAIISampler        # Genetic, good Pareto diversity (2-3 obj)
-#  method: NSGAIIISampler      # Genetic, best for 3+ objectives
+#  method: NSGAIIISampler      # Genetic, for 3+ objectives
 #  method: CmaEsSampler        # Covariance-based (1 obj only)
-#  method: GPSampler           # Gaussian Process surrogate (1 obj only)
   population_size: 10          # for NSGA-II/III only
-
-# --- Pruner (optional) ---
-# pruner:
-#   method: MedianPruner
-#   n_startup_trials: 5
 
 # --- Fixed overrides (target values, applied to every trial) ---
 overrides:
