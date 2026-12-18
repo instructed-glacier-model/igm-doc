@@ -17,11 +17,6 @@ If you use IGM in your research, please cite the IGM model paper and the papers 
 <li><label><input type="checkbox" data-cite="Gregov2026b">a marine or lake-terminating glacier</label><span class="cite-tag">Gregov et al. (2026), EGUsphere</span></li>
 </ul>
 </li>
-<li><span class="cite-branch">Data and mass balance</span>
-<ul>
-<li><label><input type="checkbox" data-cite="Maussion2019">glacier data, climate or mass balance from OGGM</label><span class="cite-tag">Maussion et al. (2019)</span></li>
-</ul>
-</li>
 <li><span class="cite-branch">Foundations: the neural-network approach behind IGM</span>
 <ul>
 <li><label><input type="checkbox" data-cite="Jouvet2023b">the physics-informed ice-flow emulator</label><span class="cite-tag">Jouvet and Cordonnier (2023)</span></li>
@@ -131,34 +126,6 @@ Floating ice, the calving front, the ocean forcing, the melt under floating ice 
   journal = {EGUsphere [preprint]},
   year    = {2026},
   doi     = {10.5194/egusphere-2026-7096},
-}
-```
-{% endraw %}
-
-</div>
-
-### Data and mass balance
-
-The glacier data, the climate and the mass balance from OGGM:
-
-<div class="cite-entry" data-key="Maussion2019" markdown>
-
-> Maussion, F., Butenko, A., Champollion, N., Dusch, M., Eis, J., Fourteau, K., Gregor, P., Jarosch, A. H., Landmann, J., Oesterle, F., Recinos, B., Rothenpieler, T., Vlug, A., Wild, C. T., & Marzeion, B. (2019). **The Open Global Glacier Model (OGGM) v1.1.** *Geoscientific Model Development*, 12(3), 909–931. [doi:10.5194/gmd-12-909-2019](https://doi.org/10.5194/gmd-12-909-2019)
-
-{% raw %}
-```bibtex
-@article{Maussion2019,
-  title   = {The {Open} {Global} {Glacier} {Model} ({OGGM}) v1.1},
-  author  = {Maussion, Fabien and Butenko, Anton and Champollion, Nicolas and Dusch, Matthias
-             and Eis, Julia and Fourteau, K{\'e}vin and Gregor, Philipp and Jarosch, Alexander H.
-             and Landmann, Johannes and Oesterle, Felix and Recinos, Beatriz
-             and Rothenpieler, Timo and Vlug, Anouk and Wild, Christian T. and Marzeion, Ben},
-  journal = {Geoscientific Model Development},
-  year    = {2019},
-  volume  = {12},
-  number  = {3},
-  pages   = {909--931},
-  doi     = {10.5194/gmd-12-909-2019},
 }
 ```
 {% endraw %}

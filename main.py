@@ -623,7 +623,7 @@ def define_env(env):
 
         Schema per entry: title, authors, year (required); journal, doi,
         image | video, links (list of {type, url}), tags (all optional).
-        Paths in `image` are resolved relative to the docs/ directory.
+        Paths in `image` and `video` are relative to the docs/ directory.
 
         Args:
             yaml_path: Path to the YAML file (relative to mkdocs.yml dir).
@@ -644,6 +644,9 @@ def define_env(env):
                 f"<p><em>Invalid YAML in {escape(yaml_path)}: {escape(str(e))}</em></p>"
             )
 
+        # Media paths are relative to docs/: climb from the page folder (gallery/publications/ → ../../).
+        up = "../" * env.page.url.count("/")
+
         def render_media(p):
             video = p.get("video")
             image = p.get("image")
@@ -657,10 +660,10 @@ def define_env(env):
                     )
                 return (
                     f'<div class="gallery-media"><video controls preload="metadata">'
-                    f'<source src="../{escape(video)}"></video></div>'
+                    f'<source src="{up}{escape(video)}"></video></div>'
                 )
             if image:
-                src = image if image.startswith("http") else f"../{image}"
+                src = image if image.startswith("http") else f"{up}{image}"
                 return (
                     f'<div class="gallery-media">'
                     f'<img src="{escape(src)}" alt="{title}" loading="lazy">'

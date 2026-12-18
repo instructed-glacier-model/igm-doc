@@ -1,7 +1,13 @@
-# Gallery
+---
+search:
+  exclude: true
+hide:
+  - navigation
+  - toc
+---
 
-{{ render_year_histogram("docs/gallery/publications.yaml") }}
+# Publications
 
-Animations of simulations are on the [**IGM Glacier Model** YouTube channel](https://www.youtube.com/@IGMGlacierModel){:target="_blank"}.
+<meta http-equiv="refresh" content="0; url=publications/">
 
-{{ render_gallery("docs/gallery/publications.yaml") }}
+The publications using IGM moved to [this page](publications.md).

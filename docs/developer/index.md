@@ -1,4 +1,4 @@
-# Overview
+# Developer
 
 This section covers IGM internals for contributors writing new modules, custom alias sets, or extended diagnostics.
 

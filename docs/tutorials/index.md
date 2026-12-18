@@ -1,6 +1,6 @@
 # Tutorials
 
-Step-by-step guides for running IGM on real glaciers, each self-contained. For teaching, see [Teaching with IGM](../edu/index.md).
+Self-contained, step-by-step guides for running IGM on real glaciers.
 
 !!! tip "Before you start"
     New to glacier processes? Explore this [website](https://www.antarcticglaciers.org/). New to glacier evolution modeling? Watch this [introductory video](https://youtu.be/eJNIr_0zOyk) first.
@@ -69,6 +69,16 @@ Step-by-step guides for running IGM on real glaciers, each self-contained. For t
       <span>igm_viz</span><span>Plotly</span><span>Dash</span>
     </div>
     <div class="tutorial-card-footer">View tutorial →</div>
+  </a>
+
+  <a class="tutorial-card" href="../edu/">
+    <div class="tutorial-card-tag">Teaching</div>
+    <h3>Teaching with IGM</h3>
+    <p>The open Glacier Modelling course of the University of Lausanne, built on IGM, and a light emulator that runs on a laptop CPU.</p>
+    <div class="tutorial-card-concepts">
+      <span>course</span><span>notebooks</span><span>dahunet_edu</span>
+    </div>
+    <div class="tutorial-card-footer">Read more →</div>
   </a>
 
 </div>

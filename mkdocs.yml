@@ -13,6 +13,10 @@ validation:
   unrecognized_links: warn
   anchors: warn
 
+# Redirect from the former gallery address (/gallery/) to the publications page.
+not_in_nav: |
+  /gallery/index.md
+
 nav:
   - Home: index.md
   - Installation:
@@ -31,6 +35,7 @@ nav:
           - "Aletsch: ice-thickness inversion": tutorials/aletsch_inversion.md
           - "Drønbreen: polythermal glacier": tutorials/enthalpy_dronbreen.md
           - "Visualizing output with igm_viz": tutorials/igm_viz.md
+          - Teaching: edu/index.md
       - Best practices:
           - best_practices/index.md
           - Checklist: best_practices/checklist.md
@@ -51,6 +56,11 @@ nav:
           - IGM v3.3.0 → v3.3.1: about/transition-IGM-3.3.0-to-3.3.1.md
           - IGM v3.1 → v3.2: about/transition-IGM-3.1-to-3.2.md
           - IGM v2 → v3: about/transition-IGM-2-to-3.md
+      - Developer:
+          - developer/index.md
+          - State variable aliases: developer/aliases.md
+          - Module system: developer/module_system.md
+          - Diagnostics: developer/diagnostics.md
   - Modules:
       - Overview: modules/introduction.md
       - Input modules:
@@ -122,17 +132,11 @@ nav:
           - IGM names: modules/variables/igm.md
           - PISM aliases: modules/variables/pism.md
           - Descriptive aliases: modules/variables/descriptive.md
-  - Developer:
-      - developer/index.md
-      - State variable aliases: developer/aliases.md
-      - Module system: developer/module_system.md
-      - Diagnostics: developer/diagnostics.md
-  - Gallery: gallery/index.md
-  - Community:
-      - community/index.md
-      - Map viewer: viewer/index.md
-      - Publishing a study: viewer/publishing.md
-      - Teaching: edu/index.md
+  - Gallery:
+      - Publications: gallery/publications.md
+      - Map viewer:
+          - viewer/index.md
+          - Publishing a study: viewer/publishing.md
   - About:
       - Authors: about/credits_and_references.md
       - Citing IGM: about/cite.md

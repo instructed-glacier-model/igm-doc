@@ -1,6 +1,6 @@
 # Overview
 
-This section covers everything beyond a single forward run: composing configurations, ensemble sweeps, parameter optimization against observations, the pretrained ice-flow emulator, and migration between IGM versions.
+This section covers everything beyond a single forward run: composing configurations, ensemble sweeps, parameter optimization against observations, the pretrained ice-flow emulator, migration between IGM versions, and the IGM internals for developers.
 
 <div class="tutorial-cards">
 
@@ -44,6 +44,13 @@ This section covers everything beyond a single forward run: composing configurat
     <h3>IGM v3.3.0 → v3.3.1</h3>
     <p>Upgrading from IGM v3.3.0? This guide covers the flat ice-flow configuration, the removed <code>emulated</code>/<code>solved</code> methods, and the changes to the enthalpy.</p>
     <div class="tutorial-card-footer">Read the guide →</div>
+  </a>
+
+  <a class="tutorial-card" href="../developer/">
+    <div class="tutorial-card-tag">Developer</div>
+    <h3>IGM internals</h3>
+    <p>For contributors: how modules declare their inputs and outputs, how the state variable aliases work, and how to add diagnostic variables to a module.</p>
+    <div class="tutorial-card-footer">Read the docs →</div>
   </a>
 
 </div>
