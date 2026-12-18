@@ -1,0 +1,158 @@
+/* Citation builder of the "Citing IGM" page (docs/javascripts/cite-builder.js) */
+
+.cite-tree {
+  border: 1px solid rgba(70, 103, 164, 0.25);
+  border-radius: 12px;
+  padding: 1rem 1.4rem;
+  margin: 1.2rem 0 2rem;
+}
+
+[data-md-color-scheme="glacier_light"] .cite-tree {
+  background: rgba(70, 103, 164, 0.04);
+}
+
+[data-md-color-scheme="glacier_dark"] .cite-tree {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.md-typeset .cite-tree .cite-choices,
+.md-typeset .cite-tree .cite-choices ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.md-typeset .cite-tree .cite-choices {
+  padding-left: 0;
+}
+
+.md-typeset .cite-tree .cite-choices li {
+  position: relative;
+  margin: 0;
+  padding: 0.15rem 0 0.15rem 1rem;
+}
+
+/* tree connectors */
+.md-typeset .cite-tree .cite-choices li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid rgba(70, 103, 164, 0.4);
+}
+
+.md-typeset .cite-tree .cite-choices li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.95rem;
+  width: 0.75rem;
+  border-top: 1px solid rgba(70, 103, 164, 0.4);
+}
+
+.md-typeset .cite-tree .cite-choices li:last-child::before {
+  bottom: auto;
+  height: 0.95rem;
+}
+
+.md-typeset .cite-tree .cite-choices > li {
+  padding-left: 0;
+}
+
+.md-typeset .cite-tree .cite-choices > li::before,
+.md-typeset .cite-tree .cite-choices > li::after {
+  display: none;
+}
+
+.cite-tree label {
+  cursor: pointer;
+}
+
+.cite-tree input[type="checkbox"] {
+  margin-right: 0.45rem;
+  accent-color: #4667a4;
+}
+
+.cite-tree input[disabled] {
+  cursor: default;
+}
+
+.cite-branch {
+  font-weight: 600;
+}
+
+.cite-tag {
+  margin-left: 0.4rem;
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+
+.cite-output {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(70, 103, 164, 0.25);
+}
+
+.md-typeset .cite-output ol.cite-list {
+  margin-top: 0.4rem;
+}
+
+.md-typeset .cite-tree .cite-output ol.cite-list li {
+  margin-bottom: 0.4rem;
+}
+
+.cite-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.6rem 0 0.4rem;
+}
+
+.md-typeset .cite-actions button {
+  padding: 0.3rem 0.9rem;
+  border: 1px solid #4667a4;
+  border-radius: 6px;
+  color: #4667a4;
+  background: transparent;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+[data-md-color-scheme="glacier_dark"] .md-typeset .cite-actions button {
+  border-color: #9db4e0;
+  color: #9db4e0;
+}
+
+.md-typeset .cite-actions button:hover {
+  background: rgba(70, 103, 164, 0.12);
+}
+
+.md-typeset .cite-output pre.cite-bib {
+  max-height: 22rem;
+  overflow: auto;
+  margin: 0;
+}
+
+@media screen and (max-width: 44.9375em) {
+  .cite-tree {
+    padding: 0.8rem 0.8rem;
+  }
+
+  .md-typeset .cite-tree .cite-choices ul {
+    padding-left: 0.4rem;
+  }
+
+  .md-typeset .cite-tree .cite-choices ul li {
+    padding-left: 0.8rem;
+  }
+
+  .md-typeset .cite-tree .cite-choices li::after {
+    width: 0.6rem;
+  }
+}
+
+/* List of the papers: references only, their BibTeX blocks feed the tree */
+.md-typeset .cite-entry--compact .highlight,
+.md-typeset .cite-entry--compact pre {
+  display: none;
+}

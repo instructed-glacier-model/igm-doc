@@ -1,0 +1,36 @@
+<svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+<polygon class="s-ice" points="8.0,12.0 192.0,17.0 192.0,62.0 8.0,62.0"/>
+<rect class="s-bed" x="8" y="62" width="184" height="14"/>
+<line class="s-hatch" x1="12" y1="76" x2="21" y2="64"/>
+<line class="s-hatch" x1="22" y1="76" x2="31" y2="64"/>
+<line class="s-hatch" x1="32" y1="76" x2="41" y2="64"/>
+<line class="s-hatch" x1="42" y1="76" x2="51" y2="64"/>
+<line class="s-hatch" x1="52" y1="76" x2="61" y2="64"/>
+<line class="s-hatch" x1="62" y1="76" x2="71" y2="64"/>
+<line class="s-hatch" x1="72" y1="76" x2="81" y2="64"/>
+<line class="s-hatch" x1="82" y1="76" x2="91" y2="64"/>
+<line class="s-hatch" x1="92" y1="76" x2="101" y2="64"/>
+<line class="s-hatch" x1="102" y1="76" x2="111" y2="64"/>
+<line class="s-hatch" x1="112" y1="76" x2="121" y2="64"/>
+<line class="s-hatch" x1="122" y1="76" x2="131" y2="64"/>
+<line class="s-hatch" x1="132" y1="76" x2="141" y2="64"/>
+<line class="s-hatch" x1="142" y1="76" x2="151" y2="64"/>
+<line class="s-hatch" x1="152" y1="76" x2="161" y2="64"/>
+<line class="s-hatch" x1="162" y1="76" x2="171" y2="64"/>
+<line class="s-hatch" x1="172" y1="76" x2="181" y2="64"/>
+<line class="s-hatch" x1="182" y1="76" x2="191" y2="64"/>
+<line class="s-muted" x1="38" y1="61" x2="38" y2="16" stroke-dasharray="3 2"/>
+<line class="s-line" x1="38.0" y1="58.0" x2="77.9" y2="58.0"/>
+<polygon class="s-head" points="82.4,58.0 77.9,55.3 77.9,60.7"/>
+<line class="s-line" x1="38.0" y1="48.0" x2="116.4" y2="48.0"/>
+<polygon class="s-head" points="120.9,48.0 116.4,45.3 116.4,50.7"/>
+<line class="s-line" x1="38.0" y1="38.0" x2="133.2" y2="38.0"/>
+<polygon class="s-head" points="137.7,38.0 133.2,35.3 133.2,40.7"/>
+<line class="s-line" x1="38.0" y1="28.0" x2="138.6" y2="28.0"/>
+<polygon class="s-head" points="143.1,28.0 138.6,25.3 138.6,30.7"/>
+<line class="s-line" x1="38.0" y1="20.0" x2="139.4" y2="20.0"/>
+<polygon class="s-head" points="143.9,20.0 139.4,17.3 139.4,22.7"/>
+<polyline class="s-thin" points="58.0,62.0 71.5,59.9 83.3,57.8 93.6,55.8 102.5,53.7 110.2,51.6 116.8,49.5 122.4,47.4 127.0,45.3 130.9,43.2 134.0,41.2 136.6,39.1 138.6,37.0 140.2,34.9 141.4,32.8 142.3,30.8 142.9,28.7 143.4,26.6 143.7,24.5 143.8,22.4 143.9,20.3 144.0,18.2 144.0,16.2"/>
+<line class="s-drag" x1="64.0" y1="69.5" x2="46.0" y2="69.5"/>
+<polygon class="s-drag-head" points="42.0,69.5 46.0,71.9 46.0,67.1"/>
+</svg>

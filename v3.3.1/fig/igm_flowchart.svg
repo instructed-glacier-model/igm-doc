@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fc" viewBox="0 0 1032 476" role="img" aria-label="Overview of the IGM modular architecture: input modules, then assimilation modules, feed the process modules, updated in turn at each step of the time loop, which feed the output modules. Process modules by category: atmosphere (climate, smb), cryosphere (thk, iceflow, arrhenius, enthalpy), lithosphere (subglacial_hydrology) and hydrosphere (ocean, bmb, calving_rate).">
+<g class="fc-side">
+<rect class="fc-box" x="1" y="32.5" width="192" height="163" rx="8"/>
+<circle class="fc-badge" cx="35" cy="66.5" r="18"/>
+<g class="fc-icon" transform="translate(24.5 56) scale(0.875)">
+  <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/>
+  <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>
+  <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/>
+</g>
+<text class="fc-head" x="63" y="73.5" font-size="19" font-weight="700">Inputs</text>
+<text class="fc-text" x="17" y="114.5" font-size="15.5">Read gridded glacier</text>
+<text class="fc-text" x="17" y="135.5" font-size="15.5">geometry and climate</text>
+<text class="fc-text" x="17" y="156.5" font-size="15.5">variables from</text>
+<text class="fc-text" x="17" y="177.5" font-size="15.5">georeferenced files, …</text>
+</g>
+<g class="fc-side">
+<rect class="fc-box" x="1" y="259.5" width="192" height="184" rx="8"/>
+<circle class="fc-badge" cx="35" cy="293.5" r="18"/>
+<g class="fc-icon" transform="translate(24.5 283) scale(0.875)">
+  <path d="M19 12a7 7 0 1 1-14 0a7 7 0 1 1 14 0Z"/>
+  <path class="fc-icon-dot" d="M14.5 12a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0Z"/>
+  <path d="M2 12h3"/>
+  <path d="M19 12h3"/>
+  <path d="M12 2v3"/>
+  <path d="M12 19v3"/>
+</g>
+<text class="fc-head" x="63" y="300.5" font-size="19" font-weight="700">Assimilations</text>
+<text class="fc-text" x="17" y="341.5" font-size="15.5">Optimize glacier</text>
+<text class="fc-text" x="17" y="362.5" font-size="15.5">variables to match</text>
+<text class="fc-text" x="17" y="383.5" font-size="15.5">observations, e.g. ice</text>
+<text class="fc-text" x="17" y="404.5" font-size="15.5">speed, surface</text>
+<text class="fc-text" x="17" y="425.5" font-size="15.5">elevation, thickness, …</text>
+</g>
+<g class="fc-side">
+<rect class="fc-box" x="839" y="156.5" width="192" height="163" rx="8"/>
+<circle class="fc-badge" cx="873" cy="190.5" r="18"/>
+<g class="fc-icon" transform="translate(862.5 180) scale(0.875)">
+  <path d="M5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-13A2.5 2.5 0 0 1 5.5 3Z"/>
+  <path d="m7 15 3.5-4 2.5 2.5L17 8"/>
+  <path d="M14 8h3v3"/>
+</g>
+<text class="fc-head" x="901" y="197.5" font-size="19" font-weight="700">Outputs</text>
+<text class="fc-text" x="855" y="238.5" font-size="15.5">Write, plot, and/or</text>
+<text class="fc-text" x="855" y="259.5" font-size="15.5">visualize gridded</text>
+<text class="fc-text" x="855" y="280.5" font-size="15.5">glacier variables: ice</text>
+<text class="fc-text" x="855" y="301.5" font-size="15.5">thickness, speed, …</text>
+</g>
+<g class="fc-processes">
+<rect class="fc-box" x="237" y="1" width="558" height="474" rx="8"/>
+<circle class="fc-badge" cx="271" cy="35" r="18"/>
+<g class="fc-icon" transform="translate(260.5 24.5) scale(0.875)">
+  <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+  <path d="M21 3v5h-5"/>
+  <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+  <path d="M8 16H3v5"/>
+</g>
+<text class="fc-head" x="299" y="32" font-size="19" font-weight="700">Processes</text>
+<text class="fc-text" x="299" y="53" font-size="15">Updated in turn at each step of the time loop</text>
+<g class="fc-atm">
+<rect class="fc-band" x="251" y="69" width="530" height="92" rx="7"/>
+<text class="fc-cat" x="263" y="90" font-size="13.5" font-weight="600">ATMOSPHERE</text>
+<rect class="fc-tile" x="261" y="99" width="251" height="52" rx="6"/>
+<text class="fc-title" x="273" y="120" font-size="15.5" font-weight="600">Climate forcing</text>
+<text class="fc-name" x="273" y="139" font-size="14.5" font-weight="500">climate</text>
+<rect class="fc-tile" x="520" y="99" width="251" height="52" rx="6"/>
+<text class="fc-title" x="532" y="120" font-size="15.5" font-weight="600">Surface mass balance</text>
+<text class="fc-name" x="532" y="139" font-size="14.5" font-weight="500">smb</text>
+</g>
+<g class="fc-cry">
+<rect class="fc-band" x="251" y="169" width="530" height="92" rx="7"/>
+<text class="fc-cat" x="263" y="190" font-size="13.5" font-weight="600">CRYOSPHERE</text>
+<rect class="fc-tile" x="261" y="199" width="121.5" height="52" rx="6"/>
+<text class="fc-title" x="273" y="220" font-size="15.5" font-weight="600">Ice thickness</text>
+<text class="fc-name" x="273" y="239" font-size="14.5" font-weight="500">thk</text>
+<rect class="fc-tile" x="390.5" y="199" width="121.5" height="52" rx="6"/>
+<text class="fc-title" x="402.5" y="220" font-size="15.5" font-weight="600">Ice dynamics</text>
+<text class="fc-name" x="402.5" y="239" font-size="14.5" font-weight="500">iceflow</text>
+<rect class="fc-tile" x="520" y="199" width="121.5" height="52" rx="6"/>
+<text class="fc-title" x="532" y="220" font-size="15.5" font-weight="600">Ice viscosity</text>
+<text class="fc-name" x="532" y="239" font-size="14.5" font-weight="500">arrhenius</text>
+<rect class="fc-tile" x="649.5" y="199" width="121.5" height="52" rx="6"/>
+<text class="fc-title" x="661.5" y="220" font-size="15.5" font-weight="600">Ice enthalpy</text>
+<text class="fc-name" x="661.5" y="239" font-size="14.5" font-weight="500">enthalpy</text>
+</g>
+<g class="fc-lit">
+<rect class="fc-band" x="251" y="269" width="530" height="92" rx="7"/>
+<text class="fc-cat" x="263" y="290" font-size="13.5" font-weight="600">LITHOSPHERE</text>
+<rect class="fc-tile" x="261" y="299" width="510" height="52" rx="6"/>
+<text class="fc-title" x="273" y="320" font-size="15.5" font-weight="600">Subglacial hydrology</text>
+<text class="fc-name" x="273" y="339" font-size="14.5" font-weight="500">subglacial_hydrology</text>
+</g>
+<g class="fc-hyd">
+<rect class="fc-band" x="251" y="369" width="530" height="92" rx="7"/>
+<text class="fc-cat" x="263" y="390" font-size="13.5" font-weight="600">HYDROSPHERE</text>
+<rect class="fc-tile" x="261" y="399" width="164.67" height="52" rx="6"/>
+<text class="fc-title" x="273" y="420" font-size="15.5" font-weight="600">Ocean forcing</text>
+<text class="fc-name" x="273" y="439" font-size="14.5" font-weight="500">ocean</text>
+<rect class="fc-tile" x="433.67" y="399" width="164.67" height="52" rx="6"/>
+<text class="fc-title" x="445.67" y="420" font-size="15.5" font-weight="600">Basal mass balance</text>
+<text class="fc-name" x="445.67" y="439" font-size="14.5" font-weight="500">bmb</text>
+<rect class="fc-tile" x="606.33" y="399" width="164.67" height="52" rx="6"/>
+<text class="fc-title" x="618.33" y="420" font-size="15.5" font-weight="600">Frontal ablation</text>
+<text class="fc-name" x="618.33" y="439" font-size="14.5" font-weight="500">calving_rate</text>
+</g>
+</g>
+<g class="fc-arrows">
+<path class="fc-arrow" d="M97 199.5V247.5"/>
+<path class="fc-arrow-head" d="M97 255.5l-4.5 -8h9Z"/>
+<path class="fc-arrow" d="M197 114H225"/>
+<path class="fc-arrow-head" d="M233 114l-8 -4.5v9Z"/>
+<path class="fc-arrow" d="M197 351.5H225"/>
+<path class="fc-arrow-head" d="M233 351.5l-8 -4.5v9Z"/>
+<path class="fc-arrow" d="M799 238H827"/>
+<path class="fc-arrow-head" d="M835 238l-8 -4.5v9Z"/>
+</g>
+</svg>

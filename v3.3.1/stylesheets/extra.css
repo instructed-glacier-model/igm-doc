@@ -1,0 +1,216 @@
+/*
+ * Extra Styling for IGM Documentation
+ *
+ * Theme definitions and general overrides for the Material theme.
+ * Defines color schemes for both glacier_light and glacier_dark themes.
+ *
+ * Additional styling modules:
+ * - content.css: Headings, tables, parameter sections and content tabs
+ * - refs.css: Citation and reference styling
+ */
+
+/* ============================================================================
+   LIGHT THEME (glacier_light)
+   ============================================================================ */
+
+[data-md-color-scheme="glacier_light"]{
+  color-scheme: light;
+
+  /* Primary colors */
+  --md-primary-fg-color:        #f1f4f8; /* header bg bottom */
+  --md-primary-fg-color--light: #7ba4d9;
+  --md-primary-fg-color--dark:  #3a5a96;
+  --md-primary-bg-color:        hsla(243, 68%, 0%, 1.0); /* header text */
+
+  /* Background colors */
+  --md-default-bg-color: #f1f4f8; /* Main BG color */
+
+  /* Footer colors */
+  --md-footer-fg-color:         #1b2a47; /* footer text main */
+  --md-footer-fg-color--light: rgba(27, 42, 71, 0.75); /* footer text sub-main */
+  --md-footer-fg-color--lighter: rgba(27, 42, 71, 0.55); /* footer text sub-sub-main */
+  --md-footer-bg-color:         #e6ebf3; /* footer bg main */
+  --md-footer-bg-color--dark:  #dce3ee; /* bottom part of footer bg */
+
+  /* Accent colors: hover, focus */
+  --md-accent-fg-color: #1b2a47;
+  --md-accent-fg-color--transparent: rgba(70, 103, 164, 0.1);
+  --md-accent-bg-color: #4667a4;
+
+  /* Links */
+  --md-typeset-a-color: #3a5a96;
+
+  /* Text colors */
+  --md-default-fg-color--light: #4667a4; /* Header Title color */
+  --md-default-fg-color--lighter: rgba(27, 42, 71, 0.35);
+  --md-default-fg-color--lightest: #002c66; /* Copy Code Button color */
+
+  /* Code colors */
+  --md-code-fg-color:                #1b2a47; /* text of code and inline code */
+  --md-code-bg-color:                hsla(214, 33%, 92%, 1);
+
+  /* Syntax colors (all at least 4.5:1 on the code background) */
+  --md-code-hl-keyword-color:        #2c5394; /* keywords, YAML keys */
+  --md-code-hl-string-color:         #a14a0b; /* strings, YAML values */
+  --md-code-hl-number-color:         #086b61;
+  --md-code-hl-function-color:       #7a3db8;
+  --md-code-hl-constant-color:       #5b44b0; /* builtins */
+  --md-code-hl-special-color:        #b3245a;
+  --md-code-hl-variable-color:       #2c5394;
+  --md-code-hl-name-color:           var(--md-code-fg-color);
+  --md-code-hl-operator-color:       #4f5d7a;
+  --md-code-hl-punctuation-color:    #4f5d7a;
+  --md-code-hl-comment-color:        #56647e;
+  --md-code-hl-generic-color:        #4f5d7a;
+  --md-code-hl-color:                #ffffff;
+
+  /* Admonition colors */
+  --md-admonition-fg-color:          var(--md-default-fg-color);
+  --md-admonition-bg-color:          var(--md-default-bg-color);
+}
+
+[data-md-color-scheme="glacier_light"] .md-header {
+    background-color: #f1f4f8; /* header bg top */
+}
+
+/* ============================================================================
+   DARK THEME (glacier_dark)
+   ============================================================================ */
+
+[data-md-color-scheme="glacier_dark"]  {
+  /* Indicate that the site is rendered with a dark color scheme */
+  color-scheme: dark;
+
+  /* Default color shades */
+  --md-default-fg-color:             #eceef3;
+  --md-default-fg-color--light:      #eceef3;
+  --md-default-fg-color--lighter:    #2f559d;
+  --md-default-fg-color--lightest:   #4667a4;
+
+  /* Primary colors */
+  --md-primary-bg-color:             #eceef3;
+  --md-primary-fg-color:             #16161c;
+
+  /* Background colors */
+  --md-default-bg-color:             #070a0e48;
+
+  /* Accent colors: hover, focus */
+  --md-accent-fg-color:              #b4cbef;
+  --md-accent-fg-color--transparent: rgba(123, 164, 217, 0.1);
+
+  /* Code color shades */
+  --md-code-fg-color:                hsla(var(--md-hue), 18%, 86%, 0.82);
+  --md-code-bg-color:                hsla(var(--md-hue), 15%, 14%, 1);
+
+  /* Syntax colors (all at least 5:1 on the code background) */
+  --md-code-hl-keyword-color:        #7ba4d9; /* keywords, YAML keys */
+  --md-code-hl-string-color:         #e3a066; /* strings, YAML values */
+  --md-code-hl-number-color:         #5ec5b6;
+  --md-code-hl-function-color:       #c79be8;
+  --md-code-hl-constant-color:       #a99cf0; /* builtins */
+  --md-code-hl-special-color:        #ef7fa4;
+  --md-code-hl-variable-color:       #7ba4d9;
+  --md-code-hl-name-color:           var(--md-code-fg-color);
+  --md-code-hl-operator-color:       #a8b0c4;
+  --md-code-hl-punctuation-color:    #a8b0c4;
+  --md-code-hl-comment-color:        #8c93a8;
+  --md-code-hl-generic-color:        #a8b0c4;
+
+  /* Typeset color shades */
+  --md-typeset-color:                var(--md-default-fg-color);
+
+  /* Typeset `a` color shades */
+  --md-typeset-a-color:              #7ba4d9;
+
+  /* Typeset `kbd` color shades */
+  --md-typeset-kbd-color:            hsla(var(--md-hue), 15%, 90%, 0.12);
+  --md-typeset-kbd-accent-color:     hsla(var(--md-hue), 15%, 90%, 0.2);
+  --md-typeset-kbd-border-color:     hsla(var(--md-hue), 15%, 14%, 1);
+
+  /* Typeset `table` color shades */
+  --md-typeset-table-color:          hsla(var(--md-hue), 15%, 95%, 0.12);
+  --md-typeset-table-color--light:   hsla(var(--md-hue), 15%, 95%, 0.035);
+
+  /* Admonition color shades */
+  --md-admonition-fg-color:          var(--md-default-fg-color);
+  --md-admonition-bg-color:          var(--md-default-bg-color);
+
+  /* Footer color shades */
+  --md-footer-bg-color:              hsla(var(--md-hue), 15%, 10%, 0.87);
+  --md-footer-bg-color--dark:        hsla(var(--md-hue), 15%, 8%, 1);
+
+  /* Shadow depths */
+  --md-shadow-z1:
+    0 #{px2rem(4px)} #{px2rem(10px)} hsla(0, 0%, 0%, 0.05),
+    0 0              #{px2rem(1px)}  hsla(0, 0%, 0%, 0.1);
+
+  --md-shadow-z2:
+    0 #{px2rem(4px)} #{px2rem(10px)} hsla(0, 0%, 0%, 0.25),
+    0 0              #{px2rem(1px)}  hsla(0, 0%, 0%, 0.25);
+
+  --md-shadow-z3:
+    0 #{px2rem(4px)} #{px2rem(10px)} hsla(0, 0%, 0%, 0.4),
+    0 0              #{px2rem(1px)}  hsla(0, 0%, 0%, 0.35);
+}
+
+[data-md-color-scheme="glacier_dark"] .md-header {
+    background-color: #16161c; /* header bg top */
+}
+
+/* ============================================================================
+   GENERAL OVERRIDES
+   ============================================================================ */
+
+/* Math display */
+.math {
+  text-align: left;
+  display: inline-block;
+}
+
+/* Heading styling */
+.heading1 {
+  font-weight:700;
+}
+
+/* ============================================================================
+   FIGURE STYLING
+   ============================================================================ */
+
+/* Figures: <figure class="doc-figure"> with an image and a caption, centred; --narrow at 80 % width;
+   --invert for black line drawings, inverted in the dark scheme */
+.md-typeset figure.doc-figure {
+  width: 100%;
+  margin: 2rem auto;
+}
+
+.md-typeset figure.doc-figure img {
+  width: 100%;
+  height: auto;
+}
+
+.md-typeset figure.doc-figure--narrow img {
+  width: 80%;
+}
+
+.md-typeset figure.doc-figure figcaption {
+  max-width: none;
+}
+
+/* inside a content tab, the image and the caption come wrapped in paragraphs */
+.md-typeset figure.doc-figure p {
+  margin: 0;
+}
+
+[data-md-color-scheme="glacier_dark"] .md-typeset figure.doc-figure--invert img {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* ============================================================================
+   THEME REFERENCE LINKS
+   ============================================================================ */
+
+/* Color scheme references:
+ * - https://www.realtimecolors.com/?colors=eceef3-070a0e-4667a4-243b65-2f559d&fonts=Inter-Inter
+ * - https://www.realtimecolors.com/?colors=0c0e13-f1f4f8-5b7cb9-9ab0db-6288d0&fonts=Inter-Inter
+ * - Material theme colors: https://github.com/squidfunk/mkdocs-material/blob/master/src/templates/assets/stylesheets/main/_colors.scss
+ */

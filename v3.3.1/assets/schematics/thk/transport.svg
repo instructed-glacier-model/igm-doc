@@ -1,0 +1,36 @@
+<svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+<rect class="s-bed" x="10.0" y="64.0" width="180.0" height="12.0"/>
+<line class="s-hatch" x1="14.0" y1="76.0" x2="23.0" y2="64.0"/>
+<line class="s-hatch" x1="24.0" y1="76.0" x2="33.0" y2="64.0"/>
+<line class="s-hatch" x1="34.0" y1="76.0" x2="43.0" y2="64.0"/>
+<line class="s-hatch" x1="44.0" y1="76.0" x2="53.0" y2="64.0"/>
+<line class="s-hatch" x1="54.0" y1="76.0" x2="63.0" y2="64.0"/>
+<line class="s-hatch" x1="64.0" y1="76.0" x2="73.0" y2="64.0"/>
+<line class="s-hatch" x1="74.0" y1="76.0" x2="83.0" y2="64.0"/>
+<line class="s-hatch" x1="84.0" y1="76.0" x2="93.0" y2="64.0"/>
+<line class="s-hatch" x1="94.0" y1="76.0" x2="103.0" y2="64.0"/>
+<line class="s-hatch" x1="104.0" y1="76.0" x2="113.0" y2="64.0"/>
+<line class="s-hatch" x1="114.0" y1="76.0" x2="123.0" y2="64.0"/>
+<line class="s-hatch" x1="124.0" y1="76.0" x2="133.0" y2="64.0"/>
+<line class="s-hatch" x1="134.0" y1="76.0" x2="143.0" y2="64.0"/>
+<line class="s-hatch" x1="144.0" y1="76.0" x2="153.0" y2="64.0"/>
+<line class="s-hatch" x1="154.0" y1="76.0" x2="163.0" y2="64.0"/>
+<line class="s-hatch" x1="164.0" y1="76.0" x2="173.0" y2="64.0"/>
+<line class="s-hatch" x1="174.0" y1="76.0" x2="183.0" y2="64.0"/>
+<rect class="s-ice" x="22.0" y="20.0" width="26.0" height="44.0"/>
+<rect class="s-ice" x="48.0" y="23.0" width="26.0" height="41.0"/>
+<rect class="s-ice" x="74.0" y="29.0" width="26.0" height="35.0"/>
+<rect class="s-ice" x="100.0" y="37.0" width="26.0" height="27.0"/>
+<rect class="s-ice" x="126.0" y="47.0" width="26.0" height="17.0"/>
+<rect class="s-ice" x="152.0" y="57.0" width="26.0" height="7.0"/>
+<line class="s-line" x1="25.0" y1="18.0" x2="45.0" y2="22.0"/>
+<line class="s-line" x1="51.0" y1="20.0" x2="71.0" y2="26.0"/>
+<line class="s-line" x1="77.0" y1="25.0" x2="97.0" y2="33.0"/>
+<line class="s-line" x1="103.0" y1="32.0" x2="123.0" y2="42.0"/>
+<line class="s-line" x1="129.0" y1="42.0" x2="149.0" y2="52.0"/>
+<line class="s-line" x1="155.0" y1="53.0" x2="175.0" y2="61.0"/>
+<line class="s-line" x1="65.0" y1="56.0" x2="79.5" y2="56.0"/>
+<polygon class="s-head" points="83.0,56.0 79.5,53.9 79.5,58.1"/>
+<line class="s-line" x1="117.0" y1="56.0" x2="131.5" y2="56.0"/>
+<polygon class="s-head" points="135.0,56.0 131.5,53.9 131.5,58.1"/>
+</svg>

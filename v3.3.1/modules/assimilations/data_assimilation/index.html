@@ -1,0 +1,6562 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An accessible, modular, differentiable, and GPU-accelerated high-order ice flow model.">
+      
+      
+      
+        <link rel="canonical" href="https://igm-model.org/v3.3.1/modules/assimilations/data_assimilation/">
+      
+      
+        <link rel="prev" href="../../processes/particles/">
+      
+      
+        <link rel="next" href="../pretraining/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>data_assimilation - Instructed Glacier Model (IGM)</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Fira+Sans:300,300i,400,400i,700,700i%7CFira+Code:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Fira Sans";--md-code-font:"Fira Code"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/content.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/flowchart.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/style.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/refs.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/gallery.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/cite-builder.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="glacier_light" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#module-data_assimilation" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Instructed Glacier Model (IGM)" class="md-header__button md-logo" aria-label="Instructed Glacier Model (IGM)" data-md-component="logo">
+      
+  <img src="../../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Instructed Glacier Model (IGM)
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              data_assimilation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="glacier_light" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="glacier_dark" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/instructed-glacier-model/igm" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    instructed-glacier-model/igm
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../installation/quick_start/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Installation
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../getting_started/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Start
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../configuration/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Configuration
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../introduction/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Modules
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../gallery/publications/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Gallery
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../about/credits_and_references/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Instructed Glacier Model (IGM)" class="md-nav__button md-logo" aria-label="Instructed Glacier Model (IGM)" data-md-component="logo">
+      
+  <img src="../../../assets/logo.svg" alt="logo">
+
+    </a>
+    Instructed Glacier Model (IGM)
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/instructed-glacier-model/igm" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    instructed-glacier-model/igm
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Installation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../installation/quick_start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../installation/other/nvidia_drivers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NVIDIA drivers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../installation/other/virtual_environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Virtual environments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../installation/other/wsl_windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WSL (Windows)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../tutorials/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tutorials/aletsch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Aletsch: forward modeling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tutorials/own_glacier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Any glacier with OGGM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tutorials/aletsch_da/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Aletsch: parameter calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tutorials/aletsch_inversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Aletsch: ice-thickness inversion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tutorials/enthalpy_dronbreen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Drønbreen: polythermal glacier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../tutorials/igm_viz/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visualizing output with igm_viz
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../edu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teaching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../best_practices/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Best practices
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Best practices
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../best_practices/checklist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checklist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../best_practices/numerical_tips/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Numerical tips
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../best_practices/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Configuration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hydra
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hydra
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../hydra/introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../hydra/basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../hydra/working_directory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working directory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../hydra/custom_configurations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom configurations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../hydra/distributed_computing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parameter sweeps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../hydra/help/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Help
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optuna
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Optuna
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../hydra/optuna_cluster/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading IGM
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Upgrading IGM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../about/transition-IGM-3.3.0-to-3.3.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IGM v3.3.0 → v3.3.1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../about/transition-IGM-3.1-to-3.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IGM v3.1 → v3.2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../about/transition-IGM-2-to-3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IGM v2 → v3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../developer/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developer/aliases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State variable aliases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developer/module_system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../developer/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diagnostics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Input modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inputs/local/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    local
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inputs/oggm_shop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    oggm_shop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Process modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3_1" id="__nav_5_3_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Time
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Time
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    time
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3_2" id="__nav_5_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atmosphere
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Atmosphere
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/climate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    climate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/smb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    smb
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3_3" id="__nav_5_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cryosphere
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Cryosphere
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/arrhenius/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    arrhenius
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../processes/iceflow/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    iceflow
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_3_3_2" id="__nav_5_3_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_3_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    iceflow
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/iceflow/guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../emulators/pretrained_emulator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pretrained emulators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/iceflow/numerics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model and numerics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/iceflow/parameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/thk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    thk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/enthalpy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    enthalpy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3_4" id="__nav_5_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lithosphere
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Lithosphere
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/subglacial_hydrology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    subglacial_hydrology
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3_5" id="__nav_5_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hydrosphere
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hydrosphere
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/bmb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bmb
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/ocean/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ocean
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/calving_rate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    calving_rate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3_6" id="__nav_5_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Misc
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Misc
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/particles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    particles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Assimilation modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Assimilation modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    data_assimilation
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    data_assimilation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Usage
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choosing-an-inversion-module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choosing an inversion module
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#observations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Observations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#controls-and-cost-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Controls and cost terms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tuning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tuning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#monitoring-and-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitoring and output
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#relaxation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relaxation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../pretraining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pretraining
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../field_inversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    field_inversion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../time_relaxation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    time_relaxation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_5" id="__nav_5_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Output modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Output modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../outputs/local/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    local
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../outputs/write_vtp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    write_vtp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../outputs/write_ts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    write_ts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../outputs/plot2d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    plot2d
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../outputs/live_dashboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    live_dashboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_6" id="__nav_5_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Community modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_6_1" id="__nav_5_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cryosphere
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Cryosphere
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/avalanche/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    avalanche
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_6_2" id="__nav_5_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lithosphere
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Lithosphere
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/gflex/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    gflex
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/glerosion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    glerosion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/rockflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    rockflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_6_3" id="__nav_5_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hydrosphere
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hydrosphere
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/flow_accumulation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    flow_accumulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_6_4" id="__nav_5_6_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Misc
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_6_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Misc
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/read_output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    read_output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../processes/texture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    texture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_7" id="__nav_5_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deprecated modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deprecated modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_7_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_7_1" id="__nav_5_7_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_7_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_7_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Input
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inputs/load_ncdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    load_ncdf
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inputs/load_tif/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    load_tif
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_7_2" id="__nav_5_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Output
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Output
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../outputs/write_ncdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    write_ncdf
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../outputs/write_tif/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    write_tif
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user_modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_10" id="__nav_5_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State variables
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    State variables
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../state_variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/igm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IGM names
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/pism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PISM aliases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../variables/descriptive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Descriptive aliases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gallery
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Gallery
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../gallery/publications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../viewer/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Map viewer
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Map viewer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../viewer/publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing a study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../about/credits_and_references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../about/cite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citing IGM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../about/help/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../introduction/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Modules
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="./" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Assimilation modules
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="module-data_assimilation">Module <code>data_assimilation</code></h1>
+<div class="admonition info">
+<p class="admonition-title">Brief summary</p>
+<p>The <code>data_assimilation</code> module inverts the ice thickness <code>thk</code> (m) and, optionally, the basal friction <code>tau_ref</code> (MPa), the Arrhenius factor <code>arrhenius</code> and the surface elevation <code>usurf</code> (m), so that the ice flow of <a href="../../processes/iceflow/"><code>iceflow</code></a> matches the observations: surface velocities <code>uvelsurfobs</code>, <code>vvelsurfobs</code> (m yr<sup>−1</sup>), thickness profiles <code>thkobs</code>, surface elevation <code>usurfobs</code> and glacier mask <code>icemaskobs</code>. It goes in the <code>assimilations</code> group and runs once, at initialization, before the processes, which start from the inverted fields; <code>iceflow</code> must be in the process list (<code>[iceflow]</code> for the inversion alone). The inverted fields stay on the state, with the bed <code>topg = usurf - thk</code>, and those of <code>output.vars_to_save</code> are written to <code>geology-optimized.nc</code>.</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This module will be removed in a future release in favor of <a href="../field_inversion/"><code>field_inversion</code></a>, still under testing; both are provided until then.</p>
+</div>
+<p>A dedicated paper describes the method and the terms of the cost function (Jouvet, 2023)<sup id="fnref:Jouvet2023c"><a class="footnote-ref" href="#fn:Jouvet2023c">1</a></sup>.</p>
+<div class="admonition abstract">
+<p class="admonition-title">State variables</p>
+<p><strong>Reads:</strong> <code>usurf</code>, <code>thk</code>, <code>topg</code>, <code>ubar</code>, <code>vbar</code></p>
+<p><strong>Writes:</strong> <code>tau_ref</code></p>
+</div>
+<h2 id="usage">Usage</h2>
+<p>Invert the thickness and the basal friction from surface velocities and thickness profiles, with the <a href="../../../emulators/pretrained_emulator/">pretrained emulator</a> as ice flow, not retrained during the inversion (<code>optimization.retrain_iceflow_model: false</code>, the default): retraining it on the evolving geometry tends to destabilize the optimization. The input file holds the fields of <a href="#observations">Observations</a>.</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># @package _global_</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nt">defaults</span><span class="p">:</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">override /inputs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">local</span><span class="p p-Indicator">]</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">override /processes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">iceflow</span><span class="p p-Indicator">]</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">override /assimilations</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">data_assimilation</span><span class="p p-Indicator">]</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="nt">inputs</span><span class="p">:</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span><span class="nt">local</span><span class="p">:</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="nt">filename</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">input.nc</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="nt">processes</span><span class="p">:</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">  </span><span class="nt">iceflow</span><span class="p">:</span><span class="w">                     </span><span class="c1"># the pretrained emulator, not retrained</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="nt">numerics</span><span class="p">:</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">      </span><span class="nt">Nz</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">      </span><span class="nt">basis_horizontal</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">q1</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">      </span><span class="nt">basis_vertical</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">molho</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">    </span><span class="nt">network</span><span class="p">:</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">      </span><span class="nt">pretrained</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">      </span><span class="nt">pretrained_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dahunet_mini.keras</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">    </span><span class="nt">nbit_init</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">    </span><span class="nt">nbit</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">    </span><span class="nt">retrain_freq</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="nt">assimilations</span><span class="p">:</span>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">  </span><span class="nt">data_assimilation</span><span class="p">:</span>
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">    </span><span class="nt">control_list</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">thk</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">tau_ref</span><span class="p p-Indicator">]</span>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">    </span><span class="nt">cost_list</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">velsurf</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">thk</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">icemask</span><span class="p p-Indicator">]</span>
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">    </span><span class="nt">regularization</span><span class="p">:</span>
+</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">      </span><span class="nt">tau_ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0e+8</span><span class="w">          </span><span class="c1"># smoothness of tau_ref (Aletsch example)</span>
+</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">    </span><span class="nt">scaling</span><span class="p">:</span>
+</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">      </span><span class="nt">tau_ref</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.01</span><span class="w">            </span><span class="c1"># step of tau_ref relative to thk</span>
+</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="w">    </span><span class="nt">output</span><span class="p">:</span>
+</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="w">      </span><span class="nt">plot2d_live</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="w">      </span><span class="nt">vars_to_save</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">usurf</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">thk</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">topg</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">tau_ref</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">velsurf_mag</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">velsurfobs_mag</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">icemask</span><span class="p p-Indicator">]</span>
+</span></code></pre></div>
+<p>The progress line <code>Data assim.</code> shows the iteration, the ice volume (<code>Vol</code>, km<sup>3</sup>) and each cost term, which should decrease. The <a href="../../../tutorials/aletsch_inversion/">Aletsch inversion tutorial</a> is a complete example, including the choice of the regularization by an L-curve.</p>
+<h2 id="choosing-an-inversion-module">Choosing an inversion module</h2>
+<p>IGM has three modules that assimilate spatial fields:</p>
+<ul>
+<li><a href="./"><code>data_assimilation</code></a> minimizes, before the run, a cost function of predefined terms (surface velocities, thickness profiles, surface elevation, flux divergence, glacier mask) over the thickness, friction, Arrhenius factor or surface elevation.</li>
+<li><a href="../field_inversion/"><code>field_inversion</code></a> minimizes a cost function that you assemble from misfit and regularization terms, over any input field of the network, with a bounded L-BFGS optimizer, and can fine-tune the network on the inverted geometry. It is set to replace <code>data_assimilation</code>.</li>
+<li><a href="../time_relaxation/"><code>time_relaxation</code></a> has no cost function: it runs the ice flow forward in time and nudges fields (thickness, surface, friction, surface mass balance, ...) toward the observations at every step.</li>
+</ul>
+<p>Use <code>data_assimilation</code> or <code>field_inversion</code> for a thickness or friction map that fits the surface velocities, and <code>time_relaxation</code> for a geometry consistent with the ice dynamics and the mass balance (e.g. a flux divergence equal to the apparent mass balance).</p>
+<p>The first two differentiate the velocities through the network, so they need <code>processes.iceflow.mapping: network</code> (the default): <code>field_inversion</code> stops otherwise, and with the classical solver the velocity misfit of <code>data_assimilation</code> would not depend on the controls. <code>time_relaxation</code> works with any <code>iceflow</code> setup, the classical solver (<code>mapping: identity</code>) included.</p>
+<h2 id="observations">Observations</h2>
+<p>The module reads the surface and the observations from the inputs, the latter as fields whose names end with <code>obs</code>; use <code>NaN</code> where velocities or thicknesses are not observed:</p>
+<ul>
+<li><code>usurf</code>: the surface elevation (m), required (or <code>topg</code> and <code>thk</code>, from which it is computed);</li>
+<li><code>icemask</code>: the glacier mask of the thickness regularization, required with a <code>thk</code> control (it may equal <code>icemaskobs</code>);</li>
+<li><code>uvelsurfobs</code>, <code>vvelsurfobs</code>: the surface velocity (m yr<sup>−1</sup>), for the <code>velsurf</code> cost;</li>
+<li><code>thkobs</code>: thickness profiles (m), for the <code>thk</code> cost; required, even without any profile (all <code>NaN</code>);</li>
+<li><code>usurfobs</code>: the surface elevation (m), for the <code>usurf</code> cost;</li>
+<li><code>icemaskobs</code>: the glacier mask (1 on the glacier), required;</li>
+<li><code>thkinit</code> (optional): a first guess of the ice thickness (m).</li>
+</ul>
+<p>The inversion starts from <code>thkinit</code> if the inputs hold it, otherwise from zero thickness (also with <code>optimization.init_zero_thk: true</code>); the input <code>thk</code> is not used. The <a href="../../inputs/oggm_shop/"><code>oggm_shop</code></a> input module provides all these fields for a glacier of the Randolph Glacier Inventory.</p>
+<h2 id="controls-and-cost-terms">Controls and cost terms</h2>
+<p><code>control_list</code> selects the fields to optimize, among <code>thk</code>, <code>tau_ref</code>, <code>arrhenius</code> and <code>usurf</code>, and <code>cost_list</code> the terms of the cost function:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>What it fits</th>
+<th>Main parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>velsurf</code></td>
+<td><code>uvelsurfobs</code>, <code>vvelsurfobs</code></td>
+<td><code>fitting.velsurfobs_std</code>, <code>fitting.velsurf_fit</code></td>
+</tr>
+<tr>
+<td><code>thk</code></td>
+<td><code>thkobs</code> (dropped if <code>thkobs</code> holds no data)</td>
+<td><code>fitting.thkobs_std</code></td>
+</tr>
+<tr>
+<td><code>usurf</code></td>
+<td><code>usurfobs</code>; <code>usurf</code> must be in both <code>control_list</code> and <code>cost_list</code>, or in neither</td>
+<td><code>fitting.usurfobs_std</code></td>
+</tr>
+<tr>
+<td><code>icemask</code></td>
+<td>zero ice thickness outside <code>icemaskobs</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>divfluxfcz</code></td>
+<td>a flux divergence that is a linear function of the surface elevation</td>
+<td><code>fitting.divfluxobs_std</code></td>
+</tr>
+<tr>
+<td><code>divfluxobs</code></td>
+<td><code>divfluxobs</code>, or SMB − <code>dhdt</code> if absent</td>
+<td><code>fitting.divfluxobs_std</code>, <code>regularization.divflux</code></td>
+</tr>
+<tr>
+<td><code>divfluxpen</code></td>
+<td>no target: penalizes the roughness of the flux divergence</td>
+<td><code>regularization.divflux</code></td>
+</tr>
+<tr>
+<td><code>thkprior</code></td>
+<td><code>thkinit</code>, within its error <code>thkinit_err</code></td>
+<td><code>fitting.thkprior_scale</code>, <code>fitting.thkprior_std_floor</code></td>
+</tr>
+<tr>
+<td><code>volume_init</code></td>
+<td>the ice volume of <code>thkinit</code></td>
+<td><code>fitting.volobsprop_std</code></td>
+</tr>
+</tbody>
+</table>
+<p>Only one of the three <code>divflux*</code> components is used, in the order of the table.</p>
+<p>Start simple: without thickness profiles, invert <code>thk</code> alone with <code>cost_list: [velsurf, icemask]</code>, as in the tutorial. Add one control at a time, and only with observations that constrain it, e.g. <code>tau_ref</code> with thickness profiles (the <code>thk</code> cost): the controls can compensate each other (a thin, slippery glacier flows like a thick, sticky one), so a good fit to all the data does not guarantee that each field is right.</p>
+<h2 id="tuning">Tuning</h2>
+<p>The expected errors of the data, <code>fitting.velsurfobs_std</code> (m yr<sup>−1</sup>), <code>fitting.thkobs_std</code> and <code>fitting.usurfobs_std</code> (m) and <code>fitting.divfluxobs_std</code> (m yr<sup>−1</sup>), weight the misfit terms: a smaller value fits the data more closely. The regularization weights <code>regularization.thk</code>, <code>regularization.tau_ref</code> and <code>regularization.arrhenius</code> smooth the controls: larger values give smoother fields. <code>regularization.thk</code> smooths the bed (<code>regularization.to_regularize: topg</code>, the default) or the thickness (<code>to_regularize: thk</code>). The weights depend on the glacier, the data and the grid: choose them with an L-curve, as in <a href="../../../tutorials/aletsch_inversion/#step-2-l-curve-analysis">Step 2 of the tutorial</a>. The factors <code>scaling.*</code> set the step of each control relative to the others.</p>
+<p>The default optimizer, <code>optimization.method: ADAM</code>, runs <code>optimization.nbitmax</code> iterations with the step <code>step_size</code>, decreased by the factor <code>step_size_decay</code> every 100 iterations. With <code>method: L-BFGS</code> (which needs <code>tensorflow-probability</code>), each of the <code>nbitmax</code> iterations runs at most <code>optimization.lbfgs_nbitmax</code> L-BFGS iterations. With <code>optimization.patience</code> &gt; 0, the optimization stops early, after at least <code>nbitmin</code> iterations, when the velocity misfit averaged over the last <code>patience</code> iterations exceeds 1.1 times its best earlier average.</p>
+<details class="note">
+<summary>Thickness regularization, version 2</summary>
+<p>With <code>regularization.thk_version: 2</code> (default 1), the thickness regularization adds second-derivative terms to the first-derivative ones: this "thin plate" approach may improve on the "membrane" approach of version 1. Of its two weights, <code>regularization.thk_2nd_der</code> and <code>regularization.thk_1st_der</code>, the first seems to be the main control. In initial tests, it gave visually better beds with the default parameters and removed the chessboard pattern of version 1 with anisotropic smoothing; it still needs further testing.</p>
+</details>
+<details class="note">
+<summary>Parameter inference (S. Cook)</summary>
+<p>The empirical inference of the friction and of the convexity weight (<code>cook.*</code>) is currently unavailable: it is calibrated for the <code>slidingco</code> friction field of the removed <code>emulated</code> method and does not support <code>tau_ref</code>, so <code>cook.infer_params: true</code> raises an error.</p>
+</details>
+<h2 id="monitoring-and-output">Monitoring and output</h2>
+<ul>
+<li>The cost terms are printed at every iteration and saved in <code>costs.dat</code>; at the end, <code>convergence.png</code> plots them, and <code>rms_std_vol.dat</code> lists, for each iteration, the mean and standard deviation of the misfits (thickness, velocity, flux divergence, surface) and the ice volume.</li>
+<li>Every <code>output.freq</code> iterations, <code>output.plot2d</code> draws the optimized fields, shown live with <code>output.plot2d_live</code> (both on by default) or saved as <code>resu-opti-&lt;iteration&gt;.png</code>, and <code>output.save_iterat_in_ncdf</code> (on by default) appends the fields of <code>output.vars_to_save</code> to <code>optimize.nc</code>; when <code>pyvista</code> is installed, the bed and surface are also written as VTP files in <code>vtp/</code>, for ParaView.</li>
+<li>At the end, the fields of <code>output.vars_to_save</code> are written to <code>output.save_result_in_ncdf</code> (<code>geology-optimized.nc</code> by default); with a <code>divflux*</code> cost, add <code>divflux</code> to them to check the flux divergence.</li>
+</ul>
+<h2 id="relaxation">Relaxation</h2>
+<p>The noisy flux divergence of raw data or of an inversion is a non-physical artifact, which causes shocks at the start of a forward run. With <code>optimization.nb_relaxation_steps</code> &gt; 0 (default 0), the geometry is relaxed after the last iteration: over that many steps, the thickness evolves, with the bed fixed, under a surface mass balance equal to a linear fit of the flux divergence against the surface elevation (corrected to conserve mass). The thickness and the surface change slightly, but the flux divergence becomes much smoother. This is an alternative to the <code>divfluxfcz</code> cost, a strong constraint that often degrades the fit to the other data: e.g. remove <code>divfluxfcz</code> and set <code>nb_relaxation_steps: 1000</code>. With <code>optimization.relaxation_freq</code> &gt; 0, the relaxation also runs every <code>relaxation_freq</code> iterations. It reads <code>processes.thk.slope_type</code>, so <code>thk</code> must be in the process list.</p>
+<h2 id="parameters">Parameters</h2>
+<p>The parameters are set under <code>assimilations.data_assimilation</code>; their default values are in <a href="https://github.com/instructed-glacier-model/igm/blob/main/igm/conf/assimilations/data_assimilation.yaml">data_assimilation.yaml</a>.</p>
+<div class="param-table">
+<table>
+
+  <thead>
+    <tr><th>Name</th><th>Description</th><th>Default</th><th>Units</th></tr>
+  </thead>
+
+  <tbody>
+
+    <tr>
+      <td><code class="param-name">store_<wbr>freq</code></td>
+      <td class="param-desc">Frequency (in iterations) at which the combined DA mapping stores in-memory snapshots of the optimization variable fields (0 = disabled).</td>
+      <td><code class="param-value" title="integer">100</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+    <tr>
+      <td><code class="param-name">control_<wbr>list</code></td>
+      <td class="param-desc">List of optimized variables for the optimization.</td>
+      <td><code class="param-value" title="list">[thk]</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+    <tr>
+      <td><code class="param-name">cost_<wbr>list</code></td>
+      <td class="param-desc">List of cost components for the optimization.</td>
+      <td><code class="param-value" title="list">[velsurf, thk, icemask]</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+    <tr>
+      <td><code class="param-name">variables</code></td>
+      <td class="param-desc">List of variable specifications (name, transform, and optional bounds) defining which fields are jointly optimized by the combined data assimilation mapping.</td>
+      <td><code class="param-value" title="list">[{name: thk, transform: identity}, {name: slidingco, transform: identity}, {name: arrhenius, transform: identity}]</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+    <tr>
+      <td><code class="param-name">optimizer</code></td>
+      <td class="param-desc">Reserved field for optimizer selection at the top level; currently not read by the code; the active method is set by <code>optimization.method</code>.</td>
+      <td><code class="param-value" title="string">ADAM</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+  </tbody>
+</table>
+</div>
+
+<details class="param-section" id="optimization">
+  <summary>
+    <code class="param-name">optimization</code>
+  </summary>
+  <table>
+
+  <thead>
+    <tr><th>Name</th><th>Description</th><th>Default</th><th>Units</th></tr>
+  </thead>
+
+    <tbody>
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>nbitmin</code></td>
+      <td class="param-desc">Min iterations for the optimization.</td>
+      <td><code class="param-value" title="integer">50</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>nbitmax</code></td>
+      <td class="param-desc">Max iterations for the optimization.</td>
+      <td><code class="param-value" title="integer">500</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>lbfgs_<wbr>nbitmax</code></td>
+      <td class="param-desc">Max L-BFGS iterations within one optimization iteration (method: L-BFGS only).</td>
+      <td><code class="param-value" title="integer">100</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>step_<wbr>size</code></td>
+      <td class="param-desc">Step size for the optimization.</td>
+      <td><code class="param-value" title="float">1.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>step_<wbr>size_<wbr>decay</code></td>
+      <td class="param-desc">Decay step size parameter for the optimization.</td>
+      <td><code class="param-value" title="float">0.9</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>init_<wbr>zero_<wbr>thk</code></td>
+      <td class="param-desc">Initialize the optimization with zero ice thickness.</td>
+      <td><code class="param-value" title="boolean">false</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>sole_<wbr>mask</code></td>
+      <td class="param-desc">Take the smoothness penalties of the controls between cells inside the glacier mask <code>icemaskobs</code> only.</td>
+      <td><code class="param-value" title="boolean">false</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>retrain_<wbr>iceflow_<wbr>model</code></td>
+      <td class="param-desc">Retrain the iceflow model simultaneously?</td>
+      <td><code class="param-value" title="boolean">false</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>fix_<wbr>opti_<wbr>normalization_<wbr>issue</code></td>
+      <td class="param-desc">Formerly, the code was mixing reduce_mean and l2_loss leading to dependence to the resolution of the grid</td>
+      <td><code class="param-value" title="boolean">true</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>method</code></td>
+      <td class="param-desc">Optimization method to use, either ADAM or L-BFGS.</td>
+      <td><code class="param-value" title="string">ADAM</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>obstacle_<wbr>constraint</code></td>
+      <td class="param-desc">How the thickness is kept non-negative: <code>reproject</code> (set to zero after each update, default), <code>penalty</code> (a cost term), or both.</td>
+      <td><code class="param-value" title="list">[reproject]</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>optimizer_<wbr>clipnorm</code></td>
+      <td class="param-desc">If set, the gradient of each weight is individually clipped so that its norm is no higher than this value</td>
+      <td><code class="param-value" title="float">1.0e+07</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>optimizer_<wbr>epsilon</code></td>
+      <td class="param-desc">A small constant for numerical stability for the Adam optimizer.</td>
+      <td><code class="param-value" title="float">1.0e-07</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>pertubate</code></td>
+      <td class="param-desc">Perturbate the emulator for training to get better gradients estimates along controls to be optimized</td>
+      <td><code class="param-value" title="boolean">false</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>nb_<wbr>relaxation_<wbr>steps</code></td>
+      <td class="param-desc">Number of forward ice dynamics relaxation steps applied after the final optimization iteration to refine the ice geometry solution. Requires the thk process.</td>
+      <td><code class="param-value" title="integer">0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>relaxation_<wbr>freq</code></td>
+      <td class="param-desc">If &gt; 0, also apply the <code>nb_relaxation_steps</code> relaxation every <code>relaxation_freq</code> iterations, so that the optimizer can compensate the misfit; 0 applies it after the last iteration only. Needs the <code>thk</code> process.</td>
+      <td><code class="param-value" title="integer">0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>patience</code></td>
+      <td class="param-desc">Window size (in iterations) for rolling-average early stopping: halts if the recent velsurf cost average exceeds 1.1x the historical best over this window (0 = disabled).</td>
+      <td><code class="param-value" title="integer">0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>patch_<wbr>size</code></td>
+      <td class="param-desc">Grids larger than <code>patch_size</code> in either dimension are inverted window by window, on windows of <code>patch_size</code> + 2 <code>patch_halo</code> cells, which bounds the GPU memory; 0 always uses the full grid.</td>
+      <td><code class="param-value" title="integer">1024</code></td>
+      <td class="param-units">grid cells</td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">optimization.<wbr>patch_<wbr>halo</code></td>
+      <td class="param-desc">Halo width of the patch-wise inversion windows; must exceed the iceflow emulator receptive-field radius so that halo-stripped window gradients equal the full-grid gradient.</td>
+      <td><code class="param-value" title="integer">64</code></td>
+      <td class="param-units">grid cells</td>
+    </tr>
+
+
+
+
+    </tbody>
+  </table>
+</details>
+
+<details class="param-section" id="regularization">
+  <summary>
+    <code class="param-name">regularization</code>
+  </summary>
+  <table>
+
+  <thead>
+    <tr><th>Name</th><th>Description</th><th>Default</th><th>Units</th></tr>
+  </thead>
+
+    <tbody>
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>thk</code></td>
+      <td class="param-desc">Regularization weight for the ice thickness in the optimization.</td>
+      <td><code class="param-value" title="float">10.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>thk_<wbr>version</code></td>
+      <td class="param-desc">Ice thickness regularization scheme: 1 = gradient-only (v1), 2 = combined gradient + second-derivative (v2).</td>
+      <td><code class="param-value" title="integer">1</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>thk_<wbr>2nd_<wbr>der</code></td>
+      <td class="param-desc">Weight for the second-derivative (smoothness) term in the ice thickness regularization.</td>
+      <td><code class="param-value" title="float">1.0e+06</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>thk_<wbr>1st_<wbr>der</code></td>
+      <td class="param-desc">Weight for the first-derivative (gradient) term in the ice thickness regularization.</td>
+      <td><code class="param-value" title="float">100.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>thk_<wbr>1st_<wbr>der_<wbr>disc_<wbr>version</code></td>
+      <td class="param-desc">Discretization scheme for the first-derivative regularization term (e.g. <code>new</code> or <code>old</code>).</td>
+      <td><code class="param-value" title="string">new</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>abl_<wbr>acc_<wbr>balance</code></td>
+      <td class="param-desc">Asymmetry factor for second-derivative regularization: accumulation zone is weighted by this value and ablation zone by its inverse; 1 = uniform weighting.</td>
+      <td><code class="param-value" title="float">1.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>slidingco</code></td>
+      <td class="param-desc">Regularization weight for the slidingco field in the optimization.</td>
+      <td><code class="param-value" title="float">1.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>tau_<wbr>ref</code></td>
+      <td class="param-desc">Regularization weight for the <code>tau_ref</code> (basal friction) field in the optimization.</td>
+      <td><code class="param-value" title="float">1.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>arrhenius</code></td>
+      <td class="param-desc">Regularization weight for the arrhenius field in the optimization.</td>
+      <td><code class="param-value" title="float">10.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>divflux</code></td>
+      <td class="param-desc">Regularization weight for the divergence field in the optimization.</td>
+      <td><code class="param-value" title="float">1.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>usurf</code></td>
+      <td class="param-desc">Smoothness regularization weight on the deviation (usurf - usurfobs) when usurf is a control (0 disables).</td>
+      <td><code class="param-value" title="float">0.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>smooth_<wbr>anisotropy_<wbr>factor</code></td>
+      <td class="param-desc">Smooth anisotropy factor for the ice thickness regularization in the optimization</td>
+      <td><code class="param-value" title="float">1.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>smooth_<wbr>anisotropy_<wbr>factor_<wbr>sl</code></td>
+      <td class="param-desc">Smooth anisotropy factor for the friction (<code>tau_ref</code>) regularization in the optimization</td>
+      <td><code class="param-value" title="float">1.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>smooth_<wbr>anisotropy_<wbr>var</code></td>
+      <td class="param-desc">Variable used to define the anisotropy direction for smoothing regularization (e.g. <code>vel</code>).</td>
+      <td><code class="param-value" title="string">vel</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>divflux_<wbr>sole_<wbr>mask</code></td>
+      <td class="param-desc">Take the flux-divergence roughness penalty between ice cells only.</td>
+      <td><code class="param-value" title="boolean">false</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>fastfric</code></td>
+      <td class="param-desc">Weight of a penalty pulling the friction control toward 0 on fast ice, where the surface velocity carries little information on friction (0 disables).</td>
+      <td><code class="param-value" title="float">0.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>fastfric_<wbr>uthr</code></td>
+      <td class="param-desc">Observed surface speed at which the fastfric penalty starts to ramp in; slower ice is untouched.</td>
+      <td><code class="param-value" title="float">300.0</code></td>
+      <td class="param-units">m yr<sup>−1</sup></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>fastfric_<wbr>uscale</code></td>
+      <td class="param-desc">Width of the fastfric ramp in observed surface speed.</td>
+      <td><code class="param-value" title="float">300.0</code></td>
+      <td class="param-units">m yr<sup>−1</sup></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>convexity_<wbr>weight</code></td>
+      <td class="param-desc">Convexity weight for the ice thickness regularization in the optimization.</td>
+      <td><code class="param-value" title="float">0.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>convexity_<wbr>power</code></td>
+      <td class="param-desc">Power b in the area-volume scaling V ~ a * A<sup>b</sup> taken from 'An estimate of global glacier volume', A. Grinsted, TC, 2013.</td>
+      <td><code class="param-value" title="float">1.3</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">regularization.<wbr>to_<wbr>regularize</code></td>
+      <td class="param-desc">'Field to regularize: topg or thk.'</td>
+      <td><code class="param-value" title="string">topg</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+    </tbody>
+  </table>
+</details>
+
+<details class="param-section" id="fitting">
+  <summary>
+    <code class="param-name">fitting</code>
+  </summary>
+  <table>
+
+  <thead>
+    <tr><th>Name</th><th>Description</th><th>Default</th><th>Units</th></tr>
+  </thead>
+
+    <tbody>
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">fitting.<wbr>usurfobs_<wbr>std</code></td>
+      <td class="param-desc">Confidence/STD of the top ice surface as input data for the optimization.</td>
+      <td><code class="param-value" title="float">2.0</code></td>
+      <td class="param-units">m</td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">fitting.<wbr>velsurfobs_<wbr>std</code></td>
+      <td class="param-desc">Standard deviation of the surface velocity observations, a scalar.</td>
+      <td><code class="param-value" title="float">1.0</code></td>
+      <td class="param-units">m yr<sup>−1</sup></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">fitting.<wbr>thkobs_<wbr>std</code></td>
+      <td class="param-desc">Standard deviation of the ice thickness observations, a scalar.</td>
+      <td><code class="param-value" title="float">3.0</code></td>
+      <td class="param-units">m</td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">fitting.<wbr>thkprior_<wbr>scale</code></td>
+      <td class="param-desc">Tolerance multiplier on the thickness prior thkinit in the thkprior cost; the tolerance is <code>thkprior_scale</code> times max(thkinit_err, <code>thkprior_std_floor</code>).</td>
+      <td><code class="param-value" title="float">1.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">fitting.<wbr>thkprior_<wbr>std_<wbr>floor</code></td>
+      <td class="param-desc">Minimum standard deviation of the thkinit_err-based tolerance of the thkprior cost.</td>
+      <td><code class="param-value" title="float">5.0</code></td>
+      <td class="param-units">m</td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">fitting.<wbr>divfluxobs_<wbr>std</code></td>
+      <td class="param-desc">Standard deviation of the flux divergence, a scalar.</td>
+      <td><code class="param-value" title="float">1.0</code></td>
+      <td class="param-units">m yr<sup>−1</sup></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">fitting.<wbr>volobsprop_<wbr>std</code></td>
+      <td class="param-desc">Proportional standard deviation of the target volume observation; scales the volume misfit cost term relative to the target volume (lower = stronger constraint).</td>
+      <td><code class="param-value" title="float">0.1</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">fitting.<wbr>uniformize_<wbr>thkobs</code></td>
+      <td class="param-desc">uniformize the density of thkobs.</td>
+      <td><code class="param-value" title="boolean">true</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">fitting.<wbr>velsurf_<wbr>fit</code></td>
+      <td class="param-desc">Form of the surface-velocity misfit: linear, log (per-pixel ln-speed misfit), or linear+log.</td>
+      <td><code class="param-value" title="string">linear</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">fitting.<wbr>velsurflog_<wbr>std</code></td>
+      <td class="param-desc">Standard deviation of the log-speed misfit (<code>velsurf_fit</code> log or linear+log), in ln units.</td>
+      <td><code class="param-value" title="float">0.1</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">fitting.<wbr>include_<wbr>low_<wbr>speed_<wbr>term</code></td>
+      <td class="param-desc">Add the logarithmic velocity misfit of Morlighem et al. (2013), log((|u| + 1) / (|u_obs| + 1))<sup>2</sup>, which weighs the slow areas more.</td>
+      <td><code class="param-value" title="boolean">false</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">fitting.<wbr>velsurfobs_<wbr>thr</code></td>
+      <td class="param-desc">Threshold for the surface ice velocities as input data for the optimization, anything below this value will be ignored</td>
+      <td><code class="param-value" title="float">0.0</code></td>
+      <td class="param-units">m yr<sup>−1</sup></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">fitting.<wbr>log_<wbr>slidingco</code></td>
+      <td class="param-desc">Optimize the square root of the friction <code>tau_ref</code> (scaled) instead of <code>tau_ref</code> itself, which keeps it positive.</td>
+      <td><code class="param-value" title="boolean">false</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+    </tbody>
+  </table>
+</details>
+
+<details class="param-section" id="divflux">
+  <summary>
+    <code class="param-name">divflux</code>
+  </summary>
+  <table>
+
+  <thead>
+    <tr><th>Name</th><th>Description</th><th>Default</th><th>Units</th></tr>
+  </thead>
+
+    <tbody>
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">divflux.<wbr>method</code></td>
+      <td class="param-desc">Scheme of the flux divergence in the <code>divfluxfcz</code> cost: <code>upwind</code> or <code>centered</code>. The other divflux costs and the saved <code>divflux</code> use the slope-limited scheme of the thickness transport.</td>
+      <td><code class="param-value" title="string">upwind</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">divflux.<wbr>force_<wbr>zero_<wbr>sum</code></td>
+      <td class="param-desc">Add a penalty to the cost function to force the sum of the divergence of the flux to be zero</td>
+      <td><code class="param-value" title="boolean">false</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">divflux.<wbr>pen_<wbr>dt</code></td>
+      <td class="param-desc">Nominal transport time step entering the forward-operator flux divergence.</td>
+      <td><code class="param-value" title="float">0.1</code></td>
+      <td class="param-units">yr</td>
+    </tr>
+
+
+
+
+    </tbody>
+  </table>
+</details>
+
+<details class="param-section" id="scaling">
+  <summary>
+    <code class="param-name">scaling</code>
+  </summary>
+  <table>
+
+  <thead>
+    <tr><th>Name</th><th>Description</th><th>Default</th><th>Units</th></tr>
+  </thead>
+
+    <tbody>
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">scaling.<wbr>thk</code></td>
+      <td class="param-desc">Scaling factor for the ice thickness in the optimization, serves to adjust step-size of each control relative to each other</td>
+      <td><code class="param-value" title="float">2.0</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">scaling.<wbr>usurf</code></td>
+      <td class="param-desc">Scaling factor for the surface elevation in the optimization, serves to adjust step-size of each control relative to each other</td>
+      <td><code class="param-value" title="float">0.5</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">scaling.<wbr>slidingco</code></td>
+      <td class="param-desc">Scaling factor for the slidingco in the optimization, serves to adjust step-size of each control relative to each other</td>
+      <td><code class="param-value" title="float">0.0001</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">scaling.<wbr>tau_<wbr>ref</code></td>
+      <td class="param-desc">Scaling factor for the <code>tau_ref</code> in the optimization, serves to adjust step-size of each control relative to each other</td>
+      <td><code class="param-value" title="float">0.0001</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">scaling.<wbr>arrhenius</code></td>
+      <td class="param-desc">Scaling factor for the Arrhenius in the optimization, serves to adjust step-size of each control relative to each other</td>
+      <td><code class="param-value" title="float">0.1</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+    </tbody>
+  </table>
+</details>
+
+<details class="param-section" id="output">
+  <summary>
+    <code class="param-name">output</code>
+  </summary>
+  <table>
+
+  <thead>
+    <tr><th>Name</th><th>Description</th><th>Default</th><th>Units</th></tr>
+  </thead>
+
+    <tbody>
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">output.<wbr>freq</code></td>
+      <td class="param-desc">Frequency of the output for the optimization.</td>
+      <td><code class="param-value" title="integer">50</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">output.<wbr>plot2d_<wbr>live</code></td>
+      <td class="param-desc">Show 2D inversion plots live during optimization.</td>
+      <td><code class="param-value" title="boolean">true</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">output.<wbr>plot2d</code></td>
+      <td class="param-desc">Save 2D plots of the inversion every <code>output.freq</code> iterations.</td>
+      <td><code class="param-value" title="boolean">true</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">output.<wbr>save_<wbr>result_<wbr>in_<wbr>ncdf</code></td>
+      <td class="param-desc">Name of the NetCDF file in which the optimized fields are saved.</td>
+      <td><code class="param-value" title="file path">geology-optimized.nc</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">output.<wbr>save_<wbr>iterat_<wbr>in_<wbr>ncdf</code></td>
+      <td class="param-desc">Save each optimization iteration to a NetCDF file for post-processing.</td>
+      <td><code class="param-value" title="boolean">true</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">output.<wbr>editor_<wbr>plot2d</code></td>
+      <td class="param-desc">Optimized for VS Code (<code>vs</code>) or Spyder (<code>sp</code>) for live plotting.</td>
+      <td><code class="param-value" title="string">vs</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">output.<wbr>vars_<wbr>to_<wbr>save</code></td>
+      <td class="param-desc">List of variables to be recorded in the ncdf file.</td>
+      <td><code class="param-value" title="list">[usurf, thk, tau_ref, velsurf_mag, velsurfobs_mag, divflux, icemask]</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+    </tbody>
+  </table>
+</details>
+
+<details class="param-section" id="cook">
+  <summary>
+    <code class="param-name">cook</code>
+  </summary>
+  <table>
+
+  <thead>
+    <tr><th>Name</th><th>Description</th><th>Default</th><th>Units</th></tr>
+  </thead>
+
+    <tbody>
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">cook.<wbr>infer_<wbr>params</code></td>
+      <td class="param-desc">Infer slidingco and convexity weight from velocity observations. Currently unavailable: calibrated for the slidingco friction field of the removed emulated method (raises with <code>tau_ref</code>).</td>
+      <td><code class="param-value" title="boolean">false</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">cook.<wbr>tidewater_<wbr>glacier</code></td>
+      <td class="param-desc">Is the glacier you're trying to infer parameters for a tidewater type?</td>
+      <td><code class="param-value" title="boolean">false</code></td>
+      <td class="param-units"></td>
+    </tr>
+
+
+
+
+
+
+
+    <tr>
+      <td><code class="param-name">cook.<wbr>vol_<wbr>std</code></td>
+      <td class="param-desc">Confidence/STD of the volume estimates from volume-area scaling.</td>
+      <td><code class="param-value" title="float">1000.0</code></td>
+      <td class="param-units">km<sup>3</sup></td>
+    </tr>
+
+
+
+
+    </tbody>
+  </table>
+</details>
+
+<p><strong>Contributors:</strong> Guillaume Jouvet, Samuel Cook.</p>
+<div class="footnote">
+<hr />
+<ol>
+<li id="fn:Jouvet2023c">
+<p>Jouvet, G. (2023). Inversion of a stokes glacier flow model emulated by deep learning. <em>Journal of Glaciology</em>, <em>69</em>(273), 13–26. <a href="https://doi.org/10.1017/jog.2022.41">https://doi.org/10.1017/jog.2022.41</a>&#160;<a class="footnote-backref" href="#fnref:Jouvet2023c" title="Jump back to footnote 1 in the text">&#8617;</a></p>
+</li>
+</ol>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../processes/particles/" class="md-footer__link md-footer__link--prev" aria-label="Previous: particles">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                particles
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../pretraining/" class="md-footer__link md-footer__link--next" aria-label="Next: pretraining">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                pretraining
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy", "content.code.select", "content.tabs.link", "navigation.indexes", "navigation.path", "navigation.instant.progress", "navigation.tabs", "navigation.footer", "toc.integrate", "toc.follow", "search.highlight", "search.suggest"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      
+        <script src="../../../javascripts/cite-linkify.js"></script>
+      
+        <script src="../../../javascripts/cite-builder.js"></script>
+      
+    
+  </body>
+</html>

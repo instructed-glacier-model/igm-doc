@@ -1,0 +1,6068 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="An accessible, modular, differentiable, and GPU-accelerated high-order ice flow model.">
+      
+      
+      
+        <link rel="canonical" href="https://igm-model.org/v3.3.1/modules/processes/iceflow/guide/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../../../../emulators/pretrained_emulator/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../../assets/favicon.ico">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>User guide - Instructed Glacier Model (IGM)</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Fira+Sans:300,300i,400,400i,700,700i%7CFira+Code:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Fira Sans";--md-code-font:"Fira Code"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../../stylesheets/extra.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/content.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/flowchart.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/style.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/refs.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/gallery.css">
+    
+      <link rel="stylesheet" href="../../../../stylesheets/cite-builder.css">
+    
+    <script>__md_scope=new URL("../../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="glacier_light" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#module-iceflow-user-guide" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../../.." title="Instructed Glacier Model (IGM)" class="md-header__button md-logo" aria-label="Instructed Glacier Model (IGM)" data-md-component="logo">
+      
+  <img src="../../../../assets/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Instructed Glacier Model (IGM)
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              User guide
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="glacier_light" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="glacier_dark" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/instructed-glacier-model/igm" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    instructed-glacier-model/igm
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../installation/quick_start/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Installation
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../getting_started/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Start
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../configuration/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Configuration
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../../introduction/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Modules
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../gallery/publications/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Gallery
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../../about/credits_and_references/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../../.." title="Instructed Glacier Model (IGM)" class="md-nav__button md-logo" aria-label="Instructed Glacier Model (IGM)" data-md-component="logo">
+      
+  <img src="../../../../assets/logo.svg" alt="logo">
+
+    </a>
+    Instructed Glacier Model (IGM)
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/instructed-glacier-model/igm" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    instructed-glacier-model/igm
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Installation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../installation/quick_start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../installation/other/nvidia_drivers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NVIDIA drivers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../installation/other/virtual_environment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Virtual environments
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../installation/other/wsl_windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WSL (Windows)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Start
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Start
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../getting_started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../tutorials/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../tutorials/aletsch/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Aletsch: forward modeling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../tutorials/own_glacier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Any glacier with OGGM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../tutorials/aletsch_da/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Aletsch: parameter calibration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../tutorials/aletsch_inversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Aletsch: ice-thickness inversion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../tutorials/enthalpy_dronbreen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Drønbreen: polythermal glacier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../tutorials/igm_viz/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visualizing output with igm_viz
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../edu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Teaching
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../best_practices/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Best practices
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Best practices
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../best_practices/checklist/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Checklist
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../best_practices/numerical_tips/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Numerical tips
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../best_practices/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Configuration
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hydra
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hydra
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../hydra/introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../hydra/basics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../hydra/working_directory/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Working directory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../hydra/custom_configurations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom configurations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../hydra/distributed_computing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parameter sweeps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../hydra/help/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Help
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optuna
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Optuna
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../hydra/optuna_cluster/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optimization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading IGM
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Upgrading IGM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../about/transition-IGM-3.3.0-to-3.3.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IGM v3.3.0 → v3.3.1
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../about/transition-IGM-3.1-to-3.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IGM v3.1 → v3.2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../about/transition-IGM-2-to-3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IGM v2 → v3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../developer/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../developer/aliases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State variable aliases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../developer/module_system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Module system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../developer/diagnostics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diagnostics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../introduction/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Input modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../inputs/local/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    local
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../inputs/oggm_shop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    oggm_shop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Process modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3_1" id="__nav_5_3_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Time
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Time
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../time/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    time
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3_2" id="__nav_5_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Atmosphere
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Atmosphere
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../climate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    climate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../smb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    smb
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5_3_3" id="__nav_5_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cryosphere
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_3_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Cryosphere
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../arrhenius/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    arrhenius
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3_3_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    iceflow
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_3_3_2" id="__nav_5_3_3_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_3_3_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_3_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    iceflow
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-velocity-is-computed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the velocity is computed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#training-a-network-during-the-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Training a network during the run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#physics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Physics
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Physics">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#viscosity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Viscosity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sliding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sliding
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#marine-and-lake-terminating-glaciers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Marine and lake-terminating glaciers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resolution-and-discretization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resolution and discretization
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#boundary-conditions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Boundary conditions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vertical-velocity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Vertical velocity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recommendations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recommendations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Recommendations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#any-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Any setup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#network-trained-online" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Network trained online
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pretrained-emulator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pretrained emulator
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#marine-and-lake-termini" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Marine and lake termini
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#checking-an-emulator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking an emulator
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../emulators/pretrained_emulator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pretrained emulators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../numerics/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model and numerics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../parameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../thk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    thk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../enthalpy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    enthalpy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3_4" id="__nav_5_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lithosphere
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Lithosphere
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../subglacial_hydrology/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    subglacial_hydrology
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3_5" id="__nav_5_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hydrosphere
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hydrosphere
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../bmb/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bmb
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ocean/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ocean
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../calving_rate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    calving_rate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3_6" id="__nav_5_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Misc
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Misc
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../particles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    particles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Assimilation modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Assimilation modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../assimilations/data_assimilation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    data_assimilation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../assimilations/pretraining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    pretraining
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../assimilations/field_inversion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    field_inversion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../assimilations/time_relaxation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    time_relaxation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_5" id="__nav_5_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Output modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Output modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../outputs/local/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    local
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../outputs/write_vtp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    write_vtp
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../outputs/write_ts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    write_ts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../outputs/plot2d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    plot2d
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../outputs/live_dashboard/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    live_dashboard
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_6" id="__nav_5_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Community modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Community modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_6_1" id="__nav_5_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cryosphere
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Cryosphere
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../avalanche/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    avalanche
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_6_2" id="__nav_5_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lithosphere
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Lithosphere
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../gflex/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    gflex
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glerosion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    glerosion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../rockflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    rockflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_6_3" id="__nav_5_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hydrosphere
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Hydrosphere
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../flow_accumulation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    flow_accumulation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_6_4" id="__nav_5_6_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Misc
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_6_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Misc
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../read_output/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    read_output
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../texture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    texture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_7" id="__nav_5_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deprecated modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Deprecated modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_7_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_7_1" id="__nav_5_7_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_7_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_7_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Input
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../inputs/load_ncdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    load_ncdf
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../inputs/load_tif/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    load_tif
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_7_2" id="__nav_5_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Output
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Output
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../outputs/write_ncdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    write_ncdf
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../outputs/write_tif/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    write_tif
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../user_modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_10" id="__nav_5_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State variables
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    State variables
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../state_variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../variables/igm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    IGM names
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../variables/pism/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PISM aliases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../variables/descriptive/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Descriptive aliases
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gallery
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Gallery
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../gallery/publications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../../viewer/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Map viewer
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Map viewer
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../viewer/publishing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing a study
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../about/credits_and_references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../about/cite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citing IGM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../about/help/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Support
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../introduction/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Modules
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../time/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Process modules
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../arrhenius/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Cryosphere
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    iceflow
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="module-iceflow-user-guide">Module <code>iceflow</code>: user guide</h1>
+<p>How to set up the ice flow of a simulation. The <a href="../">overview</a> gives ready-to-use setups, the equations are in <a href="../numerics/">model and numerics</a>, and every parameter is listed in <a href="../parameters/">parameters</a>.</p>
+<div class="module-cards module-cards--topics">
+  <a class="module-card" href="#how-the-velocity-is-computed">
+    <svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+    <line class="s-muted" x1="14" y1="20" x2="38" y2="12"/>
+    <line class="s-muted" x1="14" y1="20" x2="38" y2="30"/>
+    <line class="s-muted" x1="14" y1="20" x2="38" y2="50"/>
+    <line class="s-muted" x1="14" y1="20" x2="38" y2="68"/>
+    <line class="s-muted" x1="14" y1="40" x2="38" y2="12"/>
+    <line class="s-muted" x1="14" y1="40" x2="38" y2="30"/>
+    <line class="s-muted" x1="14" y1="40" x2="38" y2="50"/>
+    <line class="s-muted" x1="14" y1="40" x2="38" y2="68"/>
+    <line class="s-muted" x1="14" y1="60" x2="38" y2="12"/>
+    <line class="s-muted" x1="14" y1="60" x2="38" y2="30"/>
+    <line class="s-muted" x1="14" y1="60" x2="38" y2="50"/>
+    <line class="s-muted" x1="14" y1="60" x2="38" y2="68"/>
+    <line class="s-muted" x1="38" y1="12" x2="62" y2="30"/>
+    <line class="s-muted" x1="38" y1="12" x2="62" y2="50"/>
+    <line class="s-muted" x1="38" y1="30" x2="62" y2="30"/>
+    <line class="s-muted" x1="38" y1="30" x2="62" y2="50"/>
+    <line class="s-muted" x1="38" y1="50" x2="62" y2="30"/>
+    <line class="s-muted" x1="38" y1="50" x2="62" y2="50"/>
+    <line class="s-muted" x1="38" y1="68" x2="62" y2="30"/>
+    <line class="s-muted" x1="38" y1="68" x2="62" y2="50"/>
+    <circle class="s-node" cx="14" cy="20" r="4.2"/>
+    <circle class="s-node" cx="14" cy="40" r="4.2"/>
+    <circle class="s-node" cx="14" cy="60" r="4.2"/>
+    <circle class="s-node" cx="38" cy="12" r="4.2"/>
+    <circle class="s-node" cx="38" cy="30" r="4.2"/>
+    <circle class="s-node" cx="38" cy="50" r="4.2"/>
+    <circle class="s-node" cx="38" cy="68" r="4.2"/>
+    <circle class="s-node" cx="62" cy="30" r="4.2"/>
+    <circle class="s-node" cx="62" cy="50" r="4.2"/>
+    <line class="s-line" x1="74.0" y1="40.0" x2="91.5" y2="40.0"/>
+    <polygon class="s-head" points="96.0,40.0 91.5,37.3 91.5,42.7"/>
+    <polyline class="s-line" points="106.0,10.0 108.0,15.3 110.0,20.4 112.0,25.2 114.0,29.8 116.0,34.2 118.0,38.3 120.0,42.1 122.0,45.7 124.0,49.0 126.0,52.1 128.0,55.0 130.0,57.6 132.0,60.0 134.0,62.1 136.0,63.9 138.0,65.5 140.0,66.9 142.0,68.0 144.0,68.9 146.0,69.5 148.0,69.9 150.0,70.0 152.0,69.9 154.0,69.5 156.0,68.9 158.0,68.0 160.0,66.9 162.0,65.5 164.0,63.9 166.0,62.1 168.0,60.0 170.0,57.6 172.0,55.0 174.0,52.1 176.0,49.0 178.0,45.7 180.0,42.1 182.0,38.3 184.0,34.2 186.0,29.8 188.0,25.2 190.0,20.4 192.0,15.3 194.0,10.0"/>
+    <polyline class="s-path" points="110.0,17.2 122.0,42.5 132.0,56.8 140.0,63.7 145.5,66.2 148.5,66.7 150.0,66.8"/>
+    <circle class="s-dot s-faded" cx="110.0" cy="17.2" r="1.7"/>
+    <circle class="s-dot s-faded" cx="122.0" cy="42.5" r="1.7"/>
+    <circle class="s-dot s-faded" cx="132.0" cy="56.8" r="1.7"/>
+    <circle class="s-dot s-faded" cx="140.0" cy="63.7" r="1.7"/>
+    <circle class="s-dot s-faded" cx="145.5" cy="66.2" r="1.7"/>
+    <circle class="s-dot s-faded" cx="148.5" cy="66.7" r="1.7"/>
+    <circle class="s-dot" cx="150" cy="66.8" r="3.2"/>
+    </svg>
+
+    <span class="module-card-name">How the velocity is computed</span>
+    <p>Energy minimization, by a neural network or a classical solver</p>
+  </a>
+  <a class="module-card" href="#training-a-network-during-the-run">
+    <svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+    <line class="s-muted" x1="10.0" y1="70.0" x2="190.0" y2="70.0"/>
+    <polygon class="s-muted-head" points="194.0,70.0 190.0,67.6 190.0,72.4"/>
+    <line class="s-muted" x1="10.0" y1="70.0" x2="10.0" y2="10.0"/>
+    <polygon class="s-muted-head" points="10.0,6.0 7.6,10.0 12.4,10.0"/>
+    <line class="s-muted" x1="62" y1="10" x2="62" y2="66" stroke-dasharray="2 2.5"/>
+    <polyline class="s-line" points="14.0,12.0 16.0,21.2 18.0,28.5 20.0,34.4 22.0,39.1 24.0,42.9 26.0,45.9 28.0,48.3 30.0,50.2 32.0,51.8 34.0,53.0 36.0,54.0 38.0,54.8 40.0,55.4 42.0,56.0 44.0,56.4 46.0,56.7 48.0,56.9 50.0,57.2 52.0,57.3 54.0,57.5 56.0,57.6 58.0,57.7 60.0,57.7 62.0,57.8 64.0,57.1 66.0,56.3 68.0,55.4 70.0,54.5 72.0,53.7 74.0,52.8 76.0,51.9 78.0,51.0 80.0,50.2 82.0,49.3 84.0,48.4 86.0,48.0 88.0,58.0 90.0,57.1 92.0,56.3 94.0,55.4 96.0,54.5 98.0,53.7 100.0,52.8 102.0,51.9 104.0,51.0 106.0,50.2 108.0,49.3 110.0,48.4 112.0,48.0 114.0,58.0 116.0,57.1 118.0,56.3 120.0,55.4 122.0,54.5 124.0,53.7 126.0,52.8 128.0,51.9 130.0,51.0 132.0,50.2 134.0,49.3 136.0,48.4 138.0,48.0 140.0,58.0 142.0,57.1 144.0,56.3 146.0,55.4 148.0,54.5 150.0,53.7 152.0,52.8 154.0,51.9 156.0,51.0 158.0,50.2 160.0,49.3 162.0,48.4 164.0,48.0 166.0,58.0 168.0,57.1 170.0,56.3 172.0,55.4 174.0,54.5 176.0,53.7 178.0,52.8 180.0,51.9 182.0,51.0 184.0,50.2 186.0,49.3 188.0,48.4 190.0,48.0 192.0,58.0"/>
+    <line class="s-tick" x1="88" y1="66" x2="88" y2="74"/>
+    <line class="s-tick" x1="114" y1="66" x2="114" y2="74"/>
+    <line class="s-tick" x1="140" y1="66" x2="140" y2="74"/>
+    <line class="s-tick" x1="166" y1="66" x2="166" y2="74"/>
+    <line class="s-tick" x1="192" y1="66" x2="192" y2="74"/>
+    </svg>
+
+    <span class="module-card-name">Training a network</span>
+    <p>Iterations, learning rates, schedules, reusing a network</p>
+  </a>
+  <a class="module-card" href="#physics">
+    <svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+    <polygon class="s-ice" points="8.0,12.0 192.0,17.0 192.0,62.0 8.0,62.0"/>
+    <rect class="s-bed" x="8" y="62" width="184" height="14"/>
+    <line class="s-hatch" x1="12" y1="76" x2="21" y2="64"/>
+    <line class="s-hatch" x1="22" y1="76" x2="31" y2="64"/>
+    <line class="s-hatch" x1="32" y1="76" x2="41" y2="64"/>
+    <line class="s-hatch" x1="42" y1="76" x2="51" y2="64"/>
+    <line class="s-hatch" x1="52" y1="76" x2="61" y2="64"/>
+    <line class="s-hatch" x1="62" y1="76" x2="71" y2="64"/>
+    <line class="s-hatch" x1="72" y1="76" x2="81" y2="64"/>
+    <line class="s-hatch" x1="82" y1="76" x2="91" y2="64"/>
+    <line class="s-hatch" x1="92" y1="76" x2="101" y2="64"/>
+    <line class="s-hatch" x1="102" y1="76" x2="111" y2="64"/>
+    <line class="s-hatch" x1="112" y1="76" x2="121" y2="64"/>
+    <line class="s-hatch" x1="122" y1="76" x2="131" y2="64"/>
+    <line class="s-hatch" x1="132" y1="76" x2="141" y2="64"/>
+    <line class="s-hatch" x1="142" y1="76" x2="151" y2="64"/>
+    <line class="s-hatch" x1="152" y1="76" x2="161" y2="64"/>
+    <line class="s-hatch" x1="162" y1="76" x2="171" y2="64"/>
+    <line class="s-hatch" x1="172" y1="76" x2="181" y2="64"/>
+    <line class="s-hatch" x1="182" y1="76" x2="191" y2="64"/>
+    <line class="s-muted" x1="38" y1="61" x2="38" y2="16" stroke-dasharray="3 2"/>
+    <line class="s-line" x1="38.0" y1="58.0" x2="77.9" y2="58.0"/>
+    <polygon class="s-head" points="82.4,58.0 77.9,55.3 77.9,60.7"/>
+    <line class="s-line" x1="38.0" y1="48.0" x2="116.4" y2="48.0"/>
+    <polygon class="s-head" points="120.9,48.0 116.4,45.3 116.4,50.7"/>
+    <line class="s-line" x1="38.0" y1="38.0" x2="133.2" y2="38.0"/>
+    <polygon class="s-head" points="137.7,38.0 133.2,35.3 133.2,40.7"/>
+    <line class="s-line" x1="38.0" y1="28.0" x2="138.6" y2="28.0"/>
+    <polygon class="s-head" points="143.1,28.0 138.6,25.3 138.6,30.7"/>
+    <line class="s-line" x1="38.0" y1="20.0" x2="139.4" y2="20.0"/>
+    <polygon class="s-head" points="143.9,20.0 139.4,17.3 139.4,22.7"/>
+    <polyline class="s-thin" points="58.0,62.0 71.5,59.9 83.3,57.8 93.6,55.8 102.5,53.7 110.2,51.6 116.8,49.5 122.4,47.4 127.0,45.3 130.9,43.2 134.0,41.2 136.6,39.1 138.6,37.0 140.2,34.9 141.4,32.8 142.3,30.8 142.9,28.7 143.4,26.6 143.7,24.5 143.8,22.4 143.9,20.3 144.0,18.2 144.0,16.2"/>
+    <line class="s-drag" x1="64.0" y1="69.5" x2="46.0" y2="69.5"/>
+    <polygon class="s-drag-head" points="42.0,69.5 46.0,71.9 46.0,67.1"/>
+    </svg>
+
+    <span class="module-card-name">Physics</span>
+    <p>Viscosity and sliding laws</p>
+  </a>
+  <a class="module-card" href="#marine-and-lake-terminating-glaciers">
+    <svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+    <polygon class="s-water" points="104.0,38.0 200.0,38.0 200.0,76.0 104.0,63.5"/>
+    <polygon class="s-bed" points="0.0,50.0 200.0,76.0 200.0,80.0 0.0,80.0"/>
+    <polygon class="s-ice" points="0.0,8.0 4.0,9.5 8.0,11.0 12.0,12.5 16.0,14.0 20.0,15.4 24.0,16.7 28.0,18.1 32.0,19.4 36.0,20.7 40.0,21.9 44.0,23.1 48.0,24.2 52.0,25.4 56.0,26.4 60.0,27.5 64.0,28.4 68.0,29.4 72.0,30.3 76.0,31.1 80.0,31.9 84.0,32.6 88.0,33.2 92.0,33.8 96.0,34.3 100.0,34.6 104.0,34.8 108.0,34.9 112.0,35.0 116.0,35.1 120.0,35.2 124.0,35.4 128.0,35.5 132.0,35.6 136.0,35.7 140.0,35.8 144.0,35.9 148.0,36.0 152.0,36.1 156.0,36.2 160.0,36.3 164.0,36.4 168.0,36.5 168.0,50.5 164.0,51.3 160.0,52.1 156.0,52.9 152.0,53.7 148.0,54.5 144.0,55.4 140.0,56.2 136.0,57.0 132.0,57.8 128.0,58.6 124.0,59.4 120.0,60.3 116.0,61.1 112.0,61.9 108.0,62.7 104.0,63.5 96.0,62.5 88.0,61.4 80.0,60.4 72.0,59.4 64.0,58.3 56.0,57.3 48.0,56.2 40.0,55.2 32.0,54.2 24.0,53.1 16.0,52.1 8.0,51.0 0.0,50.0"/>
+    <polygon class="s-ice" points="176.0,37.2 191.0,37.2 190.0,44.2 177.0,44.2"/>
+    <line class="s-waterline" x1="168" y1="38" x2="200" y2="38"/>
+    <circle class="s-dot" cx="104" cy="63.5" r="2.6"/>
+    </svg>
+
+    <span class="module-card-name">Marine and lake termini</span>
+    <p>Floating ice, water level, calving fronts</p>
+  </a>
+  <a class="module-card" href="#resolution-and-discretization">
+    <svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+    <polygon class="s-ice" points="8.0,13.5 12.0,14.2 16.0,15.0 20.0,15.7 24.0,16.3 28.0,17.0 32.0,17.6 36.0,18.2 40.0,18.8 44.0,19.3 48.0,19.8 52.0,20.2 56.0,20.6 60.0,20.9 64.0,21.3 68.0,21.5 72.0,21.8 76.0,22.0 80.0,22.1 84.0,22.3 88.0,22.4 92.0,22.5 96.0,22.5 100.0,22.6 104.0,22.6 108.0,22.7 112.0,22.7 116.0,22.8 120.0,22.9 124.0,22.9 128.0,23.0 132.0,23.2 136.0,23.3 140.0,23.5 144.0,23.7 148.0,24.0 152.0,24.3 156.0,24.6 160.0,25.0 164.0,25.4 168.0,25.9 172.0,26.4 176.0,26.9 180.0,27.5 184.0,28.1 188.0,28.7 192.0,29.4 192.0,61.5 188.0,61.9 184.0,62.4 180.0,63.0 176.0,63.7 172.0,64.4 168.0,65.1 164.0,65.9 160.0,66.6 156.0,67.4 152.0,68.1 148.0,68.8 144.0,69.4 140.0,69.9 136.0,70.3 132.0,70.7 128.0,70.9 124.0,71.0 120.0,71.0 116.0,70.8 112.0,70.6 108.0,70.2 104.0,69.8 100.0,69.2 96.0,68.6 92.0,67.9 88.0,67.2 84.0,66.4 80.0,65.7 76.0,64.9 72.0,64.2 68.0,63.5 64.0,62.9 60.0,62.3 56.0,61.8 52.0,61.5 48.0,61.2 44.0,61.0 40.0,61.0 36.0,61.1 32.0,61.3 28.0,61.6 24.0,62.0 20.0,62.5 16.0,63.1 12.0,63.8 8.0,64.5"/>
+    <polyline class="s-muted" points="8.0,61.3 12.0,60.7 16.0,60.1 20.0,59.6 24.0,59.2 28.0,58.8 32.0,58.6 36.0,58.4 40.0,58.4 44.0,58.4 48.0,58.6 52.0,58.9 56.0,59.2 60.0,59.7 64.0,60.3 68.0,60.9 72.0,61.5 76.0,62.2 80.0,63.0 84.0,63.7 88.0,64.4 92.0,65.1 96.0,65.7 100.0,66.3 104.0,66.8 108.0,67.3 112.0,67.6 116.0,67.8 120.0,68.0 124.0,68.0 128.0,67.9 132.0,67.7 136.0,67.4 140.0,67.0 144.0,66.5 148.0,66.0 152.0,65.4 156.0,64.7 160.0,64.0 164.0,63.3 168.0,62.7 172.0,62.0 176.0,61.4 180.0,60.8 184.0,60.3 188.0,59.9 192.0,59.5"/>
+    <polyline class="s-muted" points="8.0,56.0 12.0,55.5 16.0,55.1 20.0,54.7 24.0,54.4 28.0,54.2 32.0,54.0 36.0,53.9 40.0,54.0 44.0,54.1 48.0,54.3 52.0,54.6 56.0,55.0 60.0,55.4 64.0,55.9 68.0,56.5 72.0,57.1 76.0,57.8 80.0,58.4 84.0,59.1 88.0,59.7 92.0,60.4 96.0,60.9 100.0,61.5 104.0,61.9 108.0,62.3 112.0,62.6 116.0,62.8 120.0,63.0 124.0,63.0 128.0,62.9 132.0,62.8 136.0,62.5 140.0,62.2 144.0,61.8 148.0,61.3 152.0,60.8 156.0,60.3 160.0,59.7 164.0,59.1 168.0,58.6 172.0,58.0 176.0,57.5 180.0,57.1 184.0,56.7 188.0,56.4 192.0,56.2"/>
+    <polyline class="s-muted" points="8.0,48.6 12.0,48.3 16.0,48.1 20.0,47.9 24.0,47.7 28.0,47.7 32.0,47.6 36.0,47.7 40.0,47.8 44.0,48.0 48.0,48.2 52.0,48.6 56.0,48.9 60.0,49.4 64.0,49.9 68.0,50.4 72.0,50.9 76.0,51.5 80.0,52.1 84.0,52.6 88.0,53.2 92.0,53.7 96.0,54.2 100.0,54.7 104.0,55.1 108.0,55.4 112.0,55.6 116.0,55.8 120.0,55.9 124.0,56.0 128.0,55.9 132.0,55.8 136.0,55.7 140.0,55.4 144.0,55.1 148.0,54.8 152.0,54.4 156.0,54.0 160.0,53.6 164.0,53.2 168.0,52.9 172.0,52.5 176.0,52.2 180.0,51.9 184.0,51.7 188.0,51.6 192.0,51.5"/>
+    <polyline class="s-muted" points="8.0,39.0 12.0,39.0 16.0,39.0 20.0,39.1 24.0,39.2 28.0,39.3 32.0,39.5 36.0,39.7 40.0,39.9 44.0,40.2 48.0,40.5 52.0,40.8 56.0,41.2 60.0,41.6 64.0,42.1 68.0,42.5 72.0,43.0 76.0,43.4 80.0,43.9 84.0,44.4 88.0,44.8 92.0,45.2 96.0,45.6 100.0,45.9 104.0,46.2 108.0,46.5 112.0,46.7 116.0,46.8 120.0,46.9 124.0,47.0 128.0,47.0 132.0,46.9 136.0,46.8 140.0,46.7 144.0,46.6 148.0,46.4 152.0,46.2 156.0,46.0 160.0,45.8 164.0,45.6 168.0,45.5 172.0,45.4 176.0,45.3 180.0,45.3 184.0,45.3 188.0,45.3 192.0,45.5"/>
+    <polyline class="s-muted" points="8.0,27.3 12.0,27.7 16.0,28.0 20.0,28.4 24.0,28.7 28.0,29.1 32.0,29.4 36.0,29.8 40.0,30.2 44.0,30.6 48.0,31.0 52.0,31.4 56.0,31.8 60.0,32.1 64.0,32.5 68.0,32.9 72.0,33.3 76.0,33.6 80.0,33.9 84.0,34.2 88.0,34.5 92.0,34.8 96.0,35.0 100.0,35.2 104.0,35.4 108.0,35.6 112.0,35.7 116.0,35.8 120.0,35.9 124.0,36.0 128.0,36.0 132.0,36.0 136.0,36.1 140.0,36.1 144.0,36.1 148.0,36.1 152.0,36.2 156.0,36.2 160.0,36.3 164.0,36.4 168.0,36.5 172.0,36.7 176.0,36.9 180.0,37.1 184.0,37.4 188.0,37.7 192.0,38.1"/>
+    <line class="s-muted" x1="26" y1="61.8" x2="26" y2="16.7"/>
+    <line class="s-muted" x1="46" y1="61.1" x2="46" y2="19.5"/>
+    <line class="s-muted" x1="66" y1="63.2" x2="66" y2="21.4"/>
+    <line class="s-muted" x1="86" y1="66.8" x2="86" y2="22.3"/>
+    <line class="s-muted" x1="106" y1="70.0" x2="106" y2="22.7"/>
+    <line class="s-muted" x1="126" y1="71.0" x2="126" y2="23.0"/>
+    <line class="s-muted" x1="146" y1="69.1" x2="146" y2="23.9"/>
+    <line class="s-muted" x1="166" y1="65.5" x2="166" y2="25.6"/>
+    <line class="s-muted" x1="186" y1="62.2" x2="186" y2="28.4"/>
+    <polyline class="s-bedline" points="8.0,64.5 12.0,63.8 16.0,63.1 20.0,62.5 24.0,62.0 28.0,61.6 32.0,61.3 36.0,61.1 40.0,61.0 44.0,61.0 48.0,61.2 52.0,61.5 56.0,61.8 60.0,62.3 64.0,62.9 68.0,63.5 72.0,64.2 76.0,64.9 80.0,65.7 84.0,66.4 88.0,67.2 92.0,67.9 96.0,68.6 100.0,69.2 104.0,69.8 108.0,70.2 112.0,70.6 116.0,70.8 120.0,71.0 124.0,71.0 128.0,70.9 132.0,70.7 136.0,70.3 140.0,69.9 144.0,69.4 148.0,68.8 152.0,68.1 156.0,67.4 160.0,66.6 164.0,65.9 168.0,65.1 172.0,64.4 176.0,63.7 180.0,63.0 184.0,62.4 188.0,61.9 192.0,61.5"/>
+    <line class="s-line" x1="106" y1="70.0" x2="106" y2="22.7"/>
+    <circle class="s-dot" cx="106" cy="70.0" r="2.3"/>
+    <circle class="s-dot" cx="106" cy="67.1" r="2.3"/>
+    <circle class="s-dot" cx="106" cy="62.1" r="2.3"/>
+    <circle class="s-dot" cx="106" cy="55.2" r="2.3"/>
+    <circle class="s-dot" cx="106" cy="46.3" r="2.3"/>
+    <circle class="s-dot" cx="106" cy="35.5" r="2.3"/>
+    <circle class="s-dot" cx="106" cy="22.7" r="2.3"/>
+    </svg>
+
+    <span class="module-card-name">Resolution</span>
+    <p>Vertical basis, horizontal integration, precision</p>
+  </a>
+  <a class="module-card" href="#boundary-conditions">
+    <svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+    <rect class="s-cell" x="46.0" y="16.0" width="108.0" height="48.0"/>
+    <line class="s-muted" x1="64.0" y1="28.0" x2="82.5" y2="28.0"/>
+    <polygon class="s-muted-head" points="86.0,28.0 82.5,25.9 82.5,30.1"/>
+    <line class="s-muted" x1="114.0" y1="28.0" x2="132.5" y2="28.0"/>
+    <polygon class="s-muted-head" points="136.0,28.0 132.5,25.9 132.5,30.1"/>
+    <line class="s-line" x1="14.0" y1="28.0" x2="37.5" y2="28.0"/>
+    <polygon class="s-head" points="42.0,28.0 37.5,25.3 37.5,30.7"/>
+    <line class="s-line" x1="158.0" y1="28.0" x2="181.5" y2="28.0"/>
+    <polygon class="s-head" points="186.0,28.0 181.5,25.3 181.5,30.7"/>
+    <line class="s-muted" x1="64.0" y1="40.0" x2="82.5" y2="40.0"/>
+    <polygon class="s-muted-head" points="86.0,40.0 82.5,37.9 82.5,42.1"/>
+    <line class="s-muted" x1="114.0" y1="40.0" x2="132.5" y2="40.0"/>
+    <polygon class="s-muted-head" points="136.0,40.0 132.5,37.9 132.5,42.1"/>
+    <line class="s-line" x1="14.0" y1="40.0" x2="37.5" y2="40.0"/>
+    <polygon class="s-head" points="42.0,40.0 37.5,37.3 37.5,42.7"/>
+    <line class="s-line" x1="158.0" y1="40.0" x2="181.5" y2="40.0"/>
+    <polygon class="s-head" points="186.0,40.0 181.5,37.3 181.5,42.7"/>
+    <line class="s-muted" x1="64.0" y1="52.0" x2="82.5" y2="52.0"/>
+    <polygon class="s-muted-head" points="86.0,52.0 82.5,49.9 82.5,54.1"/>
+    <line class="s-muted" x1="114.0" y1="52.0" x2="132.5" y2="52.0"/>
+    <polygon class="s-muted-head" points="136.0,52.0 132.5,49.9 132.5,54.1"/>
+    <line class="s-line" x1="14.0" y1="52.0" x2="37.5" y2="52.0"/>
+    <polygon class="s-head" points="42.0,52.0 37.5,49.3 37.5,54.7"/>
+    <line class="s-line" x1="158.0" y1="52.0" x2="181.5" y2="52.0"/>
+    <polygon class="s-head" points="186.0,52.0 181.5,49.3 181.5,54.7"/>
+    <line class="s-bedline" x1="46.0" y1="16.0" x2="154.0" y2="16.0"/>
+    <line class="s-hatch" x1="48.0" y1="16.0" x2="54.0" y2="9.0"/>
+    <line class="s-hatch" x1="56.0" y1="16.0" x2="62.0" y2="9.0"/>
+    <line class="s-hatch" x1="64.0" y1="16.0" x2="70.0" y2="9.0"/>
+    <line class="s-hatch" x1="72.0" y1="16.0" x2="78.0" y2="9.0"/>
+    <line class="s-hatch" x1="80.0" y1="16.0" x2="86.0" y2="9.0"/>
+    <line class="s-hatch" x1="88.0" y1="16.0" x2="94.0" y2="9.0"/>
+    <line class="s-hatch" x1="96.0" y1="16.0" x2="102.0" y2="9.0"/>
+    <line class="s-hatch" x1="104.0" y1="16.0" x2="110.0" y2="9.0"/>
+    <line class="s-hatch" x1="112.0" y1="16.0" x2="118.0" y2="9.0"/>
+    <line class="s-hatch" x1="120.0" y1="16.0" x2="126.0" y2="9.0"/>
+    <line class="s-hatch" x1="128.0" y1="16.0" x2="134.0" y2="9.0"/>
+    <line class="s-hatch" x1="136.0" y1="16.0" x2="142.0" y2="9.0"/>
+    <line class="s-hatch" x1="144.0" y1="16.0" x2="150.0" y2="9.0"/>
+    <line class="s-bedline" x1="46.0" y1="64.0" x2="154.0" y2="64.0"/>
+    <line class="s-hatch" x1="48.0" y1="64.0" x2="54.0" y2="71.0"/>
+    <line class="s-hatch" x1="56.0" y1="64.0" x2="62.0" y2="71.0"/>
+    <line class="s-hatch" x1="64.0" y1="64.0" x2="70.0" y2="71.0"/>
+    <line class="s-hatch" x1="72.0" y1="64.0" x2="78.0" y2="71.0"/>
+    <line class="s-hatch" x1="80.0" y1="64.0" x2="86.0" y2="71.0"/>
+    <line class="s-hatch" x1="88.0" y1="64.0" x2="94.0" y2="71.0"/>
+    <line class="s-hatch" x1="96.0" y1="64.0" x2="102.0" y2="71.0"/>
+    <line class="s-hatch" x1="104.0" y1="64.0" x2="110.0" y2="71.0"/>
+    <line class="s-hatch" x1="112.0" y1="64.0" x2="118.0" y2="71.0"/>
+    <line class="s-hatch" x1="120.0" y1="64.0" x2="126.0" y2="71.0"/>
+    <line class="s-hatch" x1="128.0" y1="64.0" x2="134.0" y2="71.0"/>
+    <line class="s-hatch" x1="136.0" y1="64.0" x2="142.0" y2="71.0"/>
+    <line class="s-hatch" x1="144.0" y1="64.0" x2="150.0" y2="71.0"/>
+    </svg>
+
+    <span class="module-card-name">Boundary conditions</span>
+    <p>Frozen bed, periodic domain, prescribed inflow</p>
+  </a>
+  <a class="module-card" href="#recommendations">
+    <svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+    <circle class="s-badge-ok" cx="46" cy="16" r="8.5"/>
+    <polyline class="s-ok" points="42.0,16.3 45.0,19.6 50.5,12.4"/>
+    <rect class="s-bar" x="64" y="13" width="116" height="6" rx="3"/>
+    <circle class="s-badge-ok" cx="46" cy="40" r="8.5"/>
+    <polyline class="s-ok" points="42.0,40.3 45.0,43.6 50.5,36.4"/>
+    <rect class="s-bar" x="64" y="37" width="92" height="6" rx="3"/>
+    <circle class="s-badge-bad" cx="46" cy="64" r="8.5"/>
+    <line class="s-bad" x1="42.5" y1="60.5" x2="49.5" y2="67.5"/>
+    <line class="s-bad" x1="49.5" y1="60.5" x2="42.5" y2="67.5"/>
+    <rect class="s-bar" x="64" y="61" width="104" height="6" rx="3"/>
+    </svg>
+
+    <span class="module-card-name">Recommendations</span>
+    <p>What worked, and what to avoid, in published tests</p>
+  </a>
+  <a class="module-card" href="#troubleshooting">
+    <svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+    <line class="s-muted" x1="8.0" y1="44.0" x2="156.0" y2="44.0"/>
+    <polygon class="s-muted-head" points="160.0,44.0 156.0,41.6 156.0,46.4"/>
+    <polyline class="s-line" points="8.0,41.3 9.0,41.7 10.0,42.2 11.0,42.9 12.0,43.6 13.0,44.3 14.0,45.1 15.0,45.7 16.0,46.3 17.0,46.7 18.0,46.9 19.0,47.0 20.0,46.9 21.0,46.6 22.0,46.1 23.0,45.5 24.0,44.8 25.0,44.1 26.0,43.4 27.0,42.6 28.0,42.0 29.0,41.5 30.0,41.2 31.0,41.0 32.0,41.0 33.0,41.2 34.0,41.6 35.0,42.1 36.0,42.8 37.0,43.5 38.0,44.2 39.0,45.0 40.0,45.6 41.0,46.2 42.0,46.6 43.0,46.9 44.0,47.0 45.0,46.9 46.0,46.6 47.0,46.2 48.0,45.6 49.0,44.9 50.0,44.2 51.0,43.5 52.0,42.7 53.0,42.1 54.0,41.6 55.0,41.2 56.0,41.0 57.0,41.0 58.0,41.2 59.0,41.5 60.0,42.0 61.0,42.7 62.0,43.4 63.0,44.1 64.0,44.9 65.0,45.5 66.0,46.1 67.0,46.6 68.0,46.9 69.0,47.0 70.0,46.9 71.0,46.7 72.0,46.3 73.0,45.7 74.0,45.0 75.0,44.3 76.0,43.6 77.0,42.8 78.0,42.2 79.0,41.6 80.0,41.3 81.0,41.0 82.0,41.0 83.0,41.2 84.0,41.5 85.0,42.0 86.0,42.6 87.0,43.3 88.0,44.0 89.0,44.8 90.0,45.5 91.0,46.1"/>
+    <polyline class="s-warn" points="91.0,46.1 92.0,46.7 93.0,47.2 94.0,47.6 95.0,47.7 96.0,47.6 97.0,47.3 98.0,46.7 99.0,45.8 100.0,44.7 101.0,43.4 102.0,41.9 103.0,40.5 104.0,39.1 105.0,37.9 106.0,36.9 107.0,36.3 108.0,36.2 109.0,36.6 110.0,37.6 111.0,39.1 112.0,41.2 113.0,43.7 114.0,46.6 115.0,49.6 116.0,52.7 117.0,55.5 118.0,57.8 119.0,59.5 120.0,60.3 121.0,60.1 122.0,58.7 123.0,56.2 124.0,52.4 125.0,47.7 126.0,42.0 127.0,35.8 128.0,29.4 129.0,23.2 130.0,17.7 131.0,14.8 132.0,14.0 133.0,15.0 134.0,17.9 135.0,22.3 136.0,28.1 137.0,34.9 138.0,42.3 139.0,49.7 140.0,56.8 141.0,63.2 142.0,68.3 143.0,71.9 144.0,73.8 145.0,73.8 146.0,72.0 147.0,68.4 148.0,63.3 149.0,57.0"/>
+    <polygon class="s-warn" points="178.0,8.0 195.0,38.0 161.0,38.0"/>
+    <line class="s-warn" x1="178" y1="18" x2="178" y2="28"/>
+    <circle class="s-warn-dot" cx="178" cy="33" r="1.6"/>
+    </svg>
+
+    <span class="module-card-name">Troubleshooting</span>
+    <p>Symptoms, causes and fixes</p>
+  </a>
+</div>
+
+<h2 id="how-the-velocity-is-computed">How the velocity is computed</h2>
+<p>IGM writes the higher-order (Blatter–Pattyn) equations as the minimization of an energy: the viscous dissipation of the ice and the friction at its base, minus the work of gravity (and, at a calving front, of the water pressure). The velocity is the one that makes this energy smallest, and <code>mapping</code> sets what is optimized:</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1"><code>mapping: network</code> (default)</label><label for="__tabbed_1_2"><code>mapping: identity</code></label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p>The weights of a neural network that maps the state of the glacier (ice thickness, surface elevation, Arrhenius factor, basal friction, grid spacing, ...) to the velocity. Training the network means minimizing the same energy over the glacier (Jouvet &amp; Cordonnier, 2023)<sup id="fnref:Jouvet2023b"><a class="footnote-ref" href="#fn:Jouvet2023b">1</a></sup>: it needs no velocity data, and once trained, a new velocity costs a single evaluation.</p>
+<p><figure class="diagram diagram--narrow">
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 892.62 387.26" role="img" aria-label="A neural network maps the glacier state to the velocity: four input grids, c, A, h and s, feed a fully connected network, of weights theta, which returns two output grids, u and v."><g class="dg-grid"><path class="dg-paper" d="M144.48 207.6L8.97 304.36L8.97 99.76L144.48 3Z"/><path class="dg-cells" d="M137.7 212.44L137.7 7.84M144.48 197.37L8.97 294.13M130.93 217.27L130.93 12.68M144.48 187.14L8.97 283.9M124.15 222.11L124.15 17.51M144.48 176.91L8.97 273.67M117.38 226.95L117.38 22.35M144.48 166.68L8.97 263.44M110.6 231.79L110.6 27.19M144.48 156.45L8.97 253.21M103.83 236.63L103.83 32.03M144.48 146.22L8.97 242.98M97.05 241.47L97.05 36.87M144.48 135.99L8.97 232.75M90.28 246.3L90.28 41.7M144.48 125.76L8.97 222.52M83.5 251.14L83.5 46.54M144.48 115.53L8.97 212.29M76.72 255.98L76.72 51.38M144.48 105.3L8.97 202.06M69.95 260.82L69.95 56.22M144.48 95.07L8.97 191.83M63.17 265.66L63.17 61.06M144.48 84.84L8.97 181.6M56.4 270.49L56.4 65.9M144.48 74.61L8.97 171.37M49.62 275.33L49.62 70.73M144.48 64.38L8.97 161.14M42.85 280.17L42.85 75.57M144.48 54.15L8.97 150.91M36.07 285.01L36.07 80.41M144.48 43.92L8.97 140.68M29.3 289.85L29.3 85.25M144.48 33.69L8.97 130.45M22.52 294.68L22.52 90.09M144.48 23.46L8.97 120.22M15.75 299.52L15.75 94.92M144.48 13.23L8.97 109.99"/><path class="dg-frame" d="M144.48 207.6L8.97 304.36L8.97 99.76L144.48 3Z"/></g><g class="dg-grid"><path class="dg-paper" d="M187.06 208.09L51.55 304.85L51.55 100.25L187.06 3.49Z"/><path class="dg-cells" d="M180.28 212.92L180.28 8.32M187.06 197.86L51.55 294.62M173.51 217.76L173.51 13.16M187.06 187.63L51.55 284.39M166.73 222.6L166.73 18M187.06 177.4L51.55 274.16M159.96 227.44L159.96 22.84M187.06 167.17L51.55 263.93M153.18 232.28L153.18 27.68M187.06 156.94L51.55 253.7M146.41 237.11L146.41 32.52M187.06 146.71L51.55 243.47M139.63 241.95L139.63 37.35M187.06 136.48L51.55 233.24M132.85 246.79L132.85 42.19M187.06 126.25L51.55 223.01M126.08 251.63L126.08 47.03M187.06 116.02L51.55 212.78M119.3 256.47L119.3 51.87M187.06 105.79L51.55 202.55M112.53 261.3L112.53 56.71M187.06 95.56L51.55 192.32M105.75 266.14L105.75 61.54M187.06 85.33L51.55 182.09M98.98 270.98L98.98 66.38M187.06 75.1L51.55 171.86M92.2 275.82L92.2 71.22M187.06 64.87L51.55 161.63M85.43 280.66L85.43 76.06M187.06 54.64L51.55 151.4M78.65 285.5L78.65 80.9M187.06 44.41L51.55 141.17M71.88 290.33L71.88 85.73M187.06 34.18L51.55 130.94M65.1 295.17L65.1 90.57M187.06 23.95L51.55 120.71M58.33 300.01L58.33 95.41M187.06 13.72L51.55 110.48"/><path class="dg-frame" d="M187.06 208.09L51.55 304.85L51.55 100.25L187.06 3.49Z"/></g><g class="dg-grid"><path class="dg-paper" d="M229.64 208.57L94.13 305.33L94.13 100.74L229.64 3.97Z"/><path class="dg-cells" d="M222.86 213.41L222.86 8.81M229.64 198.34L94.13 295.1M216.09 218.25L216.09 13.65M229.64 188.11L94.13 284.87M209.31 223.09L209.31 18.49M229.64 177.88L94.13 274.64M202.54 227.92L202.54 23.33M229.64 167.65L94.13 264.41M195.76 232.76L195.76 28.16M229.64 157.42L94.13 254.18M188.98 237.6L188.98 33M229.64 147.19L94.13 243.95M182.21 242.44L182.21 37.84M229.64 136.96L94.13 233.73M175.43 247.28L175.43 42.68M229.64 126.73L94.13 223.5M168.66 252.12L168.66 47.52M229.64 116.5L94.13 213.27M161.88 256.95L161.88 52.35M229.64 106.27L94.13 203.04M155.11 261.79L155.11 57.19M229.64 96.04L94.13 192.81M148.33 266.63L148.33 62.03M229.64 85.81L94.13 182.58M141.56 271.47L141.56 66.87M229.64 75.58L94.13 172.35M134.78 276.31L134.78 71.71M229.64 65.35L94.13 162.12M128.01 281.14L128.01 76.55M229.64 55.12L94.13 151.89M121.23 285.98L121.23 81.38M229.64 44.89L94.13 141.66M114.46 290.82L114.46 86.22M229.64 34.66L94.13 131.43M107.68 295.66L107.68 91.06M229.64 24.43L94.13 121.2M100.9 300.5L100.9 95.9M229.64 14.2L94.13 110.97"/><path class="dg-frame" d="M229.64 208.57L94.13 305.33L94.13 100.74L229.64 3.97Z"/></g><g class="dg-grid"><path class="dg-paper" d="M272.22 209.06L136.71 305.82L136.71 101.22L272.22 4.46Z"/><path class="dg-cells" d="M265.44 213.9L265.44 9.3M272.22 198.83L136.71 295.59M258.67 218.74L258.67 14.14M272.22 188.6L136.71 285.36M251.89 223.57L251.89 18.97M272.22 178.37L136.71 275.13M245.12 228.41L245.12 23.81M272.22 168.14L136.71 264.9M238.34 233.25L238.34 28.65M272.22 157.91L136.71 254.67M231.56 238.09L231.56 33.49M272.22 147.68L136.71 244.44M224.79 242.93L224.79 38.33M272.22 137.45L136.71 234.21M218.01 247.76L218.01 43.17M272.22 127.22L136.71 223.98M211.24 252.6L211.24 48M272.22 116.99L136.71 213.75M204.46 257.44L204.46 52.84M272.22 106.76L136.71 203.52M197.69 262.28L197.69 57.68M272.22 96.53L136.71 193.29M190.91 267.12L190.91 62.52M272.22 86.3L136.71 183.06M184.14 271.95L184.14 67.36M272.22 76.07L136.71 172.83M177.36 276.79L177.36 72.19M272.22 65.84L136.71 162.6M170.59 281.63L170.59 77.03M272.22 55.61L136.71 152.37M163.81 286.47L163.81 81.87M272.22 45.38L136.71 142.14M157.04 291.31L157.04 86.71M272.22 35.15L136.71 131.91M150.26 296.15L150.26 91.55M272.22 24.92L136.71 121.68M143.48 300.98L143.48 96.38M272.22 14.69L136.71 111.45"/><path class="dg-frame" d="M272.22 209.06L136.71 305.82L136.71 101.22L272.22 4.46Z"/></g><g class="dg-grid"><path class="dg-paper" d="M847.04 211.54L711.53 308.3L711.53 103.7L847.04 6.94Z"/><path class="dg-cells" d="M840.26 216.38L840.26 11.78M847.04 201.31L711.53 298.07M833.49 221.22L833.49 16.62M847.04 191.08L711.53 287.84M826.71 226.05L826.71 21.45M847.04 180.85L711.53 277.61M819.94 230.89L819.94 26.29M847.04 170.62L711.53 267.38M813.16 235.73L813.16 31.13M847.04 160.39L711.53 257.15M806.39 240.57L806.39 35.97M847.04 150.16L711.53 246.92M799.61 245.41L799.61 40.81M847.04 139.93L711.53 236.69M792.84 250.24L792.84 45.65M847.04 129.7L711.53 226.46M786.06 255.08L786.06 50.48M847.04 119.47L711.53 216.23M779.29 259.92L779.29 55.32M847.04 109.24L711.53 206M772.51 264.76L772.51 60.16M847.04 99.01L711.53 195.77M765.73 269.6L765.73 65M847.04 88.78L711.53 185.54M758.96 274.43L758.96 69.84M847.04 78.55L711.53 175.31M752.18 279.27L752.18 74.67M847.04 68.32L711.53 165.08M745.41 284.11L745.41 79.51M847.04 58.09L711.53 154.85M738.63 288.95L738.63 84.35M847.04 47.86L711.53 144.62M731.86 293.79L731.86 89.19M847.04 37.63L711.53 134.39M725.08 298.63L725.08 94.03M847.04 27.4L711.53 124.16M718.31 303.46L718.31 98.86M847.04 17.17L711.53 113.93"/><path class="dg-frame" d="M847.04 211.54L711.53 308.3L711.53 103.7L847.04 6.94Z"/></g><g class="dg-grid"><path class="dg-paper" d="M889.62 212.03L754.11 308.79L754.11 104.19L889.62 7.43Z"/><path class="dg-cells" d="M882.84 216.86L882.84 12.27M889.62 201.8L754.11 298.56M876.07 221.7L876.07 17.1M889.62 191.57L754.11 288.33M869.29 226.54L869.29 21.94M889.62 181.34L754.11 278.1M862.52 231.38L862.52 26.78M889.62 171.11L754.11 267.87M855.74 236.22L855.74 31.62M889.62 160.88L754.11 257.64M848.97 241.05L848.97 36.46M889.62 150.65L754.11 247.41M842.19 245.89L842.19 41.29M889.62 140.42L754.11 237.18M835.42 250.73L835.42 46.13M889.62 130.19L754.11 226.95M828.64 255.57L828.64 50.97M889.62 119.96L754.11 216.72M821.86 260.41L821.86 55.81M889.62 109.73L754.11 206.49M815.09 265.25L815.09 60.65M889.62 99.5L754.11 196.26M808.31 270.08L808.31 65.48M889.62 89.27L754.11 186.03M801.54 274.92L801.54 70.32M889.62 79.04L754.11 175.8M794.76 279.76L794.76 75.16M889.62 68.81L754.11 165.57M787.99 284.6L787.99 80M889.62 58.58L754.11 155.34M781.21 289.44L781.21 84.84M889.62 48.35L754.11 145.11M774.44 294.27L774.44 89.68M889.62 38.12L754.11 134.88M767.66 299.11L767.66 94.51M889.62 27.89L754.11 124.65M760.89 303.95L760.89 99.35M889.62 17.66L754.11 114.42"/><path class="dg-frame" d="M889.62 212.03L754.11 308.79L754.11 104.19L889.62 7.43Z"/></g><rect class="dg-box" x="338.17" y="90.68" width="304.29" height="157.5" rx="8"/><path class="dg-edge" d="M370.05 118.67L394.5 109.94M367.34 146.05L397.21 114.06M365.32 176.08L399.23 115.53M364.1 206.99L400.45 116.12M370.05 125.69L394.5 134.42M370.05 150.17L394.5 141.44M367.34 177.55L397.21 145.56M365.32 207.58L399.23 147.03M367.34 129.81L397.21 161.8M370.05 157.19L394.5 165.92M370.05 181.67L394.5 172.94M367.34 209.05L397.21 177.06M365.32 131.28L399.23 191.83M367.34 161.31L397.21 193.3M370.05 188.69L394.5 197.42M370.05 213.17L394.5 204.44M364.1 131.87L400.45 222.74M365.32 162.78L399.23 223.33M367.34 192.81L397.21 224.8M370.05 220.19L394.5 228.92M414.76 106.43L437.99 106.43M412.81 131.87L439.93 112.49M410.31 160.88L442.44 114.98M408.74 191.48L444.01 115.88M407.77 222.58L444.98 116.28M412.81 112.49L439.93 131.87M414.76 137.93L437.99 137.93M412.81 163.37L439.93 143.99M410.31 192.38L442.44 146.48M408.74 222.98L444.01 147.38M410.31 114.98L442.44 160.88M412.81 143.99L439.93 163.37M414.76 169.43L437.99 169.43M412.81 194.87L439.93 175.49M410.31 223.88L442.44 177.98M408.74 115.88L444.01 191.48M410.31 146.48L442.44 192.38M412.81 175.49L439.93 194.87M414.76 200.93L437.99 200.93M412.81 226.37L439.93 206.99M407.77 116.28L444.98 222.58M408.74 147.38L444.01 222.98M410.31 177.98L442.44 223.88M412.81 206.99L439.93 226.37M414.76 232.43L437.99 232.43M458.86 106.43L482.09 106.43M456.91 131.87L484.03 112.49M454.41 160.88L486.54 114.98M452.84 191.48L488.11 115.88M451.87 222.58L489.08 116.28M456.91 112.49L484.03 131.87M458.86 137.93L482.09 137.93M456.91 163.37L484.03 143.99M454.41 192.38L486.54 146.48M452.84 222.98L488.11 147.38M454.41 114.98L486.54 160.88M456.91 143.99L484.03 163.37M458.86 169.43L482.09 169.43M456.91 194.87L484.03 175.49M454.41 223.88L486.54 177.98M452.84 115.88L488.11 191.48M454.41 146.48L486.54 192.38M456.91 175.49L484.03 194.87M458.86 200.93L482.09 200.93M456.91 226.37L484.03 206.99M451.87 116.28L489.08 222.58M452.84 147.38L488.11 222.98M454.41 177.98L486.54 223.88M456.91 206.99L484.03 226.37M458.86 232.43L482.09 232.43M502.96 106.43L526.19 106.43M501.01 131.87L528.13 112.49M498.51 160.88L530.64 114.98M496.94 191.48L532.21 115.88M495.97 222.58L533.18 116.28M501.01 112.49L528.13 131.87M502.96 137.93L526.19 137.93M501.01 163.37L528.13 143.99M498.51 192.38L530.64 146.48M496.94 222.98L532.21 147.38M498.51 114.98L530.64 160.88M501.01 143.99L528.13 163.37M502.96 169.43L526.19 169.43M501.01 194.87L528.13 175.49M498.51 223.88L530.64 177.98M496.94 115.88L532.21 191.48M498.51 146.48L530.64 192.38M501.01 175.49L528.13 194.87M502.96 200.93L526.19 200.93M501.01 226.37L528.13 206.99M495.97 116.28L533.18 222.58M496.94 147.38L532.21 222.98M498.51 177.98L530.64 223.88M501.01 206.99L528.13 226.37M502.96 232.43L526.19 232.43M547.06 106.43L570.29 106.43M545.11 131.87L572.23 112.49M542.61 160.88L574.74 114.98M541.04 191.48L576.31 115.88M540.07 222.58L577.28 116.28M545.11 112.49L572.23 131.87M547.06 137.93L570.29 137.93M545.11 163.37L572.23 143.99M542.61 192.38L574.74 146.48M541.04 222.98L576.31 147.38M542.61 114.98L574.74 160.88M545.11 143.99L572.23 163.37M547.06 169.43L570.29 169.43M545.11 194.87L572.23 175.49M542.61 223.88L574.74 177.98M541.04 115.88L576.31 191.48M542.61 146.48L574.74 192.38M545.11 175.49L572.23 194.87M547.06 200.93L570.29 200.93M545.11 226.37L572.23 206.99M540.07 116.28L577.28 222.58M541.04 147.38L576.31 222.98M542.61 177.98L574.74 223.88M545.11 206.99L572.23 226.37M547.06 232.43L570.29 232.43M587.84 114.06L617.71 146.05M590.55 141.44L615 150.17M590.55 165.92L615 157.19M587.84 193.3L617.71 161.31M585.82 223.33L619.73 162.78M585.82 115.53L619.73 176.08M587.84 145.56L617.71 177.55M590.55 172.94L615 181.67M590.55 197.42L615 188.69M587.84 224.8L617.71 192.81"/><circle class="dg-node" cx="360.22" cy="122.18" r="10.43"/><circle class="dg-node" cx="360.22" cy="153.68" r="10.43"/><circle class="dg-node" cx="360.22" cy="185.18" r="10.43"/><circle class="dg-node" cx="360.22" cy="216.68" r="10.43"/><circle class="dg-node" cx="404.32" cy="106.43" r="10.43"/><circle class="dg-node" cx="404.32" cy="137.93" r="10.43"/><circle class="dg-node" cx="404.32" cy="169.43" r="10.43"/><circle class="dg-node" cx="404.32" cy="200.93" r="10.43"/><circle class="dg-node" cx="404.32" cy="232.43" r="10.43"/><circle class="dg-node" cx="448.42" cy="106.43" r="10.43"/><circle class="dg-node" cx="448.42" cy="137.93" r="10.43"/><circle class="dg-node" cx="448.42" cy="169.43" r="10.43"/><circle class="dg-node" cx="448.42" cy="200.93" r="10.43"/><circle class="dg-node" cx="448.42" cy="232.43" r="10.43"/><circle class="dg-node" cx="492.52" cy="106.43" r="10.43"/><circle class="dg-node" cx="492.52" cy="137.93" r="10.43"/><circle class="dg-node" cx="492.52" cy="169.43" r="10.43"/><circle class="dg-node" cx="492.52" cy="200.93" r="10.43"/><circle class="dg-node" cx="492.52" cy="232.43" r="10.43"/><circle class="dg-node" cx="536.62" cy="106.43" r="10.43"/><circle class="dg-node" cx="536.62" cy="137.93" r="10.43"/><circle class="dg-node" cx="536.62" cy="169.43" r="10.43"/><circle class="dg-node" cx="536.62" cy="200.93" r="10.43"/><circle class="dg-node" cx="536.62" cy="232.43" r="10.43"/><circle class="dg-node" cx="580.72" cy="106.43" r="10.43"/><circle class="dg-node" cx="580.72" cy="137.93" r="10.43"/><circle class="dg-node" cx="580.72" cy="169.43" r="10.43"/><circle class="dg-node" cx="580.72" cy="200.93" r="10.43"/><circle class="dg-node" cx="580.72" cy="232.43" r="10.43"/><circle class="dg-node" cx="624.82" cy="153.68" r="10.43"/><circle class="dg-node" cx="624.82" cy="185.18" r="10.43"/><path class="dg-arrow" d="M290.92 169.43L314.42 169.43"/><path class="dg-arrow-head" d="M322.42 169.43L314.42 173.93L314.42 164.93Z"/><path class="dg-arrow" d="M659.47 169.43L682.97 169.43"/><path class="dg-arrow-head" d="M690.97 169.43L682.97 173.93L682.97 164.93Z"/><path class="dg-arrow" d="M489.37 301.73L489.37 278.23"/><path class="dg-arrow-head" d="M489.37 270.23L493.87 278.23L484.87 278.23Z"/><text class="dg-math" x="13.72" y="339.53" font-size="22.4" text-anchor="middle"><tspan class="dg-bf">c</tspan><tspan class="dg-it" font-size="15.9" dy="3.36">H</tspan></text><text class="dg-math" x="54.67" y="339.53" font-size="22.4" text-anchor="middle"><tspan class="dg-bf">A</tspan><tspan class="dg-it" font-size="15.9" dy="3.36">H</tspan></text><text class="dg-math" x="95.62" y="339.53" font-size="22.4" text-anchor="middle"><tspan class="dg-bf">h</tspan><tspan class="dg-it" font-size="15.9" dy="3.36">H</tspan></text><text class="dg-math" x="136.57" y="339.53" font-size="22.4" text-anchor="middle"><tspan class="dg-bf">s</tspan><tspan class="dg-it" font-size="15.9" dy="3.36">H</tspan></text><text class="dg-math" x="489.37" y="339.53" font-size="22.4" text-anchor="middle"><tspan class="dg-bfit">θ</tspan></text><text class="dg-math" x="716.17" y="339.53" font-size="22.4" text-anchor="middle"><tspan class="dg-bf">u</tspan><tspan class="dg-it" font-size="15.9" dy="3.36">H</tspan></text><text class="dg-math" x="757.12" y="339.53" font-size="22.4" text-anchor="middle"><tspan class="dg-bf">v</tspan><tspan class="dg-it" font-size="15.9" dy="3.36">H</tspan></text><text class="dg-note" x="75.15" y="379.22" font-size="21" text-anchor="middle">inputs</text><text class="dg-note" x="490.95" y="379.22" font-size="21" text-anchor="middle">weights</text><text class="dg-note" x="736.65" y="379.22" font-size="21" text-anchor="middle">outputs</text></svg></p>
+<p><figcaption>The neural network, of weights θ, maps the glacier state (c<sub>H</sub>, A<sub>H</sub>, h<sub>H</sub>, s<sub>H</sub>) to the velocity (u<sub>H</sub>, v<sub>H</sub>).</figcaption>
+</figure></p>
+</div>
+<div class="tabbed-block">
+<p>The velocity values themselves: a classical solver, which solves the ice flow at every time step (<code>retrain_freq: 1</code>), e.g. with the Newton–CG method (<code>optimizer: cg_newton</code>). It is the reference for the network; the <a href="../#choosing-a-setup">overview</a> compares the three setups.</p>
+</div>
+</div>
+</div>
+<h2 id="training-a-network-during-the-run">Training a network during the run</h2>
+<p>The network is trained at the start of the run, then retrained every few time steps; between two trainings, it starts from its previous weights, so a few iterations suffice.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Default</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nbit_init</code></td>
+<td><code>300</code></td>
+<td>iterations of the initial training</td>
+</tr>
+<tr>
+<td><code>nbit</code></td>
+<td><code>5</code></td>
+<td>iterations of each retraining</td>
+</tr>
+<tr>
+<td><code>retrain_freq</code></td>
+<td><code>5</code></td>
+<td>time steps between two retrainings</td>
+</tr>
+<tr>
+<td><code>adam.lr_init</code></td>
+<td><code>2e-3</code></td>
+<td>learning rate of the initial training</td>
+</tr>
+<tr>
+<td><code>adam.lr</code></td>
+<td><code>5e-4</code></td>
+<td>learning rate of the retraining</td>
+</tr>
+<tr>
+<td><code>inputs</code></td>
+<td><code>[thk, usurf, arrhenius, tau_ref, dX]</code></td>
+<td>fields read by the network</td>
+</tr>
+<tr>
+<td><code>network.architecture</code></td>
+<td><code>dahunet</code></td>
+<td>architecture of the network</td>
+</tr>
+</tbody>
+</table>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:3"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Schedules</label><label for="__tabbed_2_2">Reusing a trained network</label><label for="__tabbed_2_3">Architectures</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p><code>nbit</code>, <code>retrain_freq</code> and <code>adam.lr</code> can follow a schedule over model time, <code>[[t_0, v_0], [t_1, v_1], ...]</code>, where <code>v_k</code> applies from <code>t_k</code> (in years) on, e.g. to train more while the network is still learning the glacier:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">processes</span><span class="p">:</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">iceflow</span><span class="p">:</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">nbit</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[[</span><span class="nv">0.0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">25</span><span class="p p-Indicator">],</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">50.0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">5</span><span class="p p-Indicator">]]</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="nt">retrain_freq</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[[</span><span class="nv">0.0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">1</span><span class="p p-Indicator">],</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">50.0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">5</span><span class="p p-Indicator">]]</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">time</span><span class="p">:</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="nt">step_max</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[[</span><span class="nv">0.0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0.01</span><span class="p p-Indicator">],</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">50.0</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0.1</span><span class="p p-Indicator">]]</span>
+</span></code></pre></div>
+<p>For the first 50 years, the network is retrained at every time step with 25 iterations, and time steps are at most 0.01 years; then every 5 time steps with 5 iterations, and at most 0.1 years. The <a href="../../time/">time</a> module also accepts a schedule for <code>cfl</code>.</p>
+</div>
+<div class="tabbed-block">
+<p>With <code>network.save_model: true</code>, the network is saved in the output folder of the run: <code>emulator_init.keras</code> after the initial training, and <code>emulator_final.keras</code> at the end. Another run with the same settings can start from either file and skip its own initial training, e.g. each run of a forcing or parameter sweep that starts from the same state (Gregov et al., 2026)<sup id="fnref3:Gregov2026b"><a class="footnote-ref" href="#fn:Gregov2026b">2</a></sup>:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">processes</span><span class="p">:</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">iceflow</span><span class="p">:</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">nbit_init</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">network</span><span class="p">:</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="nt">pretrained</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="nt">pretrained_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">outputs/2026-12-15/10-00-00/emulator_init.keras</span>
+</span></code></pre></div>
+<p>A relative <code>pretrained_path</code> is taken from the folder <code>igm_run</code> is launched from. The settings the network depends on (vertical basis, inputs, sliding law, ...) must be the same in both runs; IGM checks them when it loads the file, as for a <a href="../../../../emulators/pretrained_emulator/#what-you-must-not-change-and-why">pretrained emulator</a>. Only the weights are saved, not the state of the optimizer.</p>
+</div>
+<div class="tabbed-block">
+<p>The default, <code>dahunet</code>, also derives cheap velocity estimates from low-order ice-flow balances (<code>network.params.features</code>), which make the training faster and more robust (Gregov et al., 2026)<sup id="fnref2:Gregov2026"><a class="footnote-ref" href="#fn:Gregov2026">3</a></sup>. The others (<code>network.architecture</code>, all listed in the <a href="../parameters/">parameters</a>) include <code>cnn</code>, <code>fno</code> (a Fourier neural operator) and <code>hybrid_dahunet_fno</code>. On marine glaciers, the Fourier layers of <code>fno</code> and <code>hybrid_dahunet_fno</code> capture the long-distance coupling of the velocity of an ice shelf, which a convolutional network of limited reach cannot.</p>
+</div>
+</div>
+</div>
+<h2 id="physics">Physics</h2>
+<h3 id="viscosity">Viscosity</h3>
+<p>Ice follows Glen's flow law, with the Arrhenius factor <code>viscosity.arrhenius</code> (78 MPa<sup>−3</sup> yr<sup>−1</sup> by default, in MPa<sup>−</sup>ⁿ yr<sup>−1</sup> for an exponent <code>viscosity.exponent</code> other than 3) and the <code>viscosity.enhancement_factor</code>. The value of <code>arrhenius</code> is used unless the field is given in the inputs or computed from the ice temperature by the <a href="../../arrhenius/">arrhenius</a> module; the enhancement factor multiplies the value of <code>arrhenius</code> and the field of the arrhenius module, not a field given in the inputs. The ice flow uses one Arrhenius factor per column (<a href="../numerics/#energy-functional">model and numerics</a>).</p>
+<h3 id="sliding">Sliding</h3>
+<p>The basal shear stress <span class="arithmatex">\(\tau_b\)</span> follows <code>sliding.law</code>, with <span class="arithmatex">\(u_b\)</span> the basal velocity: <code>tau_ref</code> is the basal shear stress at the sliding speed <code>u_ref</code>, and <code>exponent</code> is <span class="arithmatex">\(m\)</span>. The field <code>tau_ref</code> is taken from the inputs if they hold it, and set to the value of <code>sliding.tau_ref</code> otherwise.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:4"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><input id="__tabbed_3_3" name="__tabbed_3" type="radio" /><input id="__tabbed_3_4" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1"><code>weertman</code> (default)</label><label for="__tabbed_3_2"><code>budd</code></label><label for="__tabbed_3_3"><code>mohr_coulomb</code></label><label for="__tabbed_3_4"><code>regu_coulomb</code></label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="arithmatex">\[\tau_b = \tau_\mathrm{ref}\,\left(\frac{|u_b|}{u_\mathrm{ref}}\right)^{1/m}\]</div>
+<p>The power law, with <code>tau_ref</code>, <code>u_ref</code> and <code>exponent</code> only. The former friction coefficient <code>slidingco</code> (IGM 3.1) is <span class="arithmatex">\(\tau_\mathrm{ref}\,u_\mathrm{ref}^{-1/m}\)</span>.</p>
+</div>
+<div class="tabbed-block">
+<div class="arithmatex">\[\tau_b = \tau_\mathrm{ref}\,\left(\frac{N}{N_\mathrm{ref}}\right)^q\,\left(\frac{|u_b|}{u_\mathrm{ref}}\right)^{1/m}\]</div>
+<p>The power law scaled by the effective pressure <span class="arithmatex">\(N\)</span> (Budd et al., 1979)<sup id="fnref:Budd1979"><a class="footnote-ref" href="#fn:Budd1979">4</a></sup>, with <code>N_ref</code> and <code>q_exponent</code>.</p>
+</div>
+<div class="tabbed-block">
+<div class="arithmatex">\[\tau_b = N \tan\varphi\,\left(\frac{|u_b|}{u_\mathrm{ref}}\right)^{1/m}\]</div>
+<p>The pseudo-plastic law of PISM, with the friction angle <code>phi</code> (or <code>phi_min</code> and <code>phi_max</code>, interpolated between the bed elevations <code>bed_min</code> and <code>bed_max</code>), the bounds <code>tauc_min</code> and <code>tauc_max</code> of the yield stress, and its value <code>tauc_ice_free</code> in ice-free cells.</p>
+</div>
+<div class="tabbed-block">
+<div class="arithmatex">\[\tau_b = \mu N\,\left(\frac{|u_b|^{p}}{|u_b|^{p} + u_c^{p}}\right)^{1/(m+1)}, \quad p = 1+\frac{1}{m}, \quad u_c = u_\mathrm{ref}\,\left(\frac{\mu N}{\tau_\mathrm{ref}}\right)^m\]</div>
+<p>The law of <code>weertman</code> at low speed and the Coulomb limit <span class="arithmatex">\(\mu N\)</span> at high speed (Shapero et al., 2021)<sup id="fnref:Shapero2021"><a class="footnote-ref" href="#fn:Shapero2021">5</a></sup>, with <code>mu</code>.</p>
+</div>
+</div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Laws with the effective pressure</p>
+<p>With <code>budd</code>, <code>mohr_coulomb</code> and <code>regu_coulomb</code>, <span class="arithmatex">\(N\)</span> comes from the <a href="../../subglacial_hydrology/">subglacial_hydrology</a> module: add <code>effective_pressure</code> to <code>inputs</code> and list <code>subglacial_hydrology</code> before <code>iceflow</code> in the processes. With the <a href="../../enthalpy/">enthalpy</a> module, the law must be <code>weertman</code> or <code>mohr_coulomb</code>.</p>
+</div>
+<h2 id="marine-and-lake-terminating-glaciers">Marine and lake-terminating glaciers</h2>
+<p>By default, the ice flow treats floating ice as grounded. A marine or lake-terminating glacier needs:</p>
+<ol>
+<li>the <code>floating</code> energy component, so that the water pressure acts on the calving front;</li>
+<li>a water level, given by the <a href="../../../inputs/local/"><code>local</code></a> input module and listed in <code>inputs</code> (see <a href="../../thk/"><code>thk</code></a> for the flotation);</li>
+<li>no basal friction under floating ice, <code>sliding.use_mask_gr: true</code> (by default, it keeps its <code>tau_ref</code>); <code>sliding.use_subgrid_gl: true</code> then weights the friction by the grounded fraction of the area around each node, so that it follows the grounding line within a cell (Leguy et al., 2021)<sup id="fnref:Leguy2021"><a class="footnote-ref" href="#fn:Leguy2021">6</a></sup> (with <code>mohr_coulomb</code>, set <code>tauc_min: 0</code>);</li>
+<li>for sea water, its density and the matching <code>thk.ratio_density</code>;</li>
+<li>the sides of the domain open to the water, <code>physics.cf_eswn</code>, among <code>E</code>, <code>S</code>, <code>W</code> and <code>N</code>.</li>
+</ol>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nt">inputs</span><span class="p">:</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">local</span><span class="p">:</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">water_level</span><span class="p">:</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">      </span><span class="nt">include</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">      </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0</span><span class="w">               </span><span class="c1"># m</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nt">processes</span><span class="p">:</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">  </span><span class="nt">iceflow</span><span class="p">:</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="nt">physics</span><span class="p">:</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">      </span><span class="nt">energy_components</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">viscosity</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">gravity</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">sliding</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">floating</span><span class="p p-Indicator">]</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">      </span><span class="nt">water_density</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1028.0</span><span class="w">    </span><span class="c1"># kg/m3, sea water</span>
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">      </span><span class="nt">cf_eswn</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">E</span><span class="p p-Indicator">]</span><span class="w">             </span><span class="c1"># east side open to the water</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">      </span><span class="nt">sliding</span><span class="p">:</span>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">        </span><span class="nt">use_mask_gr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">        </span><span class="nt">use_subgrid_gl</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span><span class="nt">inputs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">thk</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">usurf</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">arrhenius</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">tau_ref</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">dX</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">water_level</span><span class="p p-Indicator">]</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="w">  </span><span class="nt">thk</span><span class="p">:</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="w">    </span><span class="nt">ratio_density</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.8852</span><span class="w">      </span><span class="c1"># 910 / 1028</span>
+</span></code></pre></div>
+<p>The calving front then moves with the laws of <a href="../../calving_rate/"><code>calving_rate</code></a>, and floating ice melts with <a href="../../bmb/"><code>bmb</code></a>, forced by <a href="../../ocean/"><code>ocean</code></a>. The <a href="#marine-and-lake-termini">recommendations</a> list the settings that worked in the study of these glaciers (Gregov et al., 2026)<sup id="fnref:Gregov2026b"><a class="footnote-ref" href="#fn:Gregov2026b">2</a></sup>.</p>
+<h2 id="resolution-and-discretization">Resolution and discretization</h2>
+<p>The velocity in each ice column is a combination of <code>Nz</code> vertical functions, chosen with <code>numerics.basis_vertical</code>:</p>
+<table>
+<thead>
+<tr>
+<th><code>basis_vertical</code></th>
+<th><code>Nz</code></th>
+<th>Velocity in each column</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lagrange</code> (default)</td>
+<td>≥ 2</td>
+<td>piecewise polynomials on <code>Nz</code> levels, packed towards the bed by <code>vert_spacing</code></td>
+<td>a detailed vertical profile</td>
+</tr>
+<tr>
+<td><code>molho</code></td>
+<td>2</td>
+<td>a sliding part and a shear part, with the shallow-ice profile</td>
+<td>most glaciers, at a lower cost</td>
+</tr>
+<tr>
+<td><code>ssa</code></td>
+<td>1</td>
+<td>depth-averaged</td>
+<td>ice shelves and fast-sliding ice</td>
+</tr>
+<tr>
+<td><code>legendre</code></td>
+<td>≥ 1</td>
+<td>polynomials of increasing degree</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><code>numerics.basis_horizontal</code> sets how the energy is integrated in each cell. The default, <code>central</code>, uses one point per cell and is the cheapest; with the classical solver, it can let neighboring cells move in opposite directions without changing the energy (a checkerboard pattern), which <code>q1</code>, <code>p1</code> and <code>mac</code> rule out. The network mapping is not affected. <code>numerics.precision</code> is <code>single</code> (the default) or <code>double</code>.</p>
+<h2 id="boundary-conditions">Boundary conditions</h2>
+<p>The conditions listed in <code>bcs</code> apply to the velocity:</p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frozen_bed</code></td>
+<td>no sliding: <span class="arithmatex">\(\mathbf{u} = \mathbf{0}\)</span> at the bed</td>
+</tr>
+<tr>
+<td><code>periodic_ns</code>, <code>periodic_we</code></td>
+<td>periodic domain in the north–south or west–east direction</td>
+</tr>
+<tr>
+<td><code>no_inflow</code></td>
+<td>no inflow of ice across the borders of the domain</td>
+</tr>
+<tr>
+<td><code>dirichlet</code></td>
+<td>velocity prescribed on the borders by <code>bc.dirichlet.{left,right,top,bottom}</code>: a scalar sets both components, a pair <code>[u, v]</code> each one, <code>null</code> leaves the border free</td>
+</tr>
+</tbody>
+</table>
+<p>For instance, ice entering at 300 m yr<sup>−1</sup> through the left border, uniform over the depth (the value is given to every vertical degree of freedom, which are velocities at the levels, or at the bed and the surface with MOLHO):</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">processes</span><span class="p">:</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">iceflow</span><span class="p">:</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nt">bcs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">dirichlet</span><span class="p p-Indicator">]</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="nt">bc</span><span class="p">:</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">      </span><span class="nt">dirichlet</span><span class="p">:</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">        </span><span class="nt">left</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">300</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">0</span><span class="p p-Indicator">]</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">        </span><span class="nt">right</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">        </span><span class="nt">top</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">        </span><span class="nt">bottom</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span>
+</span></code></pre></div>
+<h2 id="vertical-velocity">Vertical velocity</h2>
+<p>The module can also compute the vertical velocity <span class="arithmatex">\(w\)</span>, with <code>vertical_velocity.enabled: true</code>, to track particles in 3D (<code>particles.tracking.method: "3d"</code>) or to save <code>W</code>, <code>wvelsurf</code> and <code>wvelbase</code>. The <a href="../../enthalpy/">enthalpy</a> module does not need it: it computes the velocity across its own thermal levels. The method is described in <a href="../numerics/#vertical-velocity">model and numerics</a>.</p>
+<h2 id="recommendations">Recommendations</h2>
+<p>These recommendations come from tests of IGM's ice flow on real glaciers: mountain glaciers with a network trained online (Gregov et al., 2026)<sup id="fnref:Gregov2026"><a class="footnote-ref" href="#fn:Gregov2026">3</a></sup> or pretrained (Rosier et al., 2026)<sup id="fnref:Rosier2026"><a class="footnote-ref" href="#fn:Rosier2026">7</a></sup>, marine and lake-terminating glaciers (Gregov et al., 2026)<sup id="fnref2:Gregov2026b"><a class="footnote-ref" href="#fn:Gregov2026b">2</a></sup>, and, in the model paper, a calibration of Aletsch Glacier and the onset of a glaciation of the Alps at grid spacings from 6 km to 200 m, on one RTX 4090 GPU with 24 GB (Jouvet et al., 2026)<sup id="fnref:Jouvet2026"><a class="footnote-ref" href="#fn:Jouvet2026">8</a></sup>. Their figures hold for the glaciers and setups of these studies; elsewhere, they are a starting point, to <a href="#checking-an-emulator">check</a>.</p>
+<h3 id="any-setup">Any setup</h3>
+<div class="grid">
+<div class="admonition success">
+<p class="admonition-title">Do</p>
+<ul>
+<li>Use the <strong>MOLHO</strong> vertical basis (<code>basis_vertical: molho</code>, <code>Nz: 2</code>) unless you need a detailed vertical profile: it represents both the plug flow of fast or floating ice and the vertical shear of grounded ice. The <a href="../../enthalpy/">enthalpy</a> has its own vertical grid, so this does not limit the thermal resolution.</li>
+<li>Expect a <strong>detailed vertical profile</strong> to cost memory more than time: on the Alps, with a network trained online, <code>basis_vertical: lagrange</code> with <code>Nz: 10</code> took only about 10 % more run time than MOLHO, but no longer fit on the GPU below 400 m, against 300 m with MOLHO.</li>
+<li>Keep <strong>single precision</strong>: on Pine Island Glacier, the classical solver ran up to 3.7 times faster than in double precision, with half the memory, for a difference in velocity below 0.03 %.</li>
+<li>Use <code>basis_horizontal: q1</code> with the <strong>classical solver</strong>: the default <code>central</code> leaves it free to add checkerboard patterns.</li>
+<li><strong>Run on a GPU</strong>: a 500-year run of the Alps at 400 m took about 6 minutes, about 120 times less than on a 32-core CPU.</li>
+<li><strong>Share the GPU between small runs</strong>, which leave it under-occupied: in an <a href="../../../../hydra/optuna_cluster/">Optuna calibration</a> of Aletsch Glacier at 100 m (132 × 225 cells) with the pretrained emulator, ten runs shared the GPU, for about 600 runs of 140 years in 100 minutes.</li>
+<li>Budget <strong>about 8 times the run time per halving of the grid spacing</strong> on fine grids (from 1200 m down on the Alps): four times the cells, and twice the time steps through the CFL condition. At 300 m (6 × 10<sup>6</sup> cells), a time step of the ice flow took about 0.2 s.</li>
+</ul>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Avoid</p>
+<ul>
+<li><strong>A coarse grid to save time</strong>: while the GPU is under-occupied (below about 10<sup>5</sup> cells), halving the grid spacing of the Alps cost only 1.4 to 2 times more.</li>
+<li><strong>Splitting one run across GPUs</strong>: a simulation runs on a single GPU; <a href="../../../../hydra/distributed_computing/#running-on-several-gpus">give the others</a> to other runs.</li>
+</ul>
+</div>
+</div>
+<h3 id="network-trained-online">Network trained online</h3>
+<div class="grid">
+<div class="admonition success">
+<p class="admonition-title">Do</p>
+<ul>
+<li>Keep the default <strong><code>dahunet</code></strong> with its physics-based input features: on mountain glaciers, it is much more robust to the choice of settings than a network fed with the raw fields, and two to four times more accurate for the same run time.</li>
+<li>Give the network <strong>more iterations when the geometry changes fast</strong> (onset of a forcing, front collapse), and fewer close to equilibrium, with a <a href="#training-a-network-during-the-run">schedule</a>.</li>
+<li>Try a <strong>small network retrained at every time step</strong>: on the Alps at 300 m, a network of 3.2 × 10<sup>4</sup> weights with one <code>adam</code> iteration per time step (<code>nbit: 1</code>, <code>retrain_freq: 1</code>) had an L2 error of 5.2 m yr<sup>−1</sup> in depth-averaged speed against the classical solver, and an ice volume within 1 % after 200 years.</li>
+<li><strong>Check the GPU memory</strong> before refining the grid: on the Alps (MOLHO), the training needed about 3.3 GiB per million cells, and filled the GPU at 6 × 10<sup>6</sup> cells (300 m). This memory also grows with the depth of the network.</li>
+</ul>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Avoid</p>
+<ul>
+<li><strong>Enlarging the network</strong> to make it more accurate: what matters is the smallest network that the few iterations of each retraining can bring to the solution. To gain accuracy, retrain it more often or longer (<code>retrain_freq</code>, <code>nbit</code>).</li>
+<li>A <strong>plain <code>fno</code></strong> on mountain glaciers: on Aletsch Glacier, it solved one state well from scratch, but lost most of its accuracy from one time step to the next.</li>
+</ul>
+</div>
+</div>
+<h3 id="pretrained-emulator">Pretrained emulator</h3>
+<div class="grid">
+<div class="admonition success">
+<p class="admonition-title">Do</p>
+<ul>
+<li>Use <strong><code>dahunet_mini.keras</code></strong>, the emulator selected in its paper: the larger <code>dahunet.keras</code> is hardly more accurate, and the smaller <code>dahunet_micro.keras</code> is clearly less accurate in the tail of its errors.</li>
+<li>Stay within its <a href="../../../../emulators/pretrained_emulator/#validity-envelope"><strong>validity envelope</strong></a>: land-terminating mountain glaciers and ice caps, a grid spacing from 50 to 250 m, and an Arrhenius factor and <code>tau_ref</code> in its training ranges. Inside it, its errors do not build up: the ice volume stayed within 6 % of the classical solver over 500-year advance–retreat cycles.</li>
+<li>Give it <strong>fields that vary in space</strong> when you have them, such as <code>tau_ref</code> from an inversion or <code>arrhenius</code> from the <a href="../../enthalpy/">enthalpy</a>, with their values in the training ranges. Each training glacier had uniform fields, but the network computes the velocity of a cell from the inputs around it, and the two factors were sampled independently.</li>
+<li>Use it for <strong>the largest grids</strong>: evaluated only, it needed about 1.1 GiB of GPU memory per million cells, a third of a network trained online, and ran 500 years of the Alps at 200 m (1.4 × 10<sup>7</sup> cells) in less than one hour.</li>
+</ul>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Avoid</p>
+<ul>
+<li><strong>Marine or lake-terminating glaciers, floating ice and ice sheets</strong>: it was trained on land-terminating glaciers only.</li>
+<li><strong>Grids much coarser than 250 m</strong>: on the Alps, its error in depth-averaged speed grew from 2.3 m yr<sup>−1</sup> at 300 m to 99 m yr<sup>−1</sup> at 1200 m. A network trained online, retrained at each resolution, keeps a moderate error there.</li>
+</ul>
+</div>
+</div>
+<h3 id="marine-and-lake-termini">Marine and lake termini</h3>
+<div class="grid">
+<div class="admonition success">
+<p class="admonition-title">Do</p>
+<ul>
+<li>Use <code>network.architecture: hybrid_dahunet_fno</code>, with <code>water_level</code> in <code>inputs</code>: its <strong>Fourier layers</strong> capture the long-range coupling of ice shelves and fast ice streams.</li>
+<li>Train it with <strong><code>optimizer: ss_esoap</code></strong>, more efficient than <code>adam</code> on these glaciers; the study used <code>ss_esoap.lr: 3.0e-4</code> (the default) and <code>ss_esoap.lr_init: 3.0e-4</code> (default 1e-3).</li>
+<li>Let <strong><code>init_stop.enabled: true</code></strong> end the initial training, with <code>nbit_init</code> as its cap (4000 in the study); the automatic stop costs one classical solve of the initial state.</li>
+<li><strong>Save the network</strong> after its initial training (<code>network.save_model: true</code>) and <a href="#training-a-network-during-the-run">reuse it</a> in the other runs of a sweep.</li>
+<li>Start from <strong>25 to 50 iterations every second time step</strong> while the forcing sets in, then 10 to 20 (<code>nbit</code> and <code>retrain_freq</code> as schedules): the surface speed stayed within 3–4 % of the classical solver on Sermeq Kujalleq and Pine Island Glacier, for runs 7 to 12 times faster. Beyond about 20 iterations, the error no longer decreased.</li>
+</ul>
+</div>
+<div class="admonition failure">
+<p class="admonition-title">Avoid</p>
+<ul>
+<li>The network on <strong>small or short runs</strong>: its initial training takes a few minutes, so on Mendenhall Glacier (a few hundred time steps), the classical solver was nearly as fast, and exact. On mountain glaciers, the network is the fastest option in all cases.</li>
+<li><strong>Relying on the run to correct itself</strong>: unlike on land, the error of a marine run is not damped by the geometry, because the network reacts too weakly to its own drift. Check it as below.</li>
+</ul>
+</div>
+</div>
+<h3 id="checking-an-emulator">Checking an emulator</h3>
+<div class="admonition example">
+<p class="admonition-title">Two checks</p>
+<ul>
+<li><strong>The most complete:</strong> run one member of an ensemble with the classical solver (<code>mapping: identity</code>, <code>optimizer: cg_newton</code>), affordable when it takes a few hours at most.</li>
+<li><strong>A cheaper one:</strong> save the state at a few times of interest (e.g. before and after a grounding-line jump), solve these states with the classical solver, and compare with the network on the same states. This measures the error of the network itself, without the drift of the trajectory, which is what the retraining controls.</li>
+</ul>
+</div>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<details class="bug">
+<summary>Velocities blow up, or turn to NaN</summary>
+<p><strong>Possible cause:</strong> a learning rate that is too large. <strong>Fix:</strong> lower <code>adam.lr</code> and <code>adam.lr_init</code>.</p>
+</details>
+<details class="bug">
+<summary>The energy oscillates and does not level off</summary>
+<p><strong>Possible causes:</strong> too few iterations, or a learning rate that is too large. <strong>Fix:</strong> raise <code>nbit</code> and <code>nbit_init</code>, lower the learning rate, and compare with the classical solver.</p>
+</details>
+<details class="bug">
+<summary>A checkerboard pattern in the velocity (classical solver)</summary>
+<p><strong>Possible cause:</strong> the zero-energy modes of <code>basis_horizontal: central</code>. <strong>Fix:</strong> use <code>basis_horizontal: q1</code> (or <code>p1</code>, <code>mac</code>).</p>
+</details>
+<details class="bug">
+<summary>Huge speeds on floating or very thin ice, and tiny time steps</summary>
+<p><strong>Possible cause:</strong> the velocity of floating ice without anchor to grounded ice, or of ice a few centimeters thick, is undetermined. <strong>Fix:</strong> set <code>thk.remove_rigid_body_modes: true</code>, and set ice thinner than about 1 cm to zero with a small <a href="../../../user_modules/#example-removing-thin-ice">user module</a>, rather than letting it decay.</p>
+</details>
+<details class="bug">
+<summary>The classical solver stops early, with velocities a few percent off</summary>
+<p><strong>Possible cause:</strong> a <code>cg_newton.damping</code> that dominates the Hessian of the energy, such as 1e-6, the default before IGM 3.3.1: the Newton steps shrink until the line search fails, and the solve stops as if converged. <strong>Fix:</strong> remove <code>cg_newton.damping</code> (default 1e-16).</p>
+</details>
+<details class="bug">
+<summary>The Newton solver stalls or needs many CG iterations</summary>
+<p><strong>Possible causes:</strong> regularizations too small for the Newton system, or floating ice without anchor to grounded ice, whose rigid-body motion leaves the Hessian singular. <strong>Fix:</strong> set <code>physics.sliding.regularization: 1.0</code> (see <a href="../numerics/#classical-solver-newtoncg">Newton–CG</a>), and <code>thk.remove_rigid_body_modes: true</code> to remove such ice.</p>
+</details>
+<details class="bug">
+<summary>A pretrained emulator refuses to load</summary>
+<p><strong>Possible cause:</strong> settings different from those it was trained with. <strong>Fix:</strong> see <a href="../../../../emulators/pretrained_emulator/#what-you-must-not-change-and-why">what you must not change</a>.</p>
+</details>
+<div class="footnote">
+<hr />
+<ol>
+<li id="fn:Jouvet2023b">
+<p>Jouvet, G., &amp; Cordonnier, G. (2023). Ice-flow model emulator based on physics-informed deep learning. <em>Journal of Glaciology</em>, <em>69</em>(278), 1941–1955. <a href="https://doi.org/10.1017/jog.2023.73">https://doi.org/10.1017/jog.2023.73</a>&#160;<a class="footnote-backref" href="#fnref:Jouvet2023b" title="Jump back to footnote 1 in the text">&#8617;</a></p>
+</li>
+<li id="fn:Gregov2026b">
+<p>Gregov, T., Rosier, S. H. R., Leger, T. P. M., Finley, B. D., Vieli, A., &amp; Jouvet, G. (2026). Modeling marine- and lake-terminated glaciers on GPUs with physics-informed machine learning (IGM v3.3.0). <em>EGUsphere [Preprint]</em>. <a href="https://doi.org/10.5194/egusphere-2026-7096">https://doi.org/10.5194/egusphere-2026-7096</a>&#160;<a class="footnote-backref" href="#fnref:Gregov2026b" title="Jump back to footnote 2 in the text">&#8617;</a><a class="footnote-backref" href="#fnref2:Gregov2026b" title="Jump back to footnote 2 in the text">&#8617;</a><a class="footnote-backref" href="#fnref3:Gregov2026b" title="Jump back to footnote 2 in the text">&#8617;</a></p>
+</li>
+<li id="fn:Gregov2026">
+<p>Gregov, T., Rosier, S., Finley, B., Vieli, A., &amp; Jouvet, G. (2026). Physics-enriched neural solvers for transient ice-flow simulation. <em>arXiv [Preprint]</em>. <a href="https://doi.org/10.48550/arXiv.2609.12900">https://doi.org/10.48550/arXiv.2609.12900</a>&#160;<a class="footnote-backref" href="#fnref:Gregov2026" title="Jump back to footnote 3 in the text">&#8617;</a><a class="footnote-backref" href="#fnref2:Gregov2026" title="Jump back to footnote 3 in the text">&#8617;</a></p>
+</li>
+<li id="fn:Budd1979">
+<p>Budd, W. F., Keage, P. L., &amp; Blundy, N. A. (1979). Empirical studies of ice sliding. <em>Journal of Glaciology</em>, <em>23</em>(89), 157–170. <a href="https://doi.org/10.3189/S0022143000029804">https://doi.org/10.3189/S0022143000029804</a>&#160;<a class="footnote-backref" href="#fnref:Budd1979" title="Jump back to footnote 4 in the text">&#8617;</a></p>
+</li>
+<li id="fn:Shapero2021">
+<p>Shapero, D. R., Badgeley, J. A., Hoffman, A. O., &amp; Joughin, I. R. (2021). Icepack: A new glacier flow modeling package in Python, version 1.0. <em>Geoscientific Model Development</em>, <em>14</em>(7), 4593–4616. <a href="https://doi.org/10.5194/gmd-14-4593-2021">https://doi.org/10.5194/gmd-14-4593-2021</a>&#160;<a class="footnote-backref" href="#fnref:Shapero2021" title="Jump back to footnote 5 in the text">&#8617;</a></p>
+</li>
+<li id="fn:Leguy2021">
+<p>Leguy, G. R., Lipscomb, W. H., &amp; Asay-Davis, X. S. (2021). Marine ice sheet experiments with the Community Ice Sheet Model. <em>The Cryosphere</em>, <em>15</em>(7), 3229–3253. <a href="https://doi.org/10.5194/tc-15-3229-2021">https://doi.org/10.5194/tc-15-3229-2021</a>&#160;<a class="footnote-backref" href="#fnref:Leguy2021" title="Jump back to footnote 6 in the text">&#8617;</a></p>
+</li>
+<li id="fn:Rosier2026">
+<p>Rosier, S. H. R., Gregov, T., Jouvet, G., &amp; Vieli, A. (2026). Cheap and accurate higher-order ice flow emulator for mountain glaciers. <em>EGUsphere [Preprint]</em>. <a href="https://doi.org/10.5194/egusphere-2026-5523">https://doi.org/10.5194/egusphere-2026-5523</a>&#160;<a class="footnote-backref" href="#fnref:Rosier2026" title="Jump back to footnote 7 in the text">&#8617;</a></p>
+</li>
+<li id="fn:Jouvet2026">
+<p>Jouvet, G., Finley, B. D., Gregov, T., Rosier, S. H. R., Leger, T. P. M., Bacchin, L., Cook, S., Frank, T., Henz, A., Herrmann, O., Maussion, F., Smith, G. M. A., &amp; Stucki, C.-M. (2026). IGM v3.2.1: An accessible, modular, differentiable, and GPU-accelerated high-order ice flow model. <em>EarthArXiv [Preprint], Submitted to Geoscientific Model Development</em>. <a href="https://doi.org/10.31223/X5GB6G">https://doi.org/10.31223/X5GB6G</a>&#160;<a class="footnote-backref" href="#fnref:Jouvet2026" title="Jump back to footnote 8 in the text">&#8617;</a></p>
+</li>
+</ol>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../" class="md-footer__link md-footer__link--prev" aria-label="Previous: Module iceflow">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Module iceflow
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../../../emulators/pretrained_emulator/" class="md-footer__link md-footer__link--next" aria-label="Next: Pretrained emulators">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Pretrained emulators
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["content.code.copy", "content.code.select", "content.tabs.link", "navigation.indexes", "navigation.path", "navigation.instant.progress", "navigation.tabs", "navigation.footer", "toc.integrate", "toc.follow", "search.highlight", "search.suggest"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+    
+    
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+      
+        <script src="../../../../javascripts/cite-linkify.js"></script>
+      
+        <script src="../../../../javascripts/cite-builder.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,12 @@
+<svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+<circle class="s-badge-ok" cx="46" cy="16" r="8.5"/>
+<polyline class="s-ok" points="42.0,16.3 45.0,19.6 50.5,12.4"/>
+<rect class="s-bar" x="64" y="13" width="116" height="6" rx="3"/>
+<circle class="s-badge-ok" cx="46" cy="40" r="8.5"/>
+<polyline class="s-ok" points="42.0,40.3 45.0,43.6 50.5,36.4"/>
+<rect class="s-bar" x="64" y="37" width="92" height="6" rx="3"/>
+<circle class="s-badge-bad" cx="46" cy="64" r="8.5"/>
+<line class="s-bad" x1="42.5" y1="60.5" x2="49.5" y2="67.5"/>
+<line class="s-bad" x1="49.5" y1="60.5" x2="42.5" y2="67.5"/>
+<rect class="s-bar" x="64" y="61" width="104" height="6" rx="3"/>
+</svg>
