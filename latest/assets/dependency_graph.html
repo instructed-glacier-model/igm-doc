@@ -3,28 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IGM State Variable Dependency Graph</title>
+  <title>IGM state variable dependency graph</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600&family=Fira+Code:wght@400;600&display=fallback">
+  <script>
+  // follow the colour scheme of the documentation page (light by default), also when it is switched
+  (function () {
+    function apply() {
+      let scheme = "glacier_light";
+      try { scheme = parent.document.body.getAttribute("data-md-color-scheme") || scheme; } catch (e) {}
+      document.documentElement.setAttribute("data-scheme", scheme);
+    }
+    apply();
+    try {
+      new MutationObserver(apply).observe(parent.document.body, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+    } catch (e) {}
+  })();
+  </script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    :root {
+      color-scheme: light;
+      --bg: #f1f4f8;
+      --surface: #ffffff;
+      --fg: #1b2a47;
+      --muted: rgba(23, 32, 51, 0.7);
+      --accent: #3a5a96;
+      --border: rgba(70, 103, 164, 0.2);
+      --node-fill: #e9eef6;
+      --node-stroke: #3a5a96;
+      --node-text: #1b2a47;
+    }
+
+    :root[data-scheme="glacier_dark"] {
+      color-scheme: dark;
+      --bg: #0f1011;
+      --surface: #16171b;
+      --fg: #eceef3;
+      --muted: rgba(236, 238, 243, 0.72);
+      --accent: #7ba4d9;
+      --border: rgba(123, 164, 217, 0.2);
+      --node-fill: #1e2130;
+      --node-stroke: #7ba4d9;
+      --node-text: #eceef3;
+    }
+
     body {
-      background: #0f1117;
-      color: #e8eaf0;
-      font-family: 'Inter', monospace, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Fira Sans", sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
-      padding: 20px 16px;
-    }
-
-    h1 {
-      font-size: 15px;
-      font-weight: 600;
-      color: #9da3b0;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-      margin-bottom: 12px;
+      padding: 16px;
     }
 
     #controls {
@@ -37,13 +69,13 @@
     }
 
     #controls span {
-      font-size: 11px;
-      color: #9da3b0;
+      font-size: 12px;
+      color: var(--muted);
     }
 
     .proc-btn {
       font-size: 11px;
-      font-family: monospace;
+      font-family: "Fira Code", monospace;
       padding: 3px 10px;
       border-radius: 20px;
       cursor: pointer;
@@ -53,25 +85,26 @@
     }
 
     .proc-btn.active {
-      color: #0f1117 !important;
+      color: var(--surface) !important;
     }
 
     #btn-all {
-      border-color: #4a90d9;
-      color: #4a90d9;
+      font-family: "Fira Sans", sans-serif;
+      border-color: var(--accent);
+      color: var(--accent);
       border-style: solid;
     }
 
     #btn-all.active {
-      background: #4a90d9;
+      background: var(--accent);
     }
 
     #graph-container {
       width: 100%;
-      border-radius: 10px;
+      border-radius: 8px;
       overflow: hidden;
-      border: 1px solid #1e2a3a;
-      background: #0f1117;
+      border: 1px solid var(--border);
+      background: var(--surface);
     }
 
     svg {
@@ -81,11 +114,11 @@
 
     .tooltip {
       position: fixed;
-      background: #1e2130;
-      border: 1px solid #4a90d9;
-      color: #e8eaf0;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      color: var(--fg);
       font-size: 12px;
-      font-family: monospace;
+      font-family: "Fira Code", monospace;
       padding: 6px 10px;
       border-radius: 6px;
       pointer-events: none;
@@ -97,14 +130,12 @@
 
     #legend {
       margin-top: 8px;
-      font-size: 11px;
-      color: #5a6070;
+      font-size: 12px;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <h1>State Variable Dependency Graph</h1>
-
   <div id="controls">
     <span>Highlight:</span>
     <button class="proc-btn active" id="btn-all" onclick="filterProc(null)">All</button>
@@ -122,32 +153,12 @@
   const PROCESSES  = {
   "arrhenius": {
     "needs": [
-      "T",
-      "omega"
+      "E"
     ],
     "updates": [
       "arrhenius"
     ],
     "color": "#4667a4",
-    "community": false
-  },
-  "bmb": {
-    "needs": [],
-    "updates": [
-      "bmb",
-      "shelf_melt_rate",
-      "grounded_fraction"
-    ],
-    "color": "#3a9e7a",
-    "community": false
-  },
-  "calving_rate": {
-    "needs": [],
-    "updates": [
-      "calving_rate",
-      "frontal_melt_rate"
-    ],
-    "color": "#b85c38",
     "community": false
   },
   "climate": {
@@ -156,7 +167,7 @@
       "usurf"
     ],
     "updates": [],
-    "color": "#7b56b0",
+    "color": "#3a9e7a",
     "community": false
   },
   "enthalpy": {
@@ -170,7 +181,7 @@
       "E",
       "basal_melt_rate"
     ],
-    "color": "#c4972a",
+    "color": "#b85c38",
     "community": false
   },
   "iceflow": {
@@ -187,23 +198,7 @@
       "ubar",
       "vbar"
     ],
-    "color": "#2a8fb0",
-    "community": false
-  },
-  "ocean": {
-    "needs": [
-      "t",
-      "thk",
-      "topg",
-      "lsurf",
-      "water_level"
-    ],
-    "updates": [
-      "ocean_temp",
-      "ocean_salinity",
-      "ocean_thermal_forcing"
-    ],
-    "color": "#a44670",
+    "color": "#7b56b0",
     "community": false
   },
   "particles": {
@@ -215,7 +210,7 @@
     "updates": [
       "particle"
     ],
-    "color": "#6a7f3a",
+    "color": "#c4972a",
     "community": false
   },
   "smb": {
@@ -223,7 +218,7 @@
     "updates": [
       "smb"
     ],
-    "color": "#b04a4a",
+    "color": "#2a8fb0",
     "community": false
   },
   "subglacial_hydrology": {
@@ -234,7 +229,7 @@
     "updates": [
       "effective_pressure"
     ],
-    "color": "#5a7ab8",
+    "color": "#a44670",
     "community": false
   },
   "thk": {
@@ -250,14 +245,9 @@
       "thk",
       "lsurf",
       "usurf",
-      "divflux",
-      "Href",
-      "psi",
-      "calved_thk",
-      "calving_unapplied_thk",
-      "ice_area_fraction"
+      "divflux"
     ],
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "community": false
   },
   "time": {
@@ -269,38 +259,17 @@
       "t",
       "dt"
     ],
-    "color": "#3a9e7a",
+    "color": "#b04a4a",
     "community": false
   }
 };
   const NODES_DATA = [
   {
-    "id": "E \u00b7 basal_melt_rate",
+    "id": "E",
     "members": [
-      "E",
-      "basal_melt_rate"
+      "E"
     ],
-    "grouped": true
-  },
-  {
-    "id": "Href \u00b7 calved_thk \u00b7 calving_unapplied_thk \u00b7 divflux \u00b7 ice_area_fraction \u00b7 psi",
-    "members": [
-      "Href",
-      "calved_thk",
-      "calving_unapplied_thk",
-      "divflux",
-      "ice_area_fraction",
-      "psi"
-    ],
-    "grouped": true
-  },
-  {
-    "id": "T \u00b7 omega",
-    "members": [
-      "T",
-      "omega"
-    ],
-    "grouped": true
+    "grouped": false
   },
   {
     "id": "U \u00b7 V",
@@ -318,19 +287,17 @@
     "grouped": false
   },
   {
-    "id": "bmb \u00b7 grounded_fraction \u00b7 shelf_melt_rate",
+    "id": "basal_melt_rate",
     "members": [
-      "bmb",
-      "grounded_fraction",
-      "shelf_melt_rate"
+      "basal_melt_rate"
     ],
-    "grouped": true
+    "grouped": false
   },
   {
-    "id": "calving_rate \u00b7 frontal_melt_rate",
+    "id": "divflux \u00b7 lsurf",
     "members": [
-      "calving_rate",
-      "frontal_melt_rate"
+      "divflux",
+      "lsurf"
     ],
     "grouped": true
   },
@@ -347,22 +314,6 @@
       "effective_pressure"
     ],
     "grouped": false
-  },
-  {
-    "id": "lsurf",
-    "members": [
-      "lsurf"
-    ],
-    "grouped": false
-  },
-  {
-    "id": "ocean_salinity \u00b7 ocean_temp \u00b7 ocean_thermal_forcing",
-    "members": [
-      "ocean_salinity",
-      "ocean_temp",
-      "ocean_thermal_forcing"
-    ],
-    "grouped": true
   },
   {
     "id": "particle",
@@ -424,7 +375,7 @@
 ];
   const LINKS_DATA = [
   {
-    "source": "T \u00b7 omega",
+    "source": "E",
     "target": "arrhenius",
     "proc": "arrhenius",
     "color": "#4667a4",
@@ -433,25 +384,49 @@
   },
   {
     "source": "thk",
-    "target": "E \u00b7 basal_melt_rate",
+    "target": "E",
     "proc": "enthalpy",
-    "color": "#c4972a",
+    "color": "#b85c38",
+    "self": false,
+    "community": false
+  },
+  {
+    "source": "thk",
+    "target": "basal_melt_rate",
+    "proc": "enthalpy",
+    "color": "#b85c38",
     "self": false,
     "community": false
   },
   {
     "source": "U \u00b7 V",
-    "target": "E \u00b7 basal_melt_rate",
+    "target": "E",
     "proc": "enthalpy",
-    "color": "#c4972a",
+    "color": "#b85c38",
+    "self": false,
+    "community": false
+  },
+  {
+    "source": "U \u00b7 V",
+    "target": "basal_melt_rate",
+    "proc": "enthalpy",
+    "color": "#b85c38",
     "self": false,
     "community": false
   },
   {
     "source": "arrhenius",
-    "target": "E \u00b7 basal_melt_rate",
+    "target": "E",
     "proc": "enthalpy",
-    "color": "#c4972a",
+    "color": "#b85c38",
+    "self": false,
+    "community": false
+  },
+  {
+    "source": "arrhenius",
+    "target": "basal_melt_rate",
+    "proc": "enthalpy",
+    "color": "#b85c38",
     "self": false,
     "community": false
   },
@@ -459,7 +434,7 @@
     "source": "thk",
     "target": "U \u00b7 V",
     "proc": "iceflow",
-    "color": "#2a8fb0",
+    "color": "#7b56b0",
     "self": false,
     "community": false
   },
@@ -467,7 +442,7 @@
     "source": "thk",
     "target": "ubar \u00b7 vbar",
     "proc": "iceflow",
-    "color": "#2a8fb0",
+    "color": "#7b56b0",
     "self": false,
     "community": false
   },
@@ -475,7 +450,7 @@
     "source": "usurf",
     "target": "U \u00b7 V",
     "proc": "iceflow",
-    "color": "#2a8fb0",
+    "color": "#7b56b0",
     "self": false,
     "community": false
   },
@@ -483,7 +458,7 @@
     "source": "usurf",
     "target": "ubar \u00b7 vbar",
     "proc": "iceflow",
-    "color": "#2a8fb0",
+    "color": "#7b56b0",
     "self": false,
     "community": false
   },
@@ -491,7 +466,7 @@
     "source": "topg",
     "target": "U \u00b7 V",
     "proc": "iceflow",
-    "color": "#2a8fb0",
+    "color": "#7b56b0",
     "self": false,
     "community": false
   },
@@ -499,7 +474,7 @@
     "source": "topg",
     "target": "ubar \u00b7 vbar",
     "proc": "iceflow",
-    "color": "#2a8fb0",
+    "color": "#7b56b0",
     "self": false,
     "community": false
   },
@@ -507,7 +482,7 @@
     "source": "water_level",
     "target": "U \u00b7 V",
     "proc": "iceflow",
-    "color": "#2a8fb0",
+    "color": "#7b56b0",
     "self": false,
     "community": false
   },
@@ -515,7 +490,7 @@
     "source": "water_level",
     "target": "ubar \u00b7 vbar",
     "proc": "iceflow",
-    "color": "#2a8fb0",
+    "color": "#7b56b0",
     "self": false,
     "community": false
   },
@@ -523,7 +498,7 @@
     "source": "arrhenius",
     "target": "U \u00b7 V",
     "proc": "iceflow",
-    "color": "#2a8fb0",
+    "color": "#7b56b0",
     "self": false,
     "community": false
   },
@@ -531,47 +506,7 @@
     "source": "arrhenius",
     "target": "ubar \u00b7 vbar",
     "proc": "iceflow",
-    "color": "#2a8fb0",
-    "self": false,
-    "community": false
-  },
-  {
-    "source": "t",
-    "target": "ocean_salinity \u00b7 ocean_temp \u00b7 ocean_thermal_forcing",
-    "proc": "ocean",
-    "color": "#a44670",
-    "self": false,
-    "community": false
-  },
-  {
-    "source": "thk",
-    "target": "ocean_salinity \u00b7 ocean_temp \u00b7 ocean_thermal_forcing",
-    "proc": "ocean",
-    "color": "#a44670",
-    "self": false,
-    "community": false
-  },
-  {
-    "source": "topg",
-    "target": "ocean_salinity \u00b7 ocean_temp \u00b7 ocean_thermal_forcing",
-    "proc": "ocean",
-    "color": "#a44670",
-    "self": false,
-    "community": false
-  },
-  {
-    "source": "lsurf",
-    "target": "ocean_salinity \u00b7 ocean_temp \u00b7 ocean_thermal_forcing",
-    "proc": "ocean",
-    "color": "#a44670",
-    "self": false,
-    "community": false
-  },
-  {
-    "source": "water_level",
-    "target": "ocean_salinity \u00b7 ocean_temp \u00b7 ocean_thermal_forcing",
-    "proc": "ocean",
-    "color": "#a44670",
+    "color": "#7b56b0",
     "self": false,
     "community": false
   },
@@ -579,7 +514,7 @@
     "source": "U \u00b7 V",
     "target": "particle",
     "proc": "particles",
-    "color": "#6a7f3a",
+    "color": "#c4972a",
     "self": false,
     "community": false
   },
@@ -587,7 +522,7 @@
     "source": "thk",
     "target": "particle",
     "proc": "particles",
-    "color": "#6a7f3a",
+    "color": "#c4972a",
     "self": false,
     "community": false
   },
@@ -595,7 +530,7 @@
     "source": "thk",
     "target": "effective_pressure",
     "proc": "subglacial_hydrology",
-    "color": "#5a7ab8",
+    "color": "#a44670",
     "self": false,
     "community": false
   },
@@ -603,7 +538,7 @@
     "source": "water_level",
     "target": "effective_pressure",
     "proc": "subglacial_hydrology",
-    "color": "#5a7ab8",
+    "color": "#a44670",
     "self": false,
     "community": false
   },
@@ -611,15 +546,15 @@
     "source": "thk",
     "target": "thk",
     "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": true,
     "community": false
   },
   {
     "source": "thk",
-    "target": "lsurf",
+    "target": "divflux \u00b7 lsurf",
     "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": false,
     "community": false
   },
@@ -627,15 +562,7 @@
     "source": "thk",
     "target": "usurf",
     "proc": "thk",
-    "color": "#4667a4",
-    "self": false,
-    "community": false
-  },
-  {
-    "source": "thk",
-    "target": "Href \u00b7 calved_thk \u00b7 calving_unapplied_thk \u00b7 divflux \u00b7 ice_area_fraction \u00b7 psi",
-    "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": false,
     "community": false
   },
@@ -643,15 +570,15 @@
     "source": "topg",
     "target": "thk",
     "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": false,
     "community": false
   },
   {
     "source": "topg",
-    "target": "lsurf",
+    "target": "divflux \u00b7 lsurf",
     "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": false,
     "community": false
   },
@@ -659,15 +586,7 @@
     "source": "topg",
     "target": "usurf",
     "proc": "thk",
-    "color": "#4667a4",
-    "self": false,
-    "community": false
-  },
-  {
-    "source": "topg",
-    "target": "Href \u00b7 calved_thk \u00b7 calving_unapplied_thk \u00b7 divflux \u00b7 ice_area_fraction \u00b7 psi",
-    "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": false,
     "community": false
   },
@@ -675,15 +594,15 @@
     "source": "water_level",
     "target": "thk",
     "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": false,
     "community": false
   },
   {
     "source": "water_level",
-    "target": "lsurf",
+    "target": "divflux \u00b7 lsurf",
     "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": false,
     "community": false
   },
@@ -691,15 +610,7 @@
     "source": "water_level",
     "target": "usurf",
     "proc": "thk",
-    "color": "#4667a4",
-    "self": false,
-    "community": false
-  },
-  {
-    "source": "water_level",
-    "target": "Href \u00b7 calved_thk \u00b7 calving_unapplied_thk \u00b7 divflux \u00b7 ice_area_fraction \u00b7 psi",
-    "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": false,
     "community": false
   },
@@ -707,15 +618,15 @@
     "source": "ubar \u00b7 vbar",
     "target": "thk",
     "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": false,
     "community": false
   },
   {
     "source": "ubar \u00b7 vbar",
-    "target": "lsurf",
+    "target": "divflux \u00b7 lsurf",
     "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": false,
     "community": false
   },
@@ -723,15 +634,7 @@
     "source": "ubar \u00b7 vbar",
     "target": "usurf",
     "proc": "thk",
-    "color": "#4667a4",
-    "self": false,
-    "community": false
-  },
-  {
-    "source": "ubar \u00b7 vbar",
-    "target": "Href \u00b7 calved_thk \u00b7 calving_unapplied_thk \u00b7 divflux \u00b7 ice_area_fraction \u00b7 psi",
-    "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": false,
     "community": false
   },
@@ -739,15 +642,15 @@
     "source": "dt",
     "target": "thk",
     "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": false,
     "community": false
   },
   {
     "source": "dt",
-    "target": "lsurf",
+    "target": "divflux \u00b7 lsurf",
     "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": false,
     "community": false
   },
@@ -755,15 +658,7 @@
     "source": "dt",
     "target": "usurf",
     "proc": "thk",
-    "color": "#4667a4",
-    "self": false,
-    "community": false
-  },
-  {
-    "source": "dt",
-    "target": "Href \u00b7 calved_thk \u00b7 calving_unapplied_thk \u00b7 divflux \u00b7 ice_area_fraction \u00b7 psi",
-    "proc": "thk",
-    "color": "#4667a4",
+    "color": "#6a7f3a",
     "self": false,
     "community": false
   },
@@ -771,7 +666,7 @@
     "source": "ubar \u00b7 vbar",
     "target": "t",
     "proc": "time",
-    "color": "#3a9e7a",
+    "color": "#b04a4a",
     "self": false,
     "community": false
   },
@@ -779,7 +674,7 @@
     "source": "ubar \u00b7 vbar",
     "target": "dt",
     "proc": "time",
-    "color": "#3a9e7a",
+    "color": "#b04a4a",
     "self": false,
     "community": false
   }
@@ -949,7 +844,7 @@
     );
 
   nodeGroups.append('circle').attr('r',d=>d.r)
-    .attr('fill','#1e2130').attr('stroke','#4a90d9').attr('stroke-width',2);
+    .style('fill','var(--node-fill)').style('stroke','var(--node-stroke)').attr('stroke-width',2);
 
   nodeGroups.each(function(d) {
     const g=d3.select(this), total=d.members.length;
@@ -957,8 +852,8 @@
       const yOff=(i-(total-1)/2)*LINE_H;
       g.append('text').text(m).attr('x',0).attr('y',yOff)
         .attr('text-anchor','middle').attr('dominant-baseline','central')
-        .attr('fill','#e8eaf0').attr('font-size','12px')
-        .attr('font-weight','bold').attr('font-family','monospace')
+        .style('fill','var(--node-text)').attr('font-size','12px')
+        .attr('font-weight','600').attr('font-family','"Fira Code", monospace')
         .attr('pointer-events','none');
     });
   });

@@ -1,138 +1,184 @@
-.home-text {
-  font-size: 24px;
-  color: #fff;
-  margin: 20px 0;
-  text-align: left;
-}
-
-/* ── Landing page background video ─────────────────────────────────────────
-   Uncomment to re-enable the animated video background.
+/* ── Landing page ──────────────────────────────────────────────────────────
+   The text on the left, aligned with the header, and the particle animation on the right;
+   stacked on narrow screens.
    ────────────────────────────────────────────────────────────────────────── */
-/* .landing-video {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
+.landing-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-content: center;
+  align-items: center;
+  gap: 2.5rem;
+  width: 100%;
+  max-width: 61rem;
+  min-height: calc(100vh - 8.5rem);
+  margin: 0 auto;
+  padding: 1.5rem 0.8rem 3rem;
 }
 
-.landing-video video {
+.landing-container h1 {
+  font-size: clamp(40px, 4.2vw, 70px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin: 0 0 20px;
+}
+
+[data-md-color-scheme="glacier_light"] .landing-container h1 {
+  color: #1b2a47;
+}
+
+.landing-tagline {
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.9;
+  color: rgba(255, 255, 255, 0.72);
+  margin: 0 0 28px !important;
+}
+
+[data-md-color-scheme="glacier_light"] .landing-tagline {
+  color: rgba(27, 42, 71, 0.72);
+}
+
+/* the six principles on two rows of three: the words carry the weight, the icons and dots stay muted */
+.landing-row {
+  display: block;
+}
+
+.landing-pillar {
+  display: inline-block;
+  transition: transform 0.2s ease;
+  cursor: default;
+}
+
+.landing-pillar strong {
+  font-weight: 600;
+  color: #eceef3;
+}
+
+[data-md-color-scheme="glacier_light"] .landing-pillar strong {
+  color: #1b2a47;
+}
+
+.landing-pillar:hover {
+  transform: translateY(-4px);
+}
+
+/* one filled call to action, then outlined links, in the palette blues */
+.landing-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.landing-button {
+  display: inline-block;
+  padding: 9px 22px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.landing-button--primary {
+  background-color: #7ba4d9;
+  color: #10192b;
+}
+
+.landing-button--primary:hover,
+.landing-button--primary:focus-visible {
+  background-color: #b4cbef;
+  color: #10192b;
+}
+
+.landing-button--secondary {
+  border-color: rgba(123, 164, 217, 0.55);
+  color: #b4cbef;
+}
+
+.landing-button--secondary:hover,
+.landing-button--secondary:focus-visible {
+  border-color: #7ba4d9;
+  background-color: rgba(123, 164, 217, 0.12);
+  color: #eceef3;
+}
+
+[data-md-color-scheme="glacier_light"] .landing-button--primary {
+  background-color: #3a5a96;
+  color: #ffffff;
+}
+
+[data-md-color-scheme="glacier_light"] .landing-button--primary:hover,
+[data-md-color-scheme="glacier_light"] .landing-button--primary:focus-visible {
+  background-color: #1b2a47;
+  color: #ffffff;
+}
+
+[data-md-color-scheme="glacier_light"] .landing-button--secondary {
+  border-color: rgba(58, 90, 150, 0.45);
+  color: #3a5a96;
+}
+
+[data-md-color-scheme="glacier_light"] .landing-button--secondary:hover,
+[data-md-color-scheme="glacier_light"] .landing-button--secondary:focus-visible {
+  border-color: #3a5a96;
+  background-color: rgba(70, 103, 164, 0.1);
+  color: #1b2a47;
+}
+
+.landing-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* the frame takes the height of the text; the animation fills it: its own margins, of its own
+   background colour, absorb the difference in proportions */
+.landing-visual {
+  position: relative;
+  align-self: stretch;
+  margin: 0;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #0f0e11;
+}
+
+[data-md-color-scheme="glacier_light"] .landing-visual {
+  box-shadow: 0 0.6rem 2rem rgba(27, 42, 71, 0.22);
+}
+
+/* on the dark page, a hairline marks the frame */
+[data-md-color-scheme="glacier_dark"] .landing-visual {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.landing-visual video {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.landing-video::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.70) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.05) 100%);
-} */
-
-.landing-container {
-  position: relative;
-  /* z-index: 1; */
-  margin-top: 8%;
-  margin-left: 8%;
-  max-width: 750px;
-  text-align: left;
-  padding: 0;
-}
-.landing-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 20px;
+/* without the animation, the text alone, on the left */
+.landing-container:not(:has(.landing-visual)) {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-[data-md-color-scheme="glacier_dark"] .landing-buttons button {
-	display: inline-block;
-  background-image: linear-gradient(45deg, #df48c6, #3073d7);
-  border-radius: 30px;
-  border-top-right-radius: 0;
-  margin: 0 10px;
-  padding: 10px 20px;
-  font-size: 16px;
-  color: #fff; /*font color */
-  cursor: pointer;
-  transition: 0.5s;
+@media screen and (max-width: 60em) {
+  .landing-container {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-top: 2.5rem;
+  }
+
+  .landing-visual {
+    aspect-ratio: 9 / 4;
+  }
 }
-
-[data-md-color-scheme="glacier_light"] .landing-buttons button {
-	display: inline-block;
-  background-image: linear-gradient(45deg, #4b48df, #3073d7);
-  border-radius: 30px;
-  border-top-right-radius: 0;
-  margin: 0 10px;
-  padding: 10px 20px;
-  font-size: 16px;
-  color: #fff; /*font color */
-  cursor: pointer;
-  transition: 0.5s;
-}
-
-[data-md-color-scheme="glacier_dark"] .landing-buttons button:hover {
-  background-image: linear-gradient(45deg, #3073d7, #4b48df);
-  border-top-right-radius: 30px;
-}
-
-[data-md-color-scheme="glacier_light"] .landing-buttons button:hover {
-  background-image: linear-gradient(45deg, #df48c6, #4b48df);
-  border-top-right-radius: 30px;
-}
-
-.landing-container h1 {
-  font-size: 70px;
-  font-weight: 800;
-  color: #ffffff;
-  margin-bottom: 20px;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
-}
-
-[data-md-color-scheme="glacier_light"] .landing-container h1 {
-  color: #1a1a1a;
-  text-shadow: none;
-}
-
-.landing-container p {
-  font-size: 20px;
-  color: rgba(255, 255, 255, 0.92);
-  margin: 10px 0 30px;
-}
-
-[data-md-color-scheme="glacier_light"] .landing-container p {
-  color: rgba(0, 0, 0, 0.82);
-}
-
-.feature-img {
-  width: 700px;
-  position: absolute;
-  right: 10%;
-  top: 30%;
-  border-radius: 10px;
-  /* height: auto; */
-  /* margin-top: 20px; */
-}
-
-
-
-/* [data-md-color-scheme="default"] .feature-img, */
-[data-md-color-scheme="glacier_light"] .feature-img {
-  content: url("../assets/images/IGM_landing_page_light.jpeg");
-}
-
-
-/* Image for dark theme */
-[data-md-color-scheme="glacier_dark"] .feature-img {
-  content: url("../assets/images/IGM_landing_page_dark.jpeg");
-}
-/* .md-nav__item.md-nav__item--active {
-  display: none !important;
-} */
-
-/* .landing-container ~ .md-nav--lifted>.md-nav__list>.md-nav__item--active {
-  display: none
-} */
 
 .landing-page .md-nav__item.md-nav__item--active .md-ellipsis {
   display: none;
@@ -140,113 +186,6 @@
 
 .landing-page .md-sidebar__scrollwrap {
   display: none;
-}
-
-/* Landing page tagline */
-.landing-pillar {
-  display: inline-block;
-  transition: transform 0.2s ease, color 0.2s ease;
-  cursor: default;
-}
-
-.landing-pillar:hover {
-  transform: translateY(-4px);
-  color: rgba(255, 255, 255, 1);
-}
-
-[data-md-color-scheme="glacier_light"] .landing-pillar:hover {
-  color: rgba(0, 0, 0, 0.9);
-}
-
-.landing-tagline {
-  font-size: 16px;
-  font-weight: 300;
-  color: rgba(255, 255, 255, 0.72);
-  margin: 0 0 28px !important;
-  line-height: 1.9;
-}
-
-/* the six principles on two rows of three */
-.landing-row {
-  display: block;
-}
-
-[data-md-color-scheme="glacier_light"] .landing-tagline {
-  color: rgba(0, 0, 0, 0.62);
-}
-
-/* Landing page subtitle */
-.landing-subtitle {
-  font-size: 20px;
-  color: rgba(255, 255, 255, 0.88);
-  margin: 0 0 28px !important;
-  font-style: italic;
-}
-
-[data-md-color-scheme="glacier_light"] .landing-subtitle {
-  color: rgba(0, 0, 0, 0.78);
-}
-
-/* Four-pillar pills */
-.landing-pillars {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin: 22px auto;
-  padding: 0 5%;
-  max-width: 900px;
-}
-
-.pillar-card {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  border-radius: 50px;
-  padding: 10px 16px;
-  border: 1px solid rgba(70, 103, 164, 0.45);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.pillar-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 18px rgba(70, 103, 164, 0.25);
-}
-
-[data-md-color-scheme="glacier_light"] .pillar-card {
-  background: rgba(241, 244, 248, 0.88);
-}
-[data-md-color-scheme="glacier_dark"] .pillar-card {
-  background: rgba(30, 33, 48, 0.88);
-}
-
-.pillar-icon {
-  font-size: 20px;
-  margin-right: 10px;
-}
-
-.pillar-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.pillar-card h3 {
-  font-size: 14px;
-  font-weight: 700;
-  margin: 0 0 2px;
-  letter-spacing: 0.02em;
-}
-
-[data-md-color-scheme="glacier_light"] .pillar-card h3 { color: #4667a4; }
-[data-md-color-scheme="glacier_dark"]  .pillar-card h3 { color: #7ba4d9; }
-
-.pillar-tagline {
-  font-size: 11px;
-  opacity: 0.65;
-  font-style: italic;
 }
 
 /* ── Credits / Authors tables ─────────────────────────────────────────────── */
@@ -370,6 +309,18 @@
 }
 
 /* ── Module cards ─────────────────────────────────────────────────────────── */
+
+/* the cards are links: their text keeps the colour of the page text, also on hover */
+.md-typeset a.tutorial-card,
+.md-typeset a.tutorial-card:hover,
+.md-typeset a.module-card,
+.md-typeset a.module-card:hover {
+  color: var(--md-typeset-color);
+}
+
+.md-typeset .tutorial-card h3 {
+  color: var(--heading-sub);
+}
 
 .module-cards {
   display: grid;
@@ -633,3 +584,90 @@ details.community-modules .community-modules-body {
   height: 64px;
   width: auto;
 }
+
+/* Topic cards (e.g. at the top of the iceflow user guide): plain titles, not module names */
+.module-cards--topics .module-card-name {
+  font-family: var(--md-text-font-family, inherit);
+}
+
+.md-typeset .module-cards--topics .module-card p {
+  color: inherit;
+}
+
+/* Do / Avoid admonitions side by side: no extra margin at the top of a grid cell */
+.md-typeset .grid > .admonition {
+  margin: 0;
+}
+
+/* Schematics of topic cards: inline SVG, coloured by the theme */
+.module-card-schematic {
+  display: block;
+  width: 100%;
+  height: 70px;
+  margin-bottom: 0.35rem;
+  --sch-line: #4667a4;
+  --sch-muted: rgba(70, 103, 164, 0.45);
+  --sch-ice: #f5f8fd;
+  --sch-ice-edge: #8ca7d0;
+  --sch-bed: #e3dcd2;
+  --sch-bed-edge: #9a8b78;
+  --sch-water: #bcd6f1;
+  --sch-ok: #16a34a;
+  --sch-bad: #dc2626;
+  --sch-warn: #d97706;
+}
+[data-md-color-scheme="glacier_dark"] .module-card-schematic {
+  --sch-line: #7ba4d9;
+  --sch-muted: rgba(123, 164, 217, 0.5);
+  --sch-ice: #243149;
+  --sch-ice-edge: #7ba4d9;
+  --sch-bed: #46413b;
+  --sch-bed-edge: #a8a29e;
+  --sch-water: #1c3f6e;
+  --sch-ok: #4ade80;
+  --sch-bad: #f87171;
+  --sch-warn: #fbbf24;
+}
+.module-card-schematic * { vector-effect: non-scaling-stroke; }
+.module-card-schematic .s-line { fill: none; stroke: var(--sch-line); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.module-card-schematic .s-thin { fill: none; stroke: var(--sch-line); stroke-width: 1; stroke-linejoin: round; }
+.module-card-schematic .s-muted { fill: none; stroke: var(--sch-muted); stroke-width: 1; stroke-linecap: round; }
+.module-card-schematic .s-head { fill: var(--sch-line); }
+.module-card-schematic .s-muted-head { fill: var(--sch-muted); }
+.module-card-schematic .s-node { fill: var(--sch-ice); stroke: var(--sch-line); stroke-width: 1.2; }
+.module-card-schematic .s-dot { fill: var(--sch-line); }
+.module-card-schematic .s-faded { opacity: 0.45; }
+.module-card-schematic .s-path { fill: none; stroke: var(--sch-line); stroke-width: 1; stroke-dasharray: 2 2; opacity: 0.7; }
+.module-card-schematic .s-cell { fill: var(--sch-ice); stroke: var(--sch-ice-edge); stroke-width: 1; }
+.module-card-schematic .s-drag { stroke: var(--sch-bed-edge); stroke-width: 1.4; stroke-linecap: round; }
+.module-card-schematic .s-drag-head { fill: var(--sch-bed-edge); }
+.module-card-schematic .s-badge-ok { fill: var(--sch-ok); opacity: 0.14; }
+.module-card-schematic .s-badge-bad { fill: var(--sch-bad); opacity: 0.14; }
+.module-card-schematic .s-tick { stroke: var(--sch-line); stroke-width: 1.6; stroke-linecap: round; }
+.module-card-schematic .s-ice { fill: var(--sch-ice); stroke: var(--sch-ice-edge); stroke-width: 1.2; stroke-linejoin: round; }
+.module-card-schematic .s-bed { fill: var(--sch-bed); stroke: var(--sch-bed-edge); stroke-width: 1.2; stroke-linejoin: round; }
+.module-card-schematic .s-bedline { fill: none; stroke: var(--sch-bed-edge); stroke-width: 1.6; }
+.module-card-schematic .s-hatch { stroke: var(--sch-bed-edge); stroke-width: 0.8; opacity: 0.7; }
+.module-card-schematic .s-water { fill: var(--sch-water); }
+.module-card-schematic .s-waterline { stroke: var(--sch-line); stroke-width: 1.2; }
+.module-card-schematic .s-ok { fill: none; stroke: var(--sch-ok); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.module-card-schematic .s-bad { fill: none; stroke: var(--sch-bad); stroke-width: 2.2; stroke-linecap: round; }
+.module-card-schematic .s-bar { fill: var(--sch-muted); opacity: 0.55; }
+.module-card-schematic .s-warn { fill: none; stroke: var(--sch-warn); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.module-card-schematic .s-warn-dot { fill: var(--sch-warn); }
+
+/* thk schematics */
+.module-card-schematic.thk-figure {
+  height: auto;
+  max-width: 600px;
+  margin: 0.6rem auto 0.8rem;
+  --sch-text: #334155;
+}
+[data-md-color-scheme="glacier_dark"] .module-card-schematic.thk-figure {
+  --sch-text: #d6dbe6;
+}
+.module-card-schematic .s-label { fill: var(--sch-text); font-family: var(--md-text-font-family, sans-serif); font-size: 13px; }
+.module-card-schematic .s-code { font-family: var(--md-code-font-family, monospace); font-size: 12px; }
+.module-card-schematic .s-grid { stroke: var(--sch-muted); stroke-width: 1; stroke-dasharray: 2 3; }
+.module-card-schematic .s-partial { fill: var(--sch-ice); stroke: var(--sch-line); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.module-card-schematic .s-removed { fill: none; stroke: var(--sch-bad); stroke-width: 1.2; stroke-dasharray: 3 2; }

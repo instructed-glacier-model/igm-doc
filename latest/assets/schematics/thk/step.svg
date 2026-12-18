@@ -1,0 +1,29 @@
+<svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+<rect class="s-bed" x="10.0" y="64.0" width="180.0" height="12.0"/>
+<line class="s-hatch" x1="14.0" y1="76.0" x2="23.0" y2="64.0"/>
+<line class="s-hatch" x1="24.0" y1="76.0" x2="33.0" y2="64.0"/>
+<line class="s-hatch" x1="34.0" y1="76.0" x2="43.0" y2="64.0"/>
+<line class="s-hatch" x1="44.0" y1="76.0" x2="53.0" y2="64.0"/>
+<line class="s-hatch" x1="54.0" y1="76.0" x2="63.0" y2="64.0"/>
+<line class="s-hatch" x1="64.0" y1="76.0" x2="73.0" y2="64.0"/>
+<line class="s-hatch" x1="74.0" y1="76.0" x2="83.0" y2="64.0"/>
+<line class="s-hatch" x1="84.0" y1="76.0" x2="93.0" y2="64.0"/>
+<line class="s-hatch" x1="94.0" y1="76.0" x2="103.0" y2="64.0"/>
+<line class="s-hatch" x1="104.0" y1="76.0" x2="113.0" y2="64.0"/>
+<line class="s-hatch" x1="114.0" y1="76.0" x2="123.0" y2="64.0"/>
+<line class="s-hatch" x1="124.0" y1="76.0" x2="133.0" y2="64.0"/>
+<line class="s-hatch" x1="134.0" y1="76.0" x2="143.0" y2="64.0"/>
+<line class="s-hatch" x1="144.0" y1="76.0" x2="153.0" y2="64.0"/>
+<line class="s-hatch" x1="154.0" y1="76.0" x2="163.0" y2="64.0"/>
+<line class="s-hatch" x1="164.0" y1="76.0" x2="173.0" y2="64.0"/>
+<line class="s-hatch" x1="174.0" y1="76.0" x2="183.0" y2="64.0"/>
+<rect class="s-ice" x="30.0" y="22.0" width="45.0" height="42.0"/>
+<rect class="s-ice" x="120.0" y="40.0" width="45.0" height="24.0"/>
+<rect class="s-node" x="75.0" y="30.0" width="45.0" height="34.0"/>
+<line class="s-line" x1="54.0" y1="48.0" x2="89.5" y2="48.0"/>
+<polygon class="s-head" points="94.0,48.0 89.5,45.3 89.5,50.7"/>
+<line class="s-line" x1="104.0" y1="55.0" x2="139.5" y2="55.0"/>
+<polygon class="s-head" points="144.0,55.0 139.5,52.3 139.5,57.7"/>
+<line class="s-line" x1="97.5" y1="3.0" x2="97.5" y2="21.5"/>
+<polygon class="s-head" points="97.5,26.0 100.2,21.5 94.8,21.5"/>
+</svg>

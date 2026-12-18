@@ -1,5 +1,12 @@
 # IGM publications gallery
 
+- title: "Glacier thickness and basal sliding with uncertainty from a deep generative model"
+  authors: "Rosier S. H. R., Bischof R., Gregov T., Gudmundsson G. H., Jouvet G., Vieli A."
+  journal: "EarthArXiv (preprint)"
+  year: 2026
+  doi: "10.31223/X5K53J"
+  image: "fig/papers/rosier2026_eartharxiv.png"
+
 - title: "Cheap and accurate higher-order ice flow emulator for mountain glaciers"
   authors: "Rosier S. H. R., Gregov T., Jouvet G., Vieli A."
   journal: "EGUsphere (preprint)"

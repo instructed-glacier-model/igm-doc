@@ -1,0 +1,482 @@
+/*
+ * Page content: headings, markdown tables, the parameter tables of the module pages
+ * (docs/includes/parameters.j2) and content tabs, in the glacier_light and glacier_dark schemes.
+ */
+
+/* Fira Sans in medium and semibold weights (the theme font settings load 300, 400 and 700 only) */
+@import url("https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,500;0,600;1,500;1,600&display=fallback");
+
+.md-typeset {
+  --tbl-border: rgba(70, 103, 164, 0.2);
+  --tbl-rule: rgba(70, 103, 164, 0.11);
+  --tbl-surface: rgba(255, 255, 255, 0.72);
+  --tbl-head-bg: rgba(70, 103, 164, 0.07);
+  --tbl-head-fg: #3a5a96;
+  --tbl-hover: rgba(70, 103, 164, 0.035);
+  --tbl-name: #2d4a80;
+  --tbl-muted: rgba(23, 32, 51, 0.7);
+  --heading: #1b2a47;
+  --heading-sub: #2d4a80;
+}
+
+[data-md-color-scheme="glacier_dark"] .md-typeset {
+  --tbl-border: rgba(123, 164, 217, 0.2);
+  --tbl-rule: rgba(123, 164, 217, 0.1);
+  --tbl-surface: rgba(255, 255, 255, 0.025);
+  --tbl-head-bg: rgba(123, 164, 217, 0.08);
+  --tbl-head-fg: #9db8e3;
+  --tbl-hover: rgba(123, 164, 217, 0.05);
+  --tbl-name: #b4cbef;
+  --tbl-muted: rgba(236, 238, 243, 0.72);
+  --heading: #eef2f9;
+  --heading-sub: #b4cbef;
+}
+
+/* Top navigation tabs: medium weight; the current section in a darker colour, underlined */
+
+[data-md-color-scheme="glacier_light"] {
+  --nav-muted: rgba(27, 42, 71, 0.68);
+  --nav-hover: #3a5a96;
+  --nav-active: #1b2a47;
+  --nav-accent: #4667a4;
+}
+
+[data-md-color-scheme="glacier_dark"] {
+  --nav-muted: rgba(236, 238, 243, 0.66);
+  --nav-hover: #b4cbef;
+  --nav-active: #eef2f9;
+  --nav-accent: #9db8e3;
+}
+
+.md-tabs__link {
+  color: var(--nav-muted);
+  font-weight: 500;
+  opacity: 1;
+}
+
+.md-tabs__link:hover,
+.md-tabs__link:focus {
+  color: var(--nav-hover);
+}
+
+.md-tabs__item--active .md-tabs__link {
+  position: relative;
+  color: var(--nav-active);
+}
+
+.md-tabs__item--active .md-tabs__link::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -0.35rem;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--nav-accent);
+}
+
+/* Header: the page title that replaces the site name on scrolling, in the same weight */
+.md-header__title .md-header__topic {
+  font-weight: 700;
+}
+
+/* Footer: the titles of the previous and next pages in semibold, their "Previous" and "Next" labels regular */
+.md-footer__title .md-ellipsis {
+  font-weight: 600;
+}
+
+/* Sidebar: the current page in semibold (not the entries of its table of contents) */
+.md-nav--primary .md-nav__link--active:not(.md-nav--secondary *) {
+  font-weight: 600;
+}
+
+/* Headings of the page (not those inside cards or the landing page) */
+
+.md-typeset.md-content__inner > h1 {
+  color: var(--heading);
+  font-size: 1.85em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-bottom: 1em;
+}
+
+.md-typeset.md-content__inner > h2 {
+  color: var(--heading);
+  font-size: 1.35em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin-top: 2.2em;
+  padding-top: 0.9em;
+  border-top: 1px solid var(--tbl-rule);
+}
+
+.md-typeset.md-content__inner > h1 + h2 {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.md-typeset.md-content__inner > h3 {
+  color: var(--heading-sub);
+  font-size: 1.1em;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  margin-top: 1.8em;
+}
+
+.md-typeset.md-content__inner > h4 {
+  color: var(--heading);
+  font-size: 0.95em;
+  font-weight: 700;
+}
+
+/* Horizontal rules: hairlines; a rule just before a section heading is redundant with its top border */
+
+.md-typeset hr {
+  border-bottom: 1px solid var(--tbl-rule);
+}
+
+.md-typeset.md-content__inner > hr:has(+ h2) {
+  display: none;
+}
+
+/* Markdown tables (Material wraps them in .md-typeset__table) */
+
+.md-typeset .md-typeset__table {
+  display: block;
+}
+
+.md-typeset table:not([class]) {
+  display: table;
+  width: 100%;
+  border: 1px solid var(--tbl-border);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 0.5rem;
+  background-color: var(--tbl-surface);
+  font-size: 0.68rem;
+  line-height: 1.55;
+}
+
+.md-typeset table:not([class]) th {
+  background-color: var(--tbl-head-bg);
+  color: var(--tbl-head-fg);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  min-width: 0;
+  padding: 0.7em 1.1em;
+  border-bottom: 1px solid var(--tbl-border);
+  vertical-align: bottom;
+}
+
+.md-typeset table:not([class]) th:first-child {
+  border-top-left-radius: 0.5rem;
+}
+
+.md-typeset table:not([class]) th:last-child {
+  border-top-right-radius: 0.5rem;
+}
+
+.md-typeset table:not([class]) td {
+  padding: 0.65em 1.1em;
+  border-top: 1px solid var(--tbl-rule);
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+/* code in a cell keeps its words whole, so that the column is at least as wide as its longest name */
+.md-typeset table:not([class]) :is(td, th) code {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.md-typeset table:not([class]) tbody tr:first-child td {
+  border-top: none;
+}
+
+.md-typeset table:not([class]) tbody tr:hover {
+  background-color: var(--tbl-hover);
+  box-shadow: none;
+}
+
+.md-typeset table:not([class]) tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 0.5rem;
+}
+
+.md-typeset table:not([class]) tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 0.5rem;
+}
+
+/* Comparison tables (empty top-left cell, at least two options): a label column, then options of equal width */
+
+.md-typeset table:not([class]):has(> thead > tr > th:first-child:empty):has(> thead > tr > th:nth-child(3)) {
+  table-layout: fixed;
+}
+
+.md-typeset table:not([class]):has(> thead > tr > th:first-child:empty):has(> thead > tr > th:nth-child(3)) th:first-child {
+  width: 17%;
+}
+
+/* Before/after tables (<div class="equal-cols" markdown>): columns of equal width */
+
+.md-typeset .equal-cols table:not([class]) {
+  table-layout: fixed;
+}
+
+/* Parameter tables: fixed columns, the name, the description, the default and the units */
+
+.md-typeset .param-table table,
+.md-typeset .param-section table {
+  table-layout: fixed;
+}
+
+.md-typeset .param-table th:nth-child(1),
+.md-typeset .param-section th:nth-child(1) {
+  width: 27%;
+}
+
+.md-typeset .param-table th:nth-child(2),
+.md-typeset .param-section th:nth-child(2) {
+  width: 43%;
+}
+
+.md-typeset .param-table th:nth-child(3),
+.md-typeset .param-section th:nth-child(3) {
+  width: 19%;
+}
+
+.md-typeset .param-table th:nth-child(4),
+.md-typeset .param-section th:nth-child(4) {
+  width: 11%;
+}
+
+/* on small screens, the parameter tables scroll sideways rather than squeeze their columns */
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .param-table table,
+  .md-typeset .param-section table {
+    min-width: 34rem;
+  }
+}
+
+.md-typeset code.param-name {
+  padding: 0;
+  background: none;
+  color: var(--tbl-name);
+  font-size: 0.92em;
+  font-weight: 600;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.md-typeset .param-desc {
+  color: var(--tbl-muted);
+}
+
+.md-typeset .param-desc code {
+  font-size: 0.85em;
+}
+
+.md-typeset code.param-value {
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+.md-typeset .param-units {
+  color: var(--tbl-muted);
+}
+
+/* Parameter sections: a card that opens on a table */
+
+.md-typeset details.param-section {
+  margin: 0.8rem 0;
+  padding: 0;
+  border: 1px solid var(--tbl-border);
+  border-radius: 0.5rem;
+  background-color: var(--tbl-surface);
+  box-shadow: none;
+  font-size: 0.68rem;
+  overflow: hidden;
+}
+
+.md-typeset details.param-section > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0.75em 2.6em 0.75em 1.1em;
+  border-radius: 0;
+  background-color: transparent;
+  font-weight: 400;
+  transition: background-color 125ms;
+}
+
+.md-typeset details.param-section > summary:hover {
+  background-color: var(--tbl-hover);
+}
+
+.md-typeset details.param-section[open] > summary {
+  background-color: var(--tbl-head-bg);
+  border-bottom: 1px solid var(--tbl-border);
+}
+
+.md-typeset details.param-section > summary::before {
+  display: none;
+}
+
+.md-typeset details.param-section > summary::after {
+  top: 50%;
+  right: 0.8em;
+  margin-top: -0.5rem;
+  background-color: var(--tbl-head-fg);
+}
+
+.md-typeset details.param-section > summary code.param-name {
+  font-size: 0.95em;
+  box-shadow: none;
+}
+
+.md-typeset details.param-section .md-typeset__scrollwrap {
+  margin: 0;
+}
+
+.md-typeset details.param-section .md-typeset__table {
+  margin: 0;
+  padding: 0;
+}
+
+.md-typeset details.param-section table:not([class]) {
+  border: none;
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.md-typeset details.param-section table:not([class]) th {
+  background: none;
+  border-radius: 0;
+}
+
+.md-typeset details.param-section table:not([class]) tbody tr:last-child td {
+  border-radius: 0;
+}
+
+/* Content tabs: a card whose header holds the labels */
+
+.md-typeset .tabbed-set {
+  margin: 1.2em 0;
+  border: 1px solid var(--tbl-border);
+  border-radius: 0.5rem;
+  background-color: var(--tbl-surface);
+}
+
+.md-typeset .tabbed-labels {
+  padding: 0 0.5rem;
+  border-radius: calc(0.5rem - 1px) calc(0.5rem - 1px) 0 0;
+  background-color: var(--tbl-head-bg);
+  box-shadow: 0 -1px var(--tbl-border) inset;
+}
+
+.md-typeset .tabbed-labels > label {
+  padding: 0.85em 0.9em 0.75em;
+  color: var(--tbl-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.md-typeset .tabbed-labels--linked > label {
+  padding: 0;
+}
+
+.md-typeset .tabbed-labels--linked > label > a {
+  padding: 0.85em 0.9em 0.75em;
+}
+
+.md-typeset .tabbed-labels > label:hover {
+  color: var(--tbl-head-fg);
+}
+
+.js .md-typeset .tabbed-labels::before {
+  background: var(--tbl-head-fg);
+}
+
+.md-typeset .tabbed-set > input:nth-child(1):checked ~ .tabbed-labels > :nth-child(1),
+.md-typeset .tabbed-set > input:nth-child(2):checked ~ .tabbed-labels > :nth-child(2),
+.md-typeset .tabbed-set > input:nth-child(3):checked ~ .tabbed-labels > :nth-child(3),
+.md-typeset .tabbed-set > input:nth-child(4):checked ~ .tabbed-labels > :nth-child(4),
+.md-typeset .tabbed-set > input:nth-child(5):checked ~ .tabbed-labels > :nth-child(5),
+.md-typeset .tabbed-set > input:nth-child(6):checked ~ .tabbed-labels > :nth-child(6),
+.md-typeset .tabbed-set > input:nth-child(7):checked ~ .tabbed-labels > :nth-child(7),
+.md-typeset .tabbed-set > input:nth-child(8):checked ~ .tabbed-labels > :nth-child(8) {
+  color: var(--tbl-head-fg);
+}
+
+.md-typeset .tabbed-block {
+  padding: 0 1.1rem;
+}
+
+.md-typeset .tabbed-block > :first-child {
+  margin-top: 1em;
+}
+
+.md-typeset .tabbed-block > :last-child {
+  margin-bottom: 1em;
+}
+
+.md-typeset .tabbed-block > .highlight:first-child > pre > code,
+.md-typeset .tabbed-block > pre:first-child > code {
+  border-radius: 0.1rem;
+}
+
+/* a tab holding only a code block: the code fills the card */
+.md-typeset .tabbed-block:has(> .highlight:only-child) {
+  padding: 0;
+}
+
+.md-typeset .tabbed-block:has(> .highlight:only-child) > .highlight {
+  margin: 0;
+}
+
+.md-typeset .tabbed-block:has(> .highlight:only-child) pre {
+  margin: 0;
+}
+
+.md-typeset .tabbed-block:has(> .highlight:only-child) pre > code {
+  border-radius: 0 0 calc(0.5rem - 1px) calc(0.5rem - 1px);
+}
+
+/* Code blocks: the copy and select buttons on a background of the code colour (glacier_dark sets no such shade) */
+
+[data-md-color-scheme="glacier_dark"] {
+  --md-code-bg-color--light: hsla(var(--md-hue), 15%, 14%, 0.9);
+  --md-code-bg-color--lighter: hsla(var(--md-hue), 15%, 14%, 0.54);
+}
+
+/* YAML: the items of a [a, b] list are values, in the colour of the other values (Pygments makes them variables) */
+.md-typeset .language-yaml .highlight .nv,
+.md-typeset .language-yaml.highlight .nv {
+  color: var(--md-code-hl-string-color);
+}
+
+/* Variable tables (modules/variables/igm): the same columns in every table */
+
+.md-typeset .var-table table:not([class]) {
+  table-layout: fixed;
+}
+
+.md-typeset .var-table th:nth-child(1) {
+  width: 24%;
+}
+
+.md-typeset .var-table th:nth-child(2) {
+  width: 15%;
+}
+
+.md-typeset .var-table th:nth-child(4) {
+  width: 13%;
+}
+
+.md-typeset .var-table td:nth-child(4) {
+  white-space: nowrap;
+}

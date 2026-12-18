@@ -5,8 +5,7 @@
  * Defines color schemes for both glacier_light and glacier_dark themes.
  *
  * Additional styling modules:
- * - type-colors.css: Type-specific colors for parameter values
- * - param-tables.css: Parameter table structure and layout
+ * - content.css: Headings, tables, parameter sections and content tabs
  * - refs.css: Citation and reference styling
  */
 
@@ -19,47 +18,50 @@
 
   /* Primary colors */
   --md-primary-fg-color:        #f1f4f8; /* header bg bottom */
-  --md-primary-fg-color--light: hsla(243, 68%, 48%, 1.0);
-  --md-primary-fg-color--dark: hsla(243, 68%, 48%, 1.0);
+  --md-primary-fg-color--light: #7ba4d9;
+  --md-primary-fg-color--dark:  #3a5a96;
   --md-primary-bg-color:        hsla(243, 68%, 0%, 1.0); /* header text */
 
   /* Background colors */
   --md-default-bg-color: #f1f4f8; /* Main BG color */
 
   /* Footer colors */
-  --md-footer-fg-color:         hsla(243, 68%, 0%, 1.0); /* footer text main */
-  --md-footer-fg-color--light: #044bfd; /* footer text sub-main */
-  --md-footer-fg-color--lighter: #ff0101; /* footer text sub-sub-main */
-  --md-footer-bg-color:         #eeeeee; /* footer bg main */
-  --md-footer-bg-color--dark:  #e4e4e4; /* bottom part of footer bg */
+  --md-footer-fg-color:         #1b2a47; /* footer text main */
+  --md-footer-fg-color--light: rgba(27, 42, 71, 0.75); /* footer text sub-main */
+  --md-footer-fg-color--lighter: rgba(27, 42, 71, 0.55); /* footer text sub-sub-main */
+  --md-footer-bg-color:         #e6ebf3; /* footer bg main */
+  --md-footer-bg-color--dark:  #dce3ee; /* bottom part of footer bg */
 
-  /* Accent colors */
-  --md-accent-fg-color: #4667a4;
+  /* Accent colors: hover, focus */
+  --md-accent-fg-color: #1b2a47;
+  --md-accent-fg-color--transparent: rgba(70, 103, 164, 0.1);
   --md-accent-bg-color: #4667a4;
+
+  /* Links */
+  --md-typeset-a-color: #3a5a96;
 
   /* Text colors */
   --md-default-fg-color--light: #4667a4; /* Header Title color */
-  --md-default-fg-color--lighter: #ff00b3;
+  --md-default-fg-color--lighter: rgba(27, 42, 71, 0.35);
   --md-default-fg-color--lightest: #002c66; /* Copy Code Button color */
 
   /* Code colors */
-  --md-code-fg-color:                hsla(223, 23%, 18%, 1); /* Inline Code text color */
-  --md-code-bg-color:                hsla(214, 33%, 92%, 1); /* Code BG color */
-  --md-code-hl-keyword-color:        hsla(223, 23%, 6%, 1); /* Code Params Key color */
+  --md-code-fg-color:                #1b2a47; /* text of code and inline code */
+  --md-code-bg-color:                hsla(214, 33%, 92%, 1);
 
-  /* Code highlighting syntax colors */
-  --md-code-hl-number-color:         hsla(6, 74%, 63%, 1);
-  --md-code-hl-special-color:        hsla(340, 83%, 66%, 1);
-  --md-code-hl-function-color:       hsla(291, 57%, 65%, 1);
-  --md-code-hl-constant-color:       hsla(250, 62%, 70%, 1);
-  --md-code-hl-keyword-color:        hsla(214, 100%, 20%, 1);
-  --md-code-hl-string-color:         hsla(26, 93%, 38%, 1);
+  /* Syntax colors (all at least 4.5:1 on the code background) */
+  --md-code-hl-keyword-color:        #2c5394; /* keywords, YAML keys */
+  --md-code-hl-string-color:         #a14a0b; /* strings, YAML values */
+  --md-code-hl-number-color:         #086b61;
+  --md-code-hl-function-color:       #7a3db8;
+  --md-code-hl-constant-color:       #5b44b0; /* builtins */
+  --md-code-hl-special-color:        #b3245a;
+  --md-code-hl-variable-color:       #2c5394;
   --md-code-hl-name-color:           var(--md-code-fg-color);
-  --md-code-hl-operator-color:       var(--md-default-fg-color--light);
-  --md-code-hl-punctuation-color:    var(--md-default-fg-color--light);
-  --md-code-hl-comment-color:        var(--md-default-fg-color--light);
-  --md-code-hl-generic-color:        var(--md-default-fg-color--light);
-  --md-code-hl-variable-color:       hsla(214, 100%, 70%, 1);
+  --md-code-hl-operator-color:       #4f5d7a;
+  --md-code-hl-punctuation-color:    #4f5d7a;
+  --md-code-hl-comment-color:        #56647e;
+  --md-code-hl-generic-color:        #4f5d7a;
   --md-code-hl-color:                #ffffff;
 
   /* Admonition colors */
@@ -92,29 +94,33 @@
   /* Background colors */
   --md-default-bg-color:             #070a0e48;
 
+  /* Accent colors: hover, focus */
+  --md-accent-fg-color:              #b4cbef;
+  --md-accent-fg-color--transparent: rgba(123, 164, 217, 0.1);
+
   /* Code color shades */
   --md-code-fg-color:                hsla(var(--md-hue), 18%, 86%, 0.82);
   --md-code-bg-color:                hsla(var(--md-hue), 15%, 14%, 1);
 
-  /* Code highlighting syntax color shades */
-  --md-code-hl-number-color:         hsla(6, 74%, 63%, 1);
-  --md-code-hl-special-color:        hsla(340, 83%, 66%, 1);
-  --md-code-hl-function-color:       hsla(291, 57%, 65%, 1);
-  --md-code-hl-constant-color:       hsla(250, 62%, 70%, 1);
-  --md-code-hl-keyword-color:        hsla(219, 66%, 64%, 1);
-  --md-code-hl-string-color:         rgb(226, 128, 36);
+  /* Syntax colors (all at least 5:1 on the code background) */
+  --md-code-hl-keyword-color:        #7ba4d9; /* keywords, YAML keys */
+  --md-code-hl-string-color:         #e3a066; /* strings, YAML values */
+  --md-code-hl-number-color:         #5ec5b6;
+  --md-code-hl-function-color:       #c79be8;
+  --md-code-hl-constant-color:       #a99cf0; /* builtins */
+  --md-code-hl-special-color:        #ef7fa4;
+  --md-code-hl-variable-color:       #7ba4d9;
   --md-code-hl-name-color:           var(--md-code-fg-color);
-  --md-code-hl-operator-color:       var(--md-default-fg-color--light);
-  --md-code-hl-punctuation-color:    var(--md-default-fg-color--light);
-  --md-code-hl-comment-color:        var(--md-default-fg-color--light);
-  --md-code-hl-generic-color:        var(--md-default-fg-color--light);
-  --md-code-hl-variable-color:       var(--md-default-fg-color--light);
+  --md-code-hl-operator-color:       #a8b0c4;
+  --md-code-hl-punctuation-color:    #a8b0c4;
+  --md-code-hl-comment-color:        #8c93a8;
+  --md-code-hl-generic-color:        #a8b0c4;
 
   /* Typeset color shades */
   --md-typeset-color:                var(--md-default-fg-color);
 
   /* Typeset `a` color shades */
-  --md-typeset-a-color:              #88adf1;
+  --md-typeset-a-color:              #7ba4d9;
 
   /* Typeset `kbd` color shades */
   --md-typeset-kbd-color:            hsla(var(--md-hue), 15%, 90%, 0.12);
@@ -161,11 +167,6 @@
   display: inline-block;
 }
 
-/* Value table styling */
-.value_table {
-  font-style: italic;
-}
-
 /* Heading styling */
 .heading1 {
   font-weight:700;
@@ -175,37 +176,32 @@
    FIGURE STYLING
    ============================================================================ */
 
-/* Mapping figure sizing and centering */
-.mapping-figure {
+/* Figures: <figure class="doc-figure"> with an image and a caption, centred; --narrow at 80 % width;
+   --invert for black line drawings, inverted in the dark scheme */
+.md-typeset figure.doc-figure {
+  width: 100%;
+  margin: 2rem auto;
+}
+
+.md-typeset figure.doc-figure img {
+  width: 100%;
+  height: auto;
+}
+
+.md-typeset figure.doc-figure--narrow img {
   width: 80%;
-  margin: 2rem auto;
-  text-align: center;
 }
 
-.mapping-figure img {
-  width: 100%;
-  height: auto;
+.md-typeset figure.doc-figure figcaption {
+  max-width: none;
 }
 
-/* Dark mode support for mapping diagram */
-[data-md-color-scheme="glacier_dark"] .mapping-figure img {
-  filter: invert(1) hue-rotate(180deg);
+/* inside a content tab, the image and the caption come wrapped in paragraphs */
+.md-typeset figure.doc-figure p {
+  margin: 0;
 }
 
-/* Full-width figure sizing and centering */
-.full-width-figure {
-  width: 100%;
-  margin: 2rem auto;
-  text-align: center;
-}
-
-.full-width-figure img {
-  width: 100%;
-  height: auto;
-}
-
-/* Dark mode support for full-width figures */
-[data-md-color-scheme="glacier_dark"] .full-width-figure img {
+[data-md-color-scheme="glacier_dark"] .md-typeset figure.doc-figure--invert img {
   filter: invert(1) hue-rotate(180deg);
 }
 

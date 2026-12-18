@@ -1,0 +1,55 @@
+<svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+<rect class="s-cell" x="46.0" y="16.0" width="108.0" height="48.0"/>
+<line class="s-muted" x1="64.0" y1="28.0" x2="82.5" y2="28.0"/>
+<polygon class="s-muted-head" points="86.0,28.0 82.5,25.9 82.5,30.1"/>
+<line class="s-muted" x1="114.0" y1="28.0" x2="132.5" y2="28.0"/>
+<polygon class="s-muted-head" points="136.0,28.0 132.5,25.9 132.5,30.1"/>
+<line class="s-line" x1="14.0" y1="28.0" x2="37.5" y2="28.0"/>
+<polygon class="s-head" points="42.0,28.0 37.5,25.3 37.5,30.7"/>
+<line class="s-line" x1="158.0" y1="28.0" x2="181.5" y2="28.0"/>
+<polygon class="s-head" points="186.0,28.0 181.5,25.3 181.5,30.7"/>
+<line class="s-muted" x1="64.0" y1="40.0" x2="82.5" y2="40.0"/>
+<polygon class="s-muted-head" points="86.0,40.0 82.5,37.9 82.5,42.1"/>
+<line class="s-muted" x1="114.0" y1="40.0" x2="132.5" y2="40.0"/>
+<polygon class="s-muted-head" points="136.0,40.0 132.5,37.9 132.5,42.1"/>
+<line class="s-line" x1="14.0" y1="40.0" x2="37.5" y2="40.0"/>
+<polygon class="s-head" points="42.0,40.0 37.5,37.3 37.5,42.7"/>
+<line class="s-line" x1="158.0" y1="40.0" x2="181.5" y2="40.0"/>
+<polygon class="s-head" points="186.0,40.0 181.5,37.3 181.5,42.7"/>
+<line class="s-muted" x1="64.0" y1="52.0" x2="82.5" y2="52.0"/>
+<polygon class="s-muted-head" points="86.0,52.0 82.5,49.9 82.5,54.1"/>
+<line class="s-muted" x1="114.0" y1="52.0" x2="132.5" y2="52.0"/>
+<polygon class="s-muted-head" points="136.0,52.0 132.5,49.9 132.5,54.1"/>
+<line class="s-line" x1="14.0" y1="52.0" x2="37.5" y2="52.0"/>
+<polygon class="s-head" points="42.0,52.0 37.5,49.3 37.5,54.7"/>
+<line class="s-line" x1="158.0" y1="52.0" x2="181.5" y2="52.0"/>
+<polygon class="s-head" points="186.0,52.0 181.5,49.3 181.5,54.7"/>
+<line class="s-bedline" x1="46.0" y1="16.0" x2="154.0" y2="16.0"/>
+<line class="s-hatch" x1="48.0" y1="16.0" x2="54.0" y2="9.0"/>
+<line class="s-hatch" x1="56.0" y1="16.0" x2="62.0" y2="9.0"/>
+<line class="s-hatch" x1="64.0" y1="16.0" x2="70.0" y2="9.0"/>
+<line class="s-hatch" x1="72.0" y1="16.0" x2="78.0" y2="9.0"/>
+<line class="s-hatch" x1="80.0" y1="16.0" x2="86.0" y2="9.0"/>
+<line class="s-hatch" x1="88.0" y1="16.0" x2="94.0" y2="9.0"/>
+<line class="s-hatch" x1="96.0" y1="16.0" x2="102.0" y2="9.0"/>
+<line class="s-hatch" x1="104.0" y1="16.0" x2="110.0" y2="9.0"/>
+<line class="s-hatch" x1="112.0" y1="16.0" x2="118.0" y2="9.0"/>
+<line class="s-hatch" x1="120.0" y1="16.0" x2="126.0" y2="9.0"/>
+<line class="s-hatch" x1="128.0" y1="16.0" x2="134.0" y2="9.0"/>
+<line class="s-hatch" x1="136.0" y1="16.0" x2="142.0" y2="9.0"/>
+<line class="s-hatch" x1="144.0" y1="16.0" x2="150.0" y2="9.0"/>
+<line class="s-bedline" x1="46.0" y1="64.0" x2="154.0" y2="64.0"/>
+<line class="s-hatch" x1="48.0" y1="64.0" x2="54.0" y2="71.0"/>
+<line class="s-hatch" x1="56.0" y1="64.0" x2="62.0" y2="71.0"/>
+<line class="s-hatch" x1="64.0" y1="64.0" x2="70.0" y2="71.0"/>
+<line class="s-hatch" x1="72.0" y1="64.0" x2="78.0" y2="71.0"/>
+<line class="s-hatch" x1="80.0" y1="64.0" x2="86.0" y2="71.0"/>
+<line class="s-hatch" x1="88.0" y1="64.0" x2="94.0" y2="71.0"/>
+<line class="s-hatch" x1="96.0" y1="64.0" x2="102.0" y2="71.0"/>
+<line class="s-hatch" x1="104.0" y1="64.0" x2="110.0" y2="71.0"/>
+<line class="s-hatch" x1="112.0" y1="64.0" x2="118.0" y2="71.0"/>
+<line class="s-hatch" x1="120.0" y1="64.0" x2="126.0" y2="71.0"/>
+<line class="s-hatch" x1="128.0" y1="64.0" x2="134.0" y2="71.0"/>
+<line class="s-hatch" x1="136.0" y1="64.0" x2="142.0" y2="71.0"/>
+<line class="s-hatch" x1="144.0" y1="64.0" x2="150.0" y2="71.0"/>
+</svg>

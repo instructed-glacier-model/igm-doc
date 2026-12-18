@@ -1,0 +1,42 @@
+<svg class="module-card-schematic" viewBox="0 0 200 80" aria-hidden="true" focusable="false">
+<line class="s-muted" x1="14" y1="20" x2="38" y2="12"/>
+<line class="s-muted" x1="14" y1="20" x2="38" y2="30"/>
+<line class="s-muted" x1="14" y1="20" x2="38" y2="50"/>
+<line class="s-muted" x1="14" y1="20" x2="38" y2="68"/>
+<line class="s-muted" x1="14" y1="40" x2="38" y2="12"/>
+<line class="s-muted" x1="14" y1="40" x2="38" y2="30"/>
+<line class="s-muted" x1="14" y1="40" x2="38" y2="50"/>
+<line class="s-muted" x1="14" y1="40" x2="38" y2="68"/>
+<line class="s-muted" x1="14" y1="60" x2="38" y2="12"/>
+<line class="s-muted" x1="14" y1="60" x2="38" y2="30"/>
+<line class="s-muted" x1="14" y1="60" x2="38" y2="50"/>
+<line class="s-muted" x1="14" y1="60" x2="38" y2="68"/>
+<line class="s-muted" x1="38" y1="12" x2="62" y2="30"/>
+<line class="s-muted" x1="38" y1="12" x2="62" y2="50"/>
+<line class="s-muted" x1="38" y1="30" x2="62" y2="30"/>
+<line class="s-muted" x1="38" y1="30" x2="62" y2="50"/>
+<line class="s-muted" x1="38" y1="50" x2="62" y2="30"/>
+<line class="s-muted" x1="38" y1="50" x2="62" y2="50"/>
+<line class="s-muted" x1="38" y1="68" x2="62" y2="30"/>
+<line class="s-muted" x1="38" y1="68" x2="62" y2="50"/>
+<circle class="s-node" cx="14" cy="20" r="4.2"/>
+<circle class="s-node" cx="14" cy="40" r="4.2"/>
+<circle class="s-node" cx="14" cy="60" r="4.2"/>
+<circle class="s-node" cx="38" cy="12" r="4.2"/>
+<circle class="s-node" cx="38" cy="30" r="4.2"/>
+<circle class="s-node" cx="38" cy="50" r="4.2"/>
+<circle class="s-node" cx="38" cy="68" r="4.2"/>
+<circle class="s-node" cx="62" cy="30" r="4.2"/>
+<circle class="s-node" cx="62" cy="50" r="4.2"/>
+<line class="s-line" x1="74.0" y1="40.0" x2="91.5" y2="40.0"/>
+<polygon class="s-head" points="96.0,40.0 91.5,37.3 91.5,42.7"/>
+<polyline class="s-line" points="106.0,10.0 108.0,15.3 110.0,20.4 112.0,25.2 114.0,29.8 116.0,34.2 118.0,38.3 120.0,42.1 122.0,45.7 124.0,49.0 126.0,52.1 128.0,55.0 130.0,57.6 132.0,60.0 134.0,62.1 136.0,63.9 138.0,65.5 140.0,66.9 142.0,68.0 144.0,68.9 146.0,69.5 148.0,69.9 150.0,70.0 152.0,69.9 154.0,69.5 156.0,68.9 158.0,68.0 160.0,66.9 162.0,65.5 164.0,63.9 166.0,62.1 168.0,60.0 170.0,57.6 172.0,55.0 174.0,52.1 176.0,49.0 178.0,45.7 180.0,42.1 182.0,38.3 184.0,34.2 186.0,29.8 188.0,25.2 190.0,20.4 192.0,15.3 194.0,10.0"/>
+<polyline class="s-path" points="110.0,17.2 122.0,42.5 132.0,56.8 140.0,63.7 145.5,66.2 148.5,66.7 150.0,66.8"/>
+<circle class="s-dot s-faded" cx="110.0" cy="17.2" r="1.7"/>
+<circle class="s-dot s-faded" cx="122.0" cy="42.5" r="1.7"/>
+<circle class="s-dot s-faded" cx="132.0" cy="56.8" r="1.7"/>
+<circle class="s-dot s-faded" cx="140.0" cy="63.7" r="1.7"/>
+<circle class="s-dot s-faded" cx="145.5" cy="66.2" r="1.7"/>
+<circle class="s-dot s-faded" cx="148.5" cy="66.7" r="1.7"/>
+<circle class="s-dot" cx="150" cy="66.8" r="3.2"/>
+</svg>

@@ -8,32 +8,51 @@
 
 <body class="landing-page">
 
-<!-- <div class="landing-video">
-  <video autoplay muted playsinline>
-    <source src="assets/anim_particles.mp4" type="video/mp4">
-  </video>
-</div> -->
-
 <div class="landing-container">
-  <h1>Model<br>Glacier Evolution<br>with IGM</h1>
-  <p class="landing-tagline">
-    <span class="landing-row">
-      <span class="landing-pillar">⚡ <strong>Accessible</strong></span> ·
-      <span class="landing-pillar">🧩 <strong>Modular</strong></span> ·
-      <span class="landing-pillar">🔁 <strong>Reproducible</strong></span>
-    </span>
-    <span class="landing-row">
-      <span class="landing-pillar">📈 <strong>Scalable</strong></span> ·
-      <span class="landing-pillar">🔭 <strong>Explorable</strong></span> ·
-      <span class="landing-pillar">∇ <strong>Differentiable</strong></span>
-    </span>
-  </p>
-  <div class="landing-buttons">
-    <button onclick="location.href='getting_started/'">Get Started</button>
-    <button onclick="location.href='modules/introduction/'">Explore Modules</button>
-    <button onclick="location.href='gallery/'">Gallery</button>
+  <div class="landing-text">
+    <h1>Model<br>Glacier Evolution<br>with IGM</h1>
+    <p class="landing-tagline">
+      <span class="landing-row">
+        <span class="landing-pillar">⚡ <strong>Accessible</strong></span> ·
+        <span class="landing-pillar">🧩 <strong>Modular</strong></span> ·
+        <span class="landing-pillar">🔁 <strong>Reproducible</strong></span>
+      </span>
+      <span class="landing-row">
+        <span class="landing-pillar">📈 <strong>Scalable</strong></span> ·
+        <span class="landing-pillar">🔭 <strong>Explorable</strong></span> ·
+        <span class="landing-pillar">∇ <strong>Differentiable</strong></span>
+      </span>
+    </p>
+    <div class="landing-buttons">
+      <a class="landing-button landing-button--primary" href="getting_started/">Get started</a>
+      <a class="landing-button landing-button--secondary" href="modules/introduction/">Explore modules</a>
+      <a class="landing-button landing-button--secondary" href="gallery/publications/">Gallery</a>
+    </div>
   </div>
+  {#- animation disabled for now: on a slow link it delays the first paint (6.9 s instead of 1.2 s at 3 Mbit/s)
+  <figure class="landing-visual">
+    <video autoplay muted playsinline preload="auto"
+           aria-label="Animation of a glacier modeled with IGM, with particles carried by the ice flow">
+      <source src="assets/anim_particles.mp4" type="video/mp4">
+    </video>
+  </figure>
+  -#}
 </div>
+
+{#-
+<script>
+  // the animation plays once; without motion, it shows its last frame
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll(".landing-visual video").forEach(function (video) {
+      video.removeAttribute("autoplay");
+      video.pause();
+      video.addEventListener("loadedmetadata", function () {
+        video.currentTime = video.duration;
+      });
+    });
+  }
+</script>
+-#}
 
 </body>
 
